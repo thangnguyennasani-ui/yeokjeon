@@ -1,0 +1,991 @@
+export type Language = 'VN' | 'EN' | 'CN';
+
+export interface TranslationSchema {
+  nav: {
+    brand: string;
+    menu: string;
+    media: string;
+    blog: string;
+    bookNow: string;
+  };
+  hero: {
+    eyebrow: string;
+    titleTop: string;
+    titleBottom: string;
+    description: string;
+    cta: string;
+  };
+  marquee: string[];
+  story: {
+    eyebrow: string;
+    headingWhite: string;
+    headingRed: string;
+    description: string;
+    menuCardEyebrow: string;
+    menuCardTitle: string;
+    menuCardDesc: string;
+    menuCardBtn: string;
+  };
+  signature: {
+    headingTop: string;
+    headingBottomWhite: string;
+    headingBottomRed: string;
+    eyebrow: string;
+    title: string;
+    description: string;
+    cta: string;
+    badgeTitle: string;
+    badgeSub: string;
+    ratioLabel: string;
+    ratioKorean: string;
+    ratioVietnamese: string;
+    watchVideo: string;
+    bestMenuTitle: string;
+  };
+  experience: {
+    eyebrow: string;
+    headingDark: string;
+    headingWhite: string;
+    card1Title: string;
+    card1Desc: string;
+    card2Title: string;
+    card3Title: string;
+    card4Title: string;
+    card4Desc: string;
+  };
+  testimonials: {
+    eyebrow: string;
+    headingStart: string;
+    headingRed: string;
+    headingEnd: string;
+    description: string;
+    authorName: string;
+    authorRole: string;
+    quotes: [string, string];
+    igBioLine1: string;
+    igBioLine2: string;
+    igPostsLabel: string;
+    igFollowersLabel: string;
+    igFollowingLabel: string;
+    igFollowBtn: string;
+    igMessageBtn: string;
+    igContactBtn: string;
+  };
+  cta: {
+    eyebrow: string;
+    heading: string;
+    description: string;
+    menuBtn: string;
+    bookBtn: string;
+  };
+  news: {
+    eyebrow: string;
+    headingWhite: string;
+    headingRed: string;
+    subtitle: string;
+    readMore: string;
+    closeModal: string;
+  };
+  partners: {
+    headingWhite: string;
+    headingRed: string;
+    description: string;
+  };
+  newsletter: {
+    headingWhite: string;
+    headingRed: string;
+    subtitle: string;
+    placeholder: string;
+    submit: string;
+    success: string;
+    invalid: string;
+  };
+  footer: {
+    tagline: string;
+    aboutTitle: string;
+    aboutLinks: {
+      story: string;
+      iceBeer: string;
+      experience: string;
+      news: string;
+    };
+    servicesTitle: string;
+    serviceLinks: {
+      menu: string;
+      booking: string;
+      notices: string;
+    };
+    contactTitle: string;
+    hotlineLabel: string;
+    emailLabel: string;
+    addressLabel: string;
+    addressValue: string;
+    viewMap: string;
+    copyright: string;
+  };
+  floating: {
+    hotlineLabel: string;
+    bookingLabel: string;
+    topLabel: string;
+  };
+  popup: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    cta: string;
+    dismissToday: string;
+    close: string;
+  };
+  bookingModal: {
+    title: string;
+    subtitle: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    phoneLabel: string;
+    phonePlaceholder: string;
+    dateLabel: string;
+    timeLabel: string;
+    guestsLabel: string;
+    notesLabel: string;
+    notesPlaceholder: string;
+    branchLabel: string;
+    submit: string;
+    successTitle: string;
+    successDesc: string;
+    done: string;
+    errorRequired: string;
+  };
+  videoModal: {
+    title: string;
+    subtitle: string;
+    step1: string;
+    step2: string;
+    step3: string;
+    close: string;
+  };
+  menuPage: {
+    titleTop: string;
+    titleBottom: string;
+    titleHighlight: string;
+    bestEyebrow: string;
+    bestTitle: string;
+    bestDesc: string;
+    pairingTitle1: string;
+    pairingTitle2: string;
+    pairingDesc: string;
+    menuEyebrow: string;
+    menuHeadingWhite: string;
+    menuHeadingRed: string;
+    categories: {
+      all: string;
+      main: string;
+      side: string;
+      dry: string;
+      dessert: string;
+      rice: string;
+      drinks: string;
+    };
+    patentEyebrow: string;
+    patentHeading: string;
+    patentSub: string;
+    patentDesc: string;
+    dishOrderBtn: string;
+    dishCloseBtn: string;
+    priceNote: string;
+  };
+  aboutPage: {
+    eyebrow: string;
+    headingWhite: string;
+    headingRed: string;
+    lead: string;
+    stats: {
+      foundedYear: string;
+      foundedLabel: string;
+      historyYears: string;
+      historyLabel: string;
+      storesCount: string;
+      storesLabel: string;
+      beerTemp: string;
+      beerTempLabel: string;
+    };
+    philosophyTitle: string;
+    philosophyDesc: string;
+    timelineTitle: string;
+    milestones: {
+      year: string;
+      title: string;
+      desc: string;
+    }[];
+  };
+}
+
+export const TRANSLATIONS: Record<Language, TranslationSchema> = {
+  VN: {
+    nav: {
+      brand: 'THƯƠNG HIỆU',
+      menu: 'MENU',
+      media: 'TRUYỀN THÔNG',
+      blog: 'BLOG',
+      bookNow: 'Đặt bàn ngay',
+    },
+    hero: {
+      eyebrow: 'QUÁN BIA HÀN QUỐC - 한국 맥주 주점',
+      titleTop: 'HALMAEK',
+      titleBottom: 'BIA BÀ NGOẠI',
+      description:
+        'Hương vị Hàn Quốc, những món ăn gần gũi và không gian dành cho những cuộc gặp gỡ đáng nhớ.',
+      cta: 'Khám phá menu',
+    },
+    marquee: [
+      'BIA LẠNH ĐÚNG ĐIỆU',
+      'MÓN NGON CHUẨN HÀN',
+      'GẶP NHAU Ở HALMAEK',
+      '오늘도, 할맥!',
+    ],
+    story: {
+      eyebrow: 'TỪ IKSAN, HÀN QUỐC · 1982',
+      headingWhite: 'CÂU CHUYỆN THƯƠNG HIỆU',
+      headingRed: 'YEOKJEON HALMAEK',
+      description:
+        'Một gian bếp ngay trước nhà ga đã tồn tại suốt 40 năm. Yeok Jeon bắt đầu ở Iksan, Hàn Quốc. Ngày nay, chuỗi nhà hàng này có hơn 1.000 cửa hàng, trong đó có 4 cửa hàng ở Indonesia.',
+      menuCardEyebrow: 'MENU HALMAEK',
+      menuCardTitle: 'MÓN NHẮM ĐẬM VỊ HÀN',
+      menuCardDesc: 'Gọi vài món để cả bàn cùng chia sẻ, thêm một ly bia tuyết.',
+      menuCardBtn: 'Xem thực đơn',
+    },
+    signature: {
+      headingTop: 'TUYỆT TÁC BIA TUYẾT -',
+      headingBottomWhite: 'KHÁC BIỆT TỪ',
+      headingBottomRed: 'TỪNG GIỌT BIA',
+      eyebrow: 'ORIGINAL ICE BEER',
+      title: 'LY LẠNH,\nBỌT MỊN',
+      description:
+        'Bia tươi được ủ dưới 0°C trong 48 giờ, rồi rót vào ly đã làm đông. Khi bia chạm thành ly, một lớp tinh thể đá mỏng hiện lên trên mặt bia.',
+      cta: 'Khám phá bia tuyết',
+      badgeTitle: 'BIA TUYẾT\n-2°C',
+      badgeSub: 'Ủ LẠNH 48 GIỜ • LY ƯỚP LẠNH',
+      ratioLabel: 'THỰC ĐƠN HÀN · VIỆT',
+      ratioKorean: '60% MÓN HÀN',
+      ratioVietnamese: '40% MÓN VIỆT',
+      watchVideo: 'Xem video bia tuyết',
+      bestMenuTitle: 'BEST MENU CÙNG BIA TUYẾT',
+    },
+    experience: {
+      eyebrow: 'BIA TUYẾT, MÓN NHẮM VÀ BẠN BÈ',
+      headingDark: 'TRẢI NGHIỆM',
+      headingWhite: 'HALMAEK',
+      card1Title: 'Thương hiệu Halmaek',
+      card1Desc: 'Câu chuyện bắt đầu trước ga Iksan.',
+      card2Title: 'Menu Halmaek',
+      card3Title: 'Nguyên liệu',
+      card4Title: 'Không gian Halmaek',
+      card4Desc: 'Ánh đèn ấm, bàn gỗ và chỗ ngồi cho cả nhóm.',
+    },
+    testimonials: {
+      eyebrow: 'HALMAEK',
+      headingStart: 'KHÁCH HÀNG CỦA',
+      headingRed: 'HALMAEK',
+      headingEnd: 'NÓI GÌ?',
+      description:
+        'Chia sẻ cảm nhận của bạn về món ăn, không gian và những khoảnh khắc tại Halmaek Bia Bà Ngoại.',
+      authorName: 'Thực khách tại Halmaek',
+      authorRole: 'Khách hàng',
+      quotes: [
+        '"Bia dừa tươi rất ngon, chapaguri cũng vậy. Quán sạch sẽ, lần sau mình sẽ quay lại."',
+        '"Đồ ăn đậm vị, không khí vui và phục vụ thân thiện. Rất hợp để tụ tập cùng bạn bè."',
+      ],
+      igBioLine1: 'YEOKJEON GRANDMA BEER VIETNAM',
+      igBioLine2: 'Korea’s First Original Ice Beer -2°C',
+      igPostsLabel: 'bài viết',
+      igFollowersLabel: 'người theo dõi',
+      igFollowingLabel: 'đang theo dõi',
+      igFollowBtn: 'Theo dõi',
+      igMessageBtn: 'Nhắn tin',
+      igContactBtn: 'Liên hệ',
+    },
+    cta: {
+      eyebrow: 'HALMAEK · KOREAN TABLE',
+      heading: 'HẸN NHAU TẠI BIA BÀ NGOẠI!',
+      description:
+        'Món ngon Hàn Quốc, không gian ấm cúng và những câu chuyện cùng bạn bè.',
+      menuBtn: 'MENU',
+      bookBtn: 'ĐẶT BÀN',
+    },
+    news: {
+      eyebrow: 'HALMAEK NEWS',
+      headingWhite: 'TIN TỨC &',
+      headingRed: 'CÂU CHUYỆN',
+      subtitle:
+        'Cùng khám phá những câu chuyện về thương hiệu, món ăn và văn hóa ẩm thực Hàn Quốc.',
+      readMore: 'Đọc câu chuyện',
+      closeModal: 'Đóng bài viết',
+    },
+    partners: {
+      headingWhite: 'ĐỐI TÁC',
+      headingRed: 'THƯƠNG HIỆU',
+      description:
+        'Yeokjeon Halmaek – Bia Bà Ngoại. Thương hiệu quán bia Hàn Quốc khởi nguồn từ Iksan năm 1982.',
+    },
+    newsletter: {
+      headingWhite: 'CHÚNG TÔI',
+      headingRed: 'LẮNG NGHE BẠN',
+      subtitle: 'Lưu email quan tâm để nhận thông tin khai trương trong thời gian tới.',
+      placeholder: 'Email của bạn',
+      submit: 'Gửi',
+      success: 'Đã đăng ký nhận tin ưu đãi từ Halmaek Bia Bà Ngoại!',
+      invalid: 'Vui lòng nhập địa chỉ email hợp lệ.',
+    },
+    footer: {
+      tagline:
+        'Một chút vị Hàn, một trời tình nhà ngoại. Nơi bia luôn lạnh, món luôn ngon và những cuộc vui luôn đáng nhớ.',
+      aboutTitle: 'Về chúng tôi',
+      aboutLinks: {
+        story: 'Câu chuyện Halmaek',
+        iceBeer: 'Bia tuyết Halmaek',
+        experience: 'Không gian & trải nghiệm',
+        news: 'Tin tức & câu chuyện',
+      },
+      servicesTitle: 'Dịch vụ',
+      serviceLinks: {
+        menu: 'Thực đơn',
+        booking: 'Đặt bàn',
+        notices: 'Thông báo chính thức',
+      },
+      contactTitle: 'YEOKJEON GRANDMA BEER VIETNAM',
+      hotlineLabel: 'Hotline Booking',
+      emailLabel: 'Email',
+      addressLabel: 'Địa chỉ',
+      addressValue: '138 Lê Lai, Bến Thành, TP. Hồ Chí Minh',
+      viewMap: 'Xem bản đồ Google Maps',
+      copyright:
+        'Copyright © CÔNG TY TNHH WORLD MOTION INTERNATIONAL VIETNAM. Designed by Nasani',
+    },
+    floating: {
+      hotlineLabel: 'Hotline Booking 0985 898 965',
+      bookingLabel: 'Đặt bàn',
+      topLabel: 'TOP',
+    },
+    popup: {
+      eyebrow: 'TRẢI NGHIỆM ĐỘC QUYỀN · -2°C',
+      title: 'BIA TUYẾT HALMAEK ĐÃ CÓ MẶT TẠI SÀI GÒN',
+      subtitle:
+        'Ủ lạnh 48 giờ dưới 0°C, rót vào ly ướp đông tạo lớp tuyết mỏng tan chảy ngay đầu lưỡi. Đặt bàn ngay hôm nay tại 138 Lê Lai, Quận 1.',
+      cta: 'Đặt bàn thưởng thức',
+      dismissToday: 'Đóng hôm nay',
+      close: 'Đóng',
+    },
+    bookingModal: {
+      title: 'ĐẶT BÀN HALMAEK',
+      subtitle: 'YEOKJEON GRANDMA BEER VIETNAM · 138 Lê Lai, Bến Thành, TP. Hồ Chí Minh',
+      nameLabel: 'Họ và tên',
+      namePlaceholder: 'Nhập tên của bạn',
+      phoneLabel: 'Số điện thoại',
+      phonePlaceholder: '09xx xxx xxx',
+      dateLabel: 'Ngày đến',
+      timeLabel: 'Giờ đến',
+      guestsLabel: 'Số khách',
+      notesLabel: 'Ghi chú (tuỳ chọn)',
+      notesPlaceholder: 'Ví dụ: Bàn gần sân khấu, sinh nhật, món cần chuẩn bị trước...',
+      branchLabel: 'Chi nhánh',
+      submit: 'Xác nhận đặt bàn',
+      successTitle: 'Đặt bàn thành công!',
+      successDesc:
+        'Đội ngũ Halmaek Bia Bà Ngoại đã ghi nhận lịch hẹn của bạn và sẽ liên hệ xác nhận qua số điện thoại trong ít phút.',
+      done: 'Hoàn tất',
+      errorRequired: 'Vui lòng điền đầy đủ họ tên và số điện thoại hợp lệ.',
+    },
+    videoModal: {
+      title: 'QUY TRÌNH RÓT BIA TUYẾT -2°C',
+      subtitle: 'Công nghệ ủ lạnh độc quyền từ Iksan, Hàn Quốc (1982)',
+      step1: '01. Ủ lạnh thùng bia liên tục 48 giờ ở nhiệt độ -2°C',
+      step2: '02. Ly thủy tinh dày được cấp đông sâu trước khi phục vụ',
+      step3: '03. Khi chạm thành ly, bọt bia kết tinh thành lớp tuyết mịn mát lạnh',
+      close: 'Đóng',
+    },
+    menuPage: {
+      titleTop: 'HALMAEK, MÓN NGON',
+      titleBottom: 'CHO',
+      titleHighlight: 'BỮA BIA',
+      bestEyebrow: 'TUYỂN CHỌN ĐẶC BIỆT',
+      bestTitle: 'BEST OF THE BEST',
+      bestDesc:
+        'Những món được yêu thích nhất, được tuyển chọn từ thực đơn hàng tháng của Halmaek.',
+      pairingTitle1: 'Bữa ăn và ly bia',
+      pairingTitle2: 'hòa quyện cùng nhau',
+      pairingDesc:
+        'Từ bữa chính đến những tăng sau, thực đơn nối tiếp tự nhiên để cả bàn ngồi lâu hơn và vui hơn.',
+      menuEyebrow: 'THỰC ĐƠN ĐA DẠNG',
+      menuHeadingWhite: 'THỰC ĐƠN',
+      menuHeadingRed: 'HALMAEK',
+      categories: {
+        all: 'Tất cả',
+        main: 'Món chính',
+        side: 'Món ăn kèm',
+        dry: 'Đồ nhắm khô & snack',
+        dessert: 'Tráng miệng',
+        rice: 'Cơm & món phụ',
+        drinks: 'Bia Tuyết & Đồ uống',
+      },
+      patentEyebrow: 'BIA TUYẾT – KHÁC BIỆT TỪ TỪNG GIỌT',
+      patentHeading: 'Bia lạnh, trước hết là Halmaek',
+      patentSub: 'Nhiều công nghệ ủ lạnh độc quyền',
+      patentDesc:
+        'Khoảnh khắc ngụm đầu tiên chạm môi, lớp bọt tuyết mát lạnh ở -2°C giữ trọn vị lúa mạch tươi ngon đến giọt cuối cùng, làm bừng sáng mọi cuộc vui bên bàn nhậu Hàn Quốc.',
+      dishOrderBtn: 'Đặt bàn thưởng thức món này',
+      dishCloseBtn: 'Đóng',
+      priceNote: 'Giá tham khảo tại quán (chưa bao gồm VAT)',
+    },
+    aboutPage: {
+      eyebrow: 'DI SẢN TỪ NĂM 1982 · IKSAN, HÀN QUỐC',
+      headingWhite: 'CÂU CHUYỆN',
+      headingRed: 'YEOKJEON HALMAEK',
+      lead: 'Bắt đầu từ một gian bếp nhỏ ấm áp ngay trước ga tàu Iksan suốt hơn 40 năm qua, Yeokjeon Halmaek mang tinh thần mến khách như nhà bà ngoại — nơi mỗi món nhắm đều đầy đặn để cả bàn cùng chia sẻ và mỗi ly bia đều lạnh buốt -2°C.',
+      stats: {
+        foundedYear: '1982',
+        foundedLabel: 'Khởi nguồn tại ga Iksan',
+        historyYears: '40+',
+        historyLabel: 'Năm gìn giữ hương vị',
+        storesCount: '1,000+',
+        storesLabel: 'Cửa hàng tại Hàn Quốc & Quốc tế',
+        beerTemp: '-2°C',
+        beerTempLabel: 'Bia Tuyết ủ lạnh 48 giờ',
+      },
+      philosophyTitle: 'KHÔNG KHÍ NHÀ BÀ NGOẠI & BÀN TIỆC CHIA SẺ',
+      philosophyDesc:
+        'Trong văn hóa Hàn Quốc, "Halmaek" gợi nhắc đến sự gần gũi, hào phóng của bà ngoại — luôn dọn lên những đĩa đồ ăn nóng hổi, thơm nức để con cháu quây quần. Tại Việt Nam, Halmaek Bia Bà Ngoại giữ nguyên quy trình ủ bia tuyết -2°C chuẩn mực kết hợp cùng thực đơn 60% món Hàn và 40% hương vị Việt thân thuộc.',
+      timelineTitle: 'HÀNH TRÌNH 40 NĂM TỪ GA IKSAN ĐẾN SÀI GÒN',
+      milestones: [
+        {
+          year: '1982',
+          title: 'Gian bếp trước ga Iksan',
+          desc: 'Quán bia nhỏ đầu tiên mở cửa đối diện nhà ga Iksan, trở thành điểm hẹn quen thuộc của những chuyến tàu đêm với món nhắm nóng hổi và bia tươi mát lạnh.',
+        },
+        {
+          year: '2016',
+          title: 'Phát minh công nghệ Bia Tuyết -2°C',
+          desc: 'Đăng ký sở hữu trí tuệ quy trình ủ lạnh 48 giờ và ly cấp đông chuyên biệt, tạo nên biểu tượng "Sal-eoreum Maekju" (Bia Tuyết) trứ danh khắp Hàn Quốc.',
+        },
+        {
+          year: '2020',
+          title: 'Vượt mốc 1.000 cửa hàng & Giải thưởng Quốc gia',
+          desc: 'Liên tiếp đạt danh hiệu Thương hiệu Nhượng quyền xuất sắc Hàn Quốc (2019–2026) và mở rộng hơn 1.000 chi nhánh.',
+        },
+        {
+          year: '2024',
+          title: 'Vươn tầm Đông Nam Á',
+          desc: 'Khai trương thành công 4 cửa hàng tại Indonesia và mang trải nghiệm Korean Beer Pub chính thống đến TP. Hồ Chí Minh, Việt Nam.',
+        },
+      ],
+    },
+  },
+  EN: {
+    nav: {
+      brand: 'BRAND',
+      menu: 'MENU',
+      media: 'MEDIA',
+      blog: 'BLOG',
+      bookNow: 'Book a table',
+    },
+    hero: {
+      eyebrow: 'KOREAN BEER PUB - 한국 맥주 주점',
+      titleTop: 'HALMAEK',
+      titleBottom: 'GRANDMA BEER',
+      description:
+        'Authentic Korean flavors, approachable comfort dishes, and a lively gathering space made for unforgettable nights.',
+      cta: 'Explore menu',
+    },
+    marquee: [
+      'ICE-COLD PERFECTION',
+      'AUTHENTIC KOREAN ANJU',
+      'MEET AT HALMAEK',
+      '오늘도, 할맥!',
+    ],
+    story: {
+      eyebrow: 'FROM IKSAN, KOREA · 1982',
+      headingWhite: 'THE BRAND STORY OF',
+      headingRed: 'YEOKJEON HALMAEK',
+      description:
+        'A kitchen right in front of the train station that has thrived for over 40 years. Yeokjeon began in Iksan, South Korea. Today, the brand operates more than 1,000 stores globally, including 4 locations in Indonesia.',
+      menuCardEyebrow: 'HALMAEK MENU',
+      menuCardTitle: 'BOLD KOREAN PUB PLATES',
+      menuCardDesc: 'Order a few plates to share with the table, paired with an icy mug of slush beer.',
+      menuCardBtn: 'View menu',
+    },
+    signature: {
+      headingTop: 'SIGNATURE ICE BEER -',
+      headingBottomWhite: 'CRAFTED IN',
+      headingBottomRed: 'EVERY SINGLE DROP',
+      eyebrow: 'ORIGINAL ICE BEER',
+      title: 'FROSTED MUG,\nSNOWY FOAM',
+      description:
+        'Draft beer is aged below 0°C for 48 hours and poured into flash-frosted mugs. Upon contact, delicate ice crystals form a crisp snowy crown.',
+      cta: 'Discover Ice Beer',
+      badgeTitle: 'ICE BEER\n-2°C',
+      badgeSub: '48H COLD AGED • FROSTED GLASS',
+      ratioLabel: 'KOREAN · VIETNAMESE MENU',
+      ratioKorean: '60% KOREAN',
+      ratioVietnamese: '40% VIETNAMESE',
+      watchVideo: 'Watch ice beer ritual',
+      bestMenuTitle: 'BEST PAIRINGS WITH ICE BEER',
+    },
+    experience: {
+      eyebrow: 'ICE BEER, ANJU & GOOD COMPANY',
+      headingDark: 'EXPERIENCE',
+      headingWhite: 'HALMAEK',
+      card1Title: 'Halmaek Heritage',
+      card1Desc: 'The story that began in front of Iksan Station.',
+      card2Title: 'Halmaek Menu',
+      card3Title: 'Fresh Ingredients',
+      card4Title: 'Halmaek Space',
+      card4Desc: 'Warm amber lighting, oak tables, and cozy group booths.',
+    },
+    testimonials: {
+      eyebrow: 'HALMAEK',
+      headingStart: 'WHAT OUR',
+      headingRed: 'GUESTS',
+      headingEnd: 'SAY?',
+      description:
+        'Share your thoughts on our dishes, pub atmosphere, and memorable evenings at Halmaek Bia Bà Ngoại.',
+      authorName: 'Guest at Halmaek',
+      authorRole: 'Customer',
+      quotes: [
+        '"The fresh coconut beer is amazing, and the chapaguri hits the spot. Super clean venue—definitely coming back."',
+        '"Bold flavors, lively atmosphere, and warm service. The ideal hangout spot with friends."',
+      ],
+      igBioLine1: 'YEOKJEON GRANDMA BEER VIETNAM',
+      igBioLine2: 'Korea’s First Original Ice Beer -2°C',
+      igPostsLabel: 'posts',
+      igFollowersLabel: 'followers',
+      igFollowingLabel: 'following',
+      igFollowBtn: 'Follow',
+      igMessageBtn: 'Message',
+      igContactBtn: 'Contact',
+    },
+    cta: {
+      eyebrow: 'HALMAEK · KOREAN TABLE',
+      heading: 'MEET US AT GRANDMA BEER!',
+      description:
+        'Savory Korean dishes, cozy pub warmth, and endless stories shared with friends.',
+      menuBtn: 'MENU',
+      bookBtn: 'BOOK TABLE',
+    },
+    news: {
+      eyebrow: 'HALMAEK NEWS',
+      headingWhite: 'NEWS &',
+      headingRed: 'STORIES',
+      subtitle:
+        'Explore stories behind our 40-year heritage, culinary craft, and Korean pub culture.',
+      readMore: 'Read story',
+      closeModal: 'Close story',
+    },
+    partners: {
+      headingWhite: 'BRAND',
+      headingRed: 'PARTNERS & AWARDS',
+      description:
+        'Yeokjeon Halmaek – Grandma Beer. The iconic Korean beer pub born in Iksan in 1982.',
+    },
+    newsletter: {
+      headingWhite: 'WE ARE',
+      headingRed: 'LISTENING',
+      subtitle: 'Leave your email to receive grand opening perks and seasonal updates.',
+      placeholder: 'Your email address',
+      submit: 'Send',
+      success: 'Thank you for subscribing to Halmaek Bia Bà Ngoại updates!',
+      invalid: 'Please enter a valid email address.',
+    },
+    footer: {
+      tagline:
+        'A touch of Korean soul, a table full of grandma’s warmth. Where the beer stays icy, the food stays bold, and every night feels unforgettable.',
+      aboutTitle: 'About Us',
+      aboutLinks: {
+        story: 'Halmaek Story',
+        iceBeer: 'Halmaek Ice Beer',
+        experience: 'Space & Experience',
+        news: 'News & Stories',
+      },
+      servicesTitle: 'Services',
+      serviceLinks: {
+        menu: 'Full Menu',
+        booking: 'Reservations',
+        notices: 'Official Notices',
+      },
+      contactTitle: 'YEOKJEON GRANDMA BEER VIETNAM',
+      hotlineLabel: 'Booking Hotline',
+      emailLabel: 'Email',
+      addressLabel: 'Address',
+      addressValue: '138 Le Lai, Ben Thanh, Ho Chi Minh City',
+      viewMap: 'Open in Google Maps',
+      copyright:
+        'Copyright © WORLD MOTION INTERNATIONAL VIETNAM CO., LTD. Designed by Nasani',
+    },
+    floating: {
+      hotlineLabel: 'Hotline Booking 0985 898 965',
+      bookingLabel: 'Book Table',
+      topLabel: 'TOP',
+    },
+    popup: {
+      eyebrow: 'SIGNATURE EXPERIENCE · -2°C',
+      title: 'HALMAEK ICE BEER HAS ARRIVED IN SAIGON',
+      subtitle:
+        'Cold-aged for 48 hours below 0°C and poured into flash-frosted mugs. Reserve your table today at 138 Le Lai, District 1.',
+      cta: 'Reserve a table',
+      dismissToday: 'Hide for today',
+      close: 'Close',
+    },
+    bookingModal: {
+      title: 'RESERVE A TABLE',
+      subtitle: 'YEOKJEON GRANDMA BEER VIETNAM · 138 Le Lai, Ben Thanh, HCMC',
+      nameLabel: 'Full name',
+      namePlaceholder: 'Enter your name',
+      phoneLabel: 'Phone number',
+      phonePlaceholder: '09xx xxx xxx',
+      dateLabel: 'Date',
+      timeLabel: 'Time',
+      guestsLabel: 'Party size',
+      notesLabel: 'Special requests (optional)',
+      notesPlaceholder: 'E.g. Group booth, birthday celebration...',
+      branchLabel: 'Location',
+      submit: 'Confirm reservation',
+      successTitle: 'Reservation received!',
+      successDesc:
+        'Our Halmaek team has logged your booking and will call shortly to confirm your table.',
+      done: 'Done',
+      errorRequired: 'Please provide your name and a valid phone number.',
+    },
+    videoModal: {
+      title: 'THE -2°C ICE BEER POURING RITUAL',
+      subtitle: 'Patented cold-aging craft from Iksan, Korea (1982)',
+      step1: '01. Kegs are cold-aged for 48 consecutive hours at -2°C',
+      step2: '02. Heavy crystal mugs are deep-frosted prior to service',
+      step3: '03. Pouring creates an instant snow-crystal foam crown',
+      close: 'Close',
+    },
+    menuPage: {
+      titleTop: 'HALMAEK, GREAT FOOD',
+      titleBottom: 'FOR',
+      titleHighlight: 'ICE BEER',
+      bestEyebrow: 'CHEF’S SELECTION',
+      bestTitle: 'BEST OF THE BEST',
+      bestDesc:
+        'Our highest-rated crowd favorites curated from Halmaek’s monthly pub menu.',
+      pairingTitle1: 'Great plates and cold mugs',
+      pairingTitle2: 'crafted in harmony',
+      pairingDesc:
+        'From hearty mains to late-night bites, the menu flows naturally so your table stays lively longer.',
+      menuEyebrow: 'FULL SELECTION',
+      menuHeadingWhite: 'HALMAEK',
+      menuHeadingRed: 'MENU',
+      categories: {
+        all: 'All',
+        main: 'Main Dishes',
+        side: 'Side Dishes',
+        dry: 'Dry Snacks',
+        dessert: 'Desserts',
+        rice: 'Rice & Extras',
+        drinks: 'Ice Beer & Drinks',
+      },
+      patentEyebrow: 'ICE BEER – DIFFERENCE IN EVERY DROP',
+      patentHeading: 'When it comes to cold beer, it is Halmaek',
+      patentSub: 'Exclusive cold-aging brewing patents',
+      patentDesc:
+        'From the very first sip, our -2°C slush foam locks in crisp malt freshness down to the final drop, elevating every toast.',
+      dishOrderBtn: 'Book table for this dish',
+      dishCloseBtn: 'Close',
+      priceNote: 'Reference pub price (excl. VAT)',
+    },
+    aboutPage: {
+      eyebrow: 'HERITAGE SINCE 1982 · IKSAN, KOREA',
+      headingWhite: 'THE STORY OF',
+      headingRed: 'YEOKJEON HALMAEK',
+      lead: 'Born in a warm humble kitchen right outside Iksan Train Station over 40 years ago, Yeokjeon Halmaek embodies grandma’s generous table—abundant shared plates paired with signature -2°C Ice Beer.',
+      stats: {
+        foundedYear: '1982',
+        foundedLabel: 'Founded at Iksan Station',
+        historyYears: '40+',
+        historyLabel: 'Years of culinary heritage',
+        storesCount: '1,000+',
+        storesLabel: 'Locations in Korea & Abroad',
+        beerTemp: '-2°C',
+        beerTempLabel: '48-hour Cold-Aged Ice Beer',
+      },
+      philosophyTitle: 'GRANDMA’S WARMTH & SHARED TABLES',
+      philosophyDesc:
+        'Just like visiting grandma’s home where generous comforting dishes never stop arriving, Halmaek Vietnam unites Korea’s patented -2°C slush beer ritual with a balanced menu of 60% Korean classics and 40% local Vietnamese favorites.',
+      timelineTitle: '40-YEAR JOURNEY FROM IKSAN TO SAIGON',
+      milestones: [
+        {
+          year: '1982',
+          title: 'The Kitchen in Front of Iksan Station',
+          desc: 'Our first pub opened across from Iksan Station, welcoming late-night travelers with comforting skewers, stews, and chilled beer.',
+        },
+        {
+          year: '2016',
+          title: 'The -2°C Ice Beer Patent',
+          desc: 'Introduced proprietary 48-hour sub-zero aging and deep-frosted glass service, sparking Korea’s nationwide Ice Beer craze.',
+        },
+        {
+          year: '2020',
+          title: '1,000+ Stores & National Awards',
+          desc: 'Honored consecutively (2019–2026) as a top Korean franchise brand while expanding past 1,000 outlets.',
+        },
+        {
+          year: '2024',
+          title: 'Expanding Across Southeast Asia',
+          desc: 'Launched 4 thriving locations in Indonesia and arrived in Ho Chi Minh City, Vietnam.',
+        },
+      ],
+    },
+  },
+  CN: {
+    nav: {
+      brand: '品牌故事',
+      menu: '精选菜单',
+      media: '品牌动态',
+      blog: '故事专栏',
+      bookNow: '立即订座',
+    },
+    hero: {
+      eyebrow: '韩国啤酒酒馆 - 한국 맥주 주점',
+      titleTop: 'HALMAEK',
+      titleBottom: '外婆的冰啤酒',
+      description:
+        '地道韩国风味、暖心下酒佳肴，以及专为难忘相聚打造的欢聚空间。',
+      cta: '探索菜单',
+    },
+    marquee: [
+      '极致冰爽生啤',
+      '地道韩式下酒菜',
+      '相聚 HALMAEK',
+      '오늘도, 할맥!',
+    ],
+    story: {
+      eyebrow: '源自韩国益山 · 1982',
+      headingWhite: '品牌故事',
+      headingRed: 'YEOKJEON HALMAEK',
+      description:
+        '始于火车站前历经四十载的小厨房。驿前外婆啤酒（Yeokjeon Halmaek）创立于韩国益山，如今已在全球拥有超过 1,000 家门店，其中包括印尼 4 家门店。',
+      menuCardEyebrow: 'HALMAEK 菜单',
+      menuCardTitle: '地道韩式下酒菜',
+      menuCardDesc: '点上几道共享美食，搭配一杯冰沙生啤，尽享微醺时光。',
+      menuCardBtn: '查看菜单',
+    },
+    signature: {
+      headingTop: '招牌雪花冰啤 -',
+      headingBottomWhite: '匠心凝于',
+      headingBottomRed: '每一滴酒液',
+      eyebrow: 'ORIGINAL ICE BEER',
+      title: '冰镇酒杯，\n绵密雪沫',
+      description:
+        '鲜啤在 0°C 以下低温熟成 48 小时，倒入预先急冻的厚壁玻璃杯中，酒液触壁瞬间凝结出细腻冰晶雪沫。',
+      cta: '探索雪花冰啤',
+      badgeTitle: '雪花冰啤\n-2°C',
+      badgeSub: '48小时低温熟成 • 急冻酒杯',
+      ratioLabel: '韩式 · 越式风味菜单',
+      ratioKorean: '60% 韩式佳肴',
+      ratioVietnamese: '40% 越式风味',
+      watchVideo: '观看倒酒视频',
+      bestMenuTitle: '冰啤绝配人气菜单',
+    },
+    experience: {
+      eyebrow: '雪花冰啤、美食与好友相聚',
+      headingDark: '探索体验',
+      headingWhite: 'HALMAEK',
+      card1Title: 'Halmaek 品牌传承',
+      card1Desc: '始于益山火车站前的四十年故事。',
+      card2Title: 'Halmaek 菜单',
+      card3Title: '严选食材',
+      card4Title: 'Halmaek 空间',
+      card4Desc: '暖黄灯光、木质餐桌与舒适多人卡座。',
+    },
+    testimonials: {
+      eyebrow: 'HALMAEK',
+      headingStart: '听听',
+      headingRed: 'Halmaek 食客',
+      headingEnd: '怎么说？',
+      description:
+        '分享您在 Halmaek 外婆啤酒馆的美食体验、氛围感受与欢乐瞬间。',
+      authorName: 'Halmaek 食客',
+      authorRole: '顾客评价',
+      quotes: [
+        '“鲜椰子冰啤非常惊艳，炸酱乌冬面也超级好吃。环境干净整洁，下次一定会再来。”',
+        '“菜品浓郁够味，现场气氛热闹，服务也非常热情，特别适合和朋友聚会。”',
+      ],
+      igBioLine1: 'YEOKJEON GRANDMA BEER VIETNAM',
+      igBioLine2: '韩国首创原味 -2°C 雪花冰啤',
+      igPostsLabel: '帖子',
+      igFollowersLabel: '粉丝',
+      igFollowingLabel: '关注',
+      igFollowBtn: '关注',
+      igMessageBtn: '私信',
+      igContactBtn: '联系',
+    },
+    cta: {
+      eyebrow: 'HALMAEK · KOREAN TABLE',
+      heading: '相约外婆啤酒馆！',
+      description: '地道韩式美味、温馨氛围与好友畅聊的难忘夜晚。',
+      menuBtn: '查看菜单',
+      bookBtn: '立即订座',
+    },
+    news: {
+      eyebrow: 'HALMAEK NEWS',
+      headingWhite: '新闻与',
+      headingRed: '品牌故事',
+      subtitle: '深入探索品牌四十年历程、匠心料理与韩国啤酒屋文化。',
+      readMore: '阅读全文',
+      closeModal: '关闭文章',
+    },
+    partners: {
+      headingWhite: '品牌荣誉与',
+      headingRed: '合作伙伴',
+      description: 'Yeokjeon Halmaek – 源自 1982 年韩国益山的知名韩式啤酒屋品牌。',
+    },
+    newsletter: {
+      headingWhite: '我们',
+      headingRed: '倾听您的声音',
+      subtitle: '留下您的邮箱，第一时间获取新店开业与专属礼遇资讯。',
+      placeholder: '您的电子邮箱',
+      submit: '发送',
+      success: '订阅成功！感谢关注 Halmaek 外婆啤酒馆。',
+      invalid: '请输入有效的电子邮箱地址。',
+    },
+    footer: {
+      tagline:
+        '一缕韩式风味，满桌外婆温情。在这里，啤酒永远冰爽，美食永远地道，欢聚永远难忘。',
+      aboutTitle: '关于我们',
+      aboutLinks: {
+        story: 'Halmaek 品牌故事',
+        iceBeer: 'Halmaek 雪花冰啤',
+        experience: '空间与体验',
+        news: '新闻与故事',
+      },
+      servicesTitle: '顾客服务',
+      serviceLinks: {
+        menu: '电子菜单',
+        booking: '在线订座',
+        notices: '官方公告',
+      },
+      contactTitle: 'YEOKJEON GRANDMA BEER VIETNAM',
+      hotlineLabel: '订座热线',
+      emailLabel: '电子邮箱',
+      addressLabel: '门店地址',
+      addressValue: '胡志明市滨城坊黎来街 138 号',
+      viewMap: '在 Google 地图中查看',
+      copyright:
+        'Copyright © CÔNG TY TNHH WORLD MOTION INTERNATIONAL VIETNAM. Designed by Nasani',
+    },
+    floating: {
+      hotlineLabel: '订座热线 0985 898 965',
+      bookingLabel: '订座',
+      topLabel: 'TOP',
+    },
+    popup: {
+      eyebrow: '招牌冰爽体验 · -2°C',
+      title: 'HALMAEK 雪花冰啤正式登陆西贡',
+      subtitle:
+        '48小时低温熟成，倒入急冻厚杯凝结雪花冰沫。立即预订第一郡黎来街 138 号席位。',
+      cta: '立即预订',
+      dismissToday: '今日不再显示',
+      close: '关闭',
+    },
+    bookingModal: {
+      title: '在线订座 HALMAEK',
+      subtitle: 'YEOKJEON GRANDMA BEER VIETNAM · 138 Le Lai, Ben Thanh, HCMC',
+      nameLabel: '您的姓名',
+      namePlaceholder: '请输入姓名',
+      phoneLabel: '联系电话',
+      phonePlaceholder: '09xx xxx xxx',
+      dateLabel: '用餐日期',
+      timeLabel: '到店时间',
+      guestsLabel: '用餐人数',
+      notesLabel: '备注需求（选填）',
+      notesPlaceholder: '例如：需要卡座、生日聚会等...',
+      branchLabel: '门店',
+      submit: '确认订座',
+      successTitle: '订座申请已提交！',
+      successDesc: 'Halmaek 团队已收到您的预订信息，将很快致电与您确认桌位。',
+      done: '完成',
+      errorRequired: '请填写完整的姓名和有效联系电话。',
+    },
+    videoModal: {
+      title: '-2°C 雪花冰啤侍酒工艺',
+      subtitle: '源自 1982 年韩国益山的专利低温熟成技术',
+      step1: '01. 酒桶在 -2°C 恒温环境中连续低温熟成 48 小时',
+      step2: '02. 厚壁玻璃酒杯提前深度急冻处理',
+      step3: '03. 斟酒瞬间在表面凝结出绵密细腻的雪花冰沫',
+      close: '关闭',
+    },
+    menuPage: {
+      titleTop: 'HALMAEK 严选美味',
+      titleBottom: '敬',
+      titleHighlight: '冰爽举杯',
+      bestEyebrow: '主厨推荐',
+      bestTitle: 'BEST OF THE BEST',
+      bestDesc: '精选 Halmaek 每月人气最高、最受食客喜爱的招牌美味。',
+      pairingTitle1: '地道美食与冰镇啤酒',
+      pairingTitle2: '完美相融',
+      pairingDesc: '从丰盛主菜到深夜小食，菜品节奏自然衔接，让整桌欢聚更尽兴。',
+      menuEyebrow: '丰富选择',
+      menuHeadingWhite: 'HALMAEK',
+      menuHeadingRed: '招牌菜单',
+      categories: {
+        all: '全部菜品',
+        main: '主菜硬菜',
+        side: '人气配菜',
+        dry: '干货零嘴',
+        dessert: '甜品冰点',
+        rice: '米饭主食',
+        drinks: '冰啤与饮品',
+      },
+      patentEyebrow: '雪花冰啤 – 每一滴都与众不同',
+      patentHeading: '冰爽啤酒，首选 Halmaek',
+      patentSub: '多项独家低温熟成专利技术',
+      patentDesc:
+        '第一口轻触双唇，-2°C 绵密雪沫将鲜麦香气锁至最后一口，点亮每一次韩式欢聚时刻。',
+      dishOrderBtn: '订座品尝此菜品',
+      dishCloseBtn: '关闭',
+      priceNote: '门店参考价（未含增值税）',
+    },
+    aboutPage: {
+      eyebrow: '1982 年传承至今 · 韩国益山',
+      headingWhite: '品牌故事',
+      headingRed: 'YEOKJEON HALMAEK',
+      lead: '四十余年前始于韩国益山火车站前的温暖小厨，Yeokjeon Halmaek 秉持外婆般的待客之道——分量十足的共享佳肴与招牌 -2°C 雪花冰啤。',
+      stats: {
+        foundedYear: '1982',
+        foundedLabel: '创立于韩国益山站前',
+        historyYears: '40+',
+        historyLabel: '年风味传承',
+        storesCount: '1,000+',
+        storesLabel: '韩国及海外门店总数',
+        beerTemp: '-2°C',
+        beerTempLabel: '48小时熟成雪花冰啤',
+      },
+      philosophyTitle: '外婆家的温暖与共享餐桌',
+      philosophyDesc:
+        '如同回到外婆家总有热气腾腾的丰盛菜肴，Halmaek 越南门店完整保留专利 -2°C 雪花冰啤工艺，并呈现 60% 韩式经典与 40% 越式亲切风味的特色菜单。',
+      timelineTitle: '从益山站到西贡的四十年历程',
+      milestones: [
+        {
+          year: '1982',
+          title: '益山火车站前的小厨房',
+          desc: '首家门店在益山火车站对面开业，以暖胃下酒菜与冰凉生啤迎候夜归旅人。',
+        },
+        {
+          year: '2016',
+          title: '首创 -2°C 雪花冰啤专利',
+          desc: '推出 48 小时零下熟成与急冻杯侍酒工艺，在韩国掀起雪花冰啤风潮。',
+        },
+        {
+          year: '2020',
+          title: '突破 1,000 家门店并蝉联大奖',
+          desc: '2019–2026 年连续荣获韩国优秀连锁品牌荣誉，全国门店规模突破千家。',
+        },
+        {
+          year: '2024',
+          title: '迈向东南亚版图',
+          desc: '在印尼成功开设 4 家门店，并正式登陆越南胡志明市。',
+        },
+      ],
+    },
+  },
+};

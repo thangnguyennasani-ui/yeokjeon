@@ -1,0 +1,6 @@
+{
+  "name": "Halmaek Bia Bà Ngoại – Quán bia Hàn Quốc",
+  "description": "Yeokjeon Halmaek Bia Bà Ngoại (Yeokjeon Grandma Beer Vietnam) – Quán bia Hàn Quốc khởi nguồn từ Iksan năm 1982 với Bia Tuyết -2°C ủ lạnh 48 giờ và các món nhắm đậm vị Hàn.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

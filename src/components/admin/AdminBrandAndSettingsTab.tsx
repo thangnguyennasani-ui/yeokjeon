@@ -1,0 +1,681 @@
+import React from 'react';
+import { Plus, Trash2, ArrowUp, ArrowDown } from 'lucide-react';
+import { Language } from '../../i18n/translations';
+import { MEDIA_ASSETS } from '../../data/brandData';
+import { SiteContent } from '../../data/defaultContent';
+import { CollapsibleCard, ImageSlot, TriLangField } from './AdminFields';
+
+interface TabProps {
+  draft: SiteContent;
+  updateDraft: (updater: (prev: SiteContent) => SiteContent) => void;
+  onNotify: (msg: string, type?: 'success' | 'error') => void;
+  serverStorageWritable: boolean;
+}
+
+export const AdminBrandTab: React.FC<TabProps> = ({
+  draft,
+  updateDraft,
+  onNotify,
+  serverStorageWritable,
+}) => {
+  const setAboutField = (
+    field: 'eyebrow' | 'headingWhite' | 'headingRed' | 'lead' | 'philosophyTitle' | 'philosophyDesc' | 'timelineTitle',
+    lang: Language,
+    val: string
+  ) => {
+    updateDraft((prev) => ({
+      ...prev,
+      i18n: {
+        ...prev.i18n,
+        [lang]: {
+          ...prev.i18n[lang],
+          aboutPage: { ...prev.i18n[lang].aboutPage, [field]: val },
+        },
+      },
+    }));
+  };
+
+  const getAboutTri = (
+    field: 'eyebrow' | 'headingWhite' | 'headingRed' | 'lead' | 'philosophyTitle' | 'philosophyDesc' | 'timelineTitle'
+  ): Record<Language, string> => ({
+    VN: draft.i18n.VN.aboutPage[field],
+    EN: draft.i18n.EN.aboutPage[field],
+    CN: draft.i18n.CN.aboutPage[field],
+  });
+
+  const milestoneCount = draft.i18n.VN.aboutPage.milestones.length;
+
+  const updateMilestone = (
+    idx: number,
+    field: 'year' | 'title' | 'desc',
+    lang: Language | 'ALL',
+    val: string
+  ) => {
+    updateDraft((prev) => {
+      const nextI18n = { ...prev.i18n };
+      const langs: Language[] = lang === 'ALL' ? ['VN', 'EN', 'CN'] : [lang];
+      for (const l of langs) {
+        const list = [...nextI18n[l].aboutPage.milestones];
+        list[idx] = { ...list[idx], [field]: val };
+        nextI18n[l] = {
+          ...nextI18n[l],
+          aboutPage: { ...nextI18n[l].aboutPage, milestones: list },
+        };
+      }
+      return { ...prev, i18n: nextI18n };
+    });
+  };
+
+  const moveMilestone = (idx: number, dir: -1 | 1) => {
+    const target = idx + dir;
+    if (target < 0 || target >= milestoneCount) return;
+    updateDraft((prev) => {
+      const swap = (arr: typeof prev.i18n.VN.aboutPage.milestones) => {
+        const copy = [...arr];
+        [copy[idx], copy[target]] = [copy[target], copy[idx]];
+        return copy;
+      };
+      return {
+        ...prev,
+        i18n: {
+          VN: {
+            ...prev.i18n.VN,
+            aboutPage: { ...prev.i18n.VN.aboutPage, milestones: swap(prev.i18n.VN.aboutPage.milestones) },
+          },
+          EN: {
+            ...prev.i18n.EN,
+            aboutPage: { ...prev.i18n.EN.aboutPage, milestones: swap(prev.i18n.EN.aboutPage.milestones) },
+          },
+          CN: {
+            ...prev.i18n.CN,
+            aboutPage: { ...prev.i18n.CN.aboutPage, milestones: swap(prev.i18n.CN.aboutPage.milestones) },
+          },
+        },
+      };
+    });
+  };
+
+  return (
+    <div className="space-y-4">
+      <CollapsibleCard title="1. Hero & Triết lý Thương hiệu" defaultOpen>
+        <ImageSlot
+          label="Ảnh Hero Thương hiệu"
+          url={draft.media.brandHeroImage}
+          alt={draft.mediaAlts.brandHeroImage}
+          defaultUrl={MEDIA_ASSETS.heroBg}
+          onChangeUrl={(u) =>
+            updateDraft((prev) => ({ ...prev, media: { ...prev.media, brandHeroImage: u } }))
+          }
+          onChangeAlt={(a) =>
+            updateDraft((prev) => ({
+              ...prev,
+              mediaAlts: { ...prev.mediaAlts, brandHeroImage: a },
+            }))
+          }
+          onNotify={onNotify}
+          serverStorageWritable={serverStorageWritable}
+        />
+        <TriLangField
+          label="Eyebrow"
+          values={getAboutTri('eyebrow')}
+          onChange={(l, v) => setAboutField('eyebrow', l, v)}
+        />
+        <TriLangField
+          label="Tiêu đề Trắng"
+          values={getAboutTri('headingWhite')}
+          onChange={(l, v) => setAboutField('headingWhite', l, v)}
+        />
+        <TriLangField
+          label="Tiêu đề Đỏ"
+          values={getAboutTri('headingRed')}
+          onChange={(l, v) => setAboutField('headingRed', l, v)}
+        />
+        <TriLangField
+          label="Đoạn mở đầu"
+          multiline
+          showMarkupHint
+          values={getAboutTri('lead')}
+          onChange={(l, v) => setAboutField('lead', l, v)}
+        />
+        <ImageSlot
+          label="Ảnh Triết lý & Không gian"
+          url={draft.media.brandPhilosophyImage}
+          alt={draft.mediaAlts.brandPhilosophyImage}
+          defaultUrl={MEDIA_ASSETS.pubInterior}
+          onChangeUrl={(u) =>
+            updateDraft((prev) => ({
+              ...prev,
+              media: { ...prev.media, brandPhilosophyImage: u },
+            }))
+          }
+          onChangeAlt={(a) =>
+            updateDraft((prev) => ({
+              ...prev,
+              mediaAlts: { ...prev.mediaAlts, brandPhilosophyImage: a },
+            }))
+          }
+          onNotify={onNotify}
+          serverStorageWritable={serverStorageWritable}
+        />
+        <TriLangField
+          label="Tiêu đề Triết lý"
+          values={getAboutTri('philosophyTitle')}
+          onChange={(l, v) => setAboutField('philosophyTitle', l, v)}
+        />
+        <TriLangField
+          label="Mô tả Triết lý"
+          multiline
+          showMarkupHint
+          values={getAboutTri('philosophyDesc')}
+          onChange={(l, v) => setAboutField('philosophyDesc', l, v)}
+        />
+      </CollapsibleCard>
+
+      <CollapsibleCard title="2. Các cột mốc Lịch sử (Timeline)">
+        <div className="space-y-3">
+          {draft.i18n.VN.aboutPage.milestones.map((m, idx) => (
+            <div
+              key={idx}
+              className="bg-[#1A1A1A] border border-white/10 rounded-[8px] p-4 space-y-3"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#E60012]">Cột mốc #{idx + 1}</span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => moveMilestone(idx, -1)}
+                    className="p-1 text-[#B8B8B8] hover:text-white cursor-pointer"
+                  >
+                    <ArrowUp className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => moveMilestone(idx, 1)}
+                    className="p-1 text-[#B8B8B8] hover:text-white cursor-pointer"
+                  >
+                    <ArrowDown className="w-3.5 h-3.5" />
+                  </button>
+                  {milestoneCount > 1 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateDraft((prev) => ({
+                          ...prev,
+                          i18n: {
+                            VN: {
+                              ...prev.i18n.VN,
+                              aboutPage: {
+                                ...prev.i18n.VN.aboutPage,
+                                milestones: prev.i18n.VN.aboutPage.milestones.filter(
+                                  (_, i) => i !== idx
+                                ),
+                              },
+                            },
+                            EN: {
+                              ...prev.i18n.EN,
+                              aboutPage: {
+                                ...prev.i18n.EN.aboutPage,
+                                milestones: prev.i18n.EN.aboutPage.milestones.filter(
+                                  (_, i) => i !== idx
+                                ),
+                              },
+                            },
+                            CN: {
+                              ...prev.i18n.CN,
+                              aboutPage: {
+                                ...prev.i18n.CN.aboutPage,
+                                milestones: prev.i18n.CN.aboutPage.milestones.filter(
+                                  (_, i) => i !== idx
+                                ),
+                              },
+                            },
+                          },
+                        }))
+                      }
+                      className="p-1 text-[#B8B8B8] hover:text-[#E60012] cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-semibold text-[#8E8E8E] mb-1">Năm</label>
+                <input
+                  type="text"
+                  value={m.year}
+                  onChange={(e) => updateMilestone(idx, 'year', 'ALL', e.target.value)}
+                  className="w-36 bg-[#121212] border border-white/15 rounded-[5px] px-3 py-1.5 text-xs text-white tabular-nums"
+                />
+              </div>
+
+              <TriLangField
+                label="Tiêu đề cột mốc"
+                values={{
+                  VN: draft.i18n.VN.aboutPage.milestones[idx]?.title || '',
+                  EN: draft.i18n.EN.aboutPage.milestones[idx]?.title || '',
+                  CN: draft.i18n.CN.aboutPage.milestones[idx]?.title || '',
+                }}
+                onChange={(l, v) => updateMilestone(idx, 'title', l, v)}
+              />
+              <TriLangField
+                label="Mô tả cột mốc"
+                multiline
+                values={{
+                  VN: draft.i18n.VN.aboutPage.milestones[idx]?.desc || '',
+                  EN: draft.i18n.EN.aboutPage.milestones[idx]?.desc || '',
+                  CN: draft.i18n.CN.aboutPage.milestones[idx]?.desc || '',
+                }}
+                onChange={(l, v) => updateMilestone(idx, 'desc', l, v)}
+              />
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={() =>
+              updateDraft((prev) => ({
+                ...prev,
+                i18n: {
+                  VN: {
+                    ...prev.i18n.VN,
+                    aboutPage: {
+                      ...prev.i18n.VN.aboutPage,
+                      milestones: [
+                        ...prev.i18n.VN.aboutPage.milestones,
+                        { year: '2026', title: 'Cột mốc mới', desc: 'Mô tả cột mốc mới.' },
+                      ],
+                    },
+                  },
+                  EN: {
+                    ...prev.i18n.EN,
+                    aboutPage: {
+                      ...prev.i18n.EN.aboutPage,
+                      milestones: [
+                        ...prev.i18n.EN.aboutPage.milestones,
+                        { year: '2026', title: 'New Milestone', desc: 'Milestone description.' },
+                      ],
+                    },
+                  },
+                  CN: {
+                    ...prev.i18n.CN,
+                    aboutPage: {
+                      ...prev.i18n.CN.aboutPage,
+                      milestones: [
+                        ...prev.i18n.CN.aboutPage.milestones,
+                        { year: '2026', title: '新里程碑', desc: '里程碑介绍。' },
+                      ],
+                    },
+                  },
+                },
+              }))
+            }
+            className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3.5 py-2 rounded-[5px] cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Thêm cột mốc</span>
+          </button>
+        </div>
+      </CollapsibleCard>
+    </div>
+  );
+};
+
+export const AdminSettingsTab: React.FC<TabProps> = ({
+  draft,
+  updateDraft,
+  onNotify,
+  serverStorageWritable,
+}) => {
+  const setSetting = <K extends keyof SiteContent['settings']>(
+    key: K,
+    val: SiteContent['settings'][K]
+  ) => {
+    updateDraft((prev) => ({ ...prev, settings: { ...prev.settings, [key]: val } }));
+  };
+
+  return (
+    <div className="space-y-4">
+      <CollapsibleCard title="1. Logo & Favicon" defaultOpen>
+        <ImageSlot
+          label="Logo thương hiệu (Header & Footer)"
+          url={draft.media.logo}
+          alt={draft.mediaAlts.logo}
+          defaultUrl={MEDIA_ASSETS.logo}
+          onChangeUrl={(u) =>
+            updateDraft((prev) => ({ ...prev, media: { ...prev.media, logo: u } }))
+          }
+          onChangeAlt={(a) =>
+            updateDraft((prev) => ({ ...prev, mediaAlts: { ...prev.mediaAlts, logo: a } }))
+          }
+          onNotify={onNotify}
+          serverStorageWritable={serverStorageWritable}
+        />
+        <ImageSlot
+          label="Favicon trình duyệt"
+          url={draft.media.favicon}
+          defaultUrl={MEDIA_ASSETS.logo}
+          onChangeUrl={(u) =>
+            updateDraft((prev) => ({ ...prev, media: { ...prev.media, favicon: u } }))
+          }
+          onNotify={onNotify}
+          serverStorageWritable={serverStorageWritable}
+        />
+      </CollapsibleCard>
+
+      <CollapsibleCard title="2. Thông tin liên hệ & Mạng xã hội" defaultOpen>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-[11px] font-bold text-[#D4D4D4] mb-1">Hotline 1</label>
+            <input
+              type="text"
+              value={draft.settings.hotline1}
+              onChange={(e) => setSetting('hotline1', e.target.value)}
+              className="w-full bg-[#1C1C1C] border border-white/15 rounded-[6px] px-3 py-2 text-xs text-white"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-bold text-[#D4D4D4] mb-1">Hotline 2</label>
+            <input
+              type="text"
+              value={draft.settings.hotline2}
+              onChange={(e) => setSetting('hotline2', e.target.value)}
+              className="w-full bg-[#1C1C1C] border border-white/15 rounded-[6px] px-3 py-2 text-xs text-white"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-bold text-[#D4D4D4] mb-1">Email</label>
+            <input
+              type="email"
+              value={draft.settings.email}
+              onChange={(e) => setSetting('email', e.target.value)}
+              className="w-full bg-[#1C1C1C] border border-white/15 rounded-[6px] px-3 py-2 text-xs text-white"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-bold text-[#D4D4D4] mb-1">
+              Liên kết Google Maps
+            </label>
+            <input
+              type="url"
+              value={draft.settings.mapsUrl}
+              onChange={(e) => setSetting('mapsUrl', e.target.value)}
+              className="w-full bg-[#1C1C1C] border border-white/15 rounded-[6px] px-3 py-2 text-xs text-white"
+            />
+          </div>
+        </div>
+
+        <TriLangField
+          label="Địa chỉ cửa hàng"
+          values={{
+            VN: draft.i18n.VN.footer.addressValue,
+            EN: draft.i18n.EN.footer.addressValue,
+            CN: draft.i18n.CN.footer.addressValue,
+          }}
+          onChange={(l, v) =>
+            updateDraft((prev) => ({
+              ...prev,
+              i18n: {
+                ...prev.i18n,
+                [l]: {
+                  ...prev.i18n[l],
+                  footer: { ...prev.i18n[l].footer, addressValue: v },
+                },
+              },
+            }))
+          }
+        />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          {[
+            { key: 'facebookUrl' as const, label: 'Facebook URL' },
+            { key: 'instagramUrl' as const, label: 'Instagram URL' },
+            { key: 'tiktokUrl' as const, label: 'TikTok URL' },
+            { key: 'youtubeUrl' as const, label: 'YouTube URL' },
+            { key: 'zaloUrl' as const, label: 'Zalo URL / tel:' },
+          ].map((item) => (
+            <div key={item.key}>
+              <label className="block text-[11px] font-bold text-[#D4D4D4] mb-1">
+                {item.label}
+              </label>
+              <input
+                type="text"
+                value={draft.settings[item.key]}
+                onChange={(e) => setSetting(item.key, e.target.value)}
+                className="w-full bg-[#1C1C1C] border border-white/15 rounded-[6px] px-3 py-2 text-xs text-white"
+              />
+            </div>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          <div>
+            <label className="block text-[11px] font-bold text-[#D4D4D4] mb-1">
+              Hành động nút "Đặt bàn"
+            </label>
+            <select
+              value={draft.settings.bookingTarget}
+              onChange={(e) =>
+                setSetting(
+                  'bookingTarget',
+                  e.target.value as 'modal' | 'tel' | 'zalo' | 'link'
+                )
+              }
+              className="w-full bg-[#1C1C1C] border border-white/15 rounded-[6px] px-3 py-2 text-xs text-white"
+            >
+              <option value="modal">Mở Form Đặt bàn tại chỗ (Mặc định)</option>
+              <option value="tel">Gọi Hotline (tel:)</option>
+              <option value="zalo">Mở Zalo</option>
+              <option value="link">Mở liên kết tuỳ chỉnh</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-[11px] font-bold text-[#D4D4D4] mb-1">
+              Liên kết đặt bàn tuỳ chỉnh (nếu chọn Link)
+            </label>
+            <input
+              type="text"
+              value={draft.settings.bookingCustomUrl}
+              onChange={(e) => setSetting('bookingCustomUrl', e.target.value)}
+              placeholder="https://..."
+              className="w-full bg-[#1C1C1C] border border-white/15 rounded-[6px] px-3 py-2 text-xs text-white"
+            />
+          </div>
+        </div>
+
+        <TriLangField
+          label="Dòng bản quyền (Copyright)"
+          values={{
+            VN: draft.i18n.VN.footer.copyright,
+            EN: draft.i18n.EN.footer.copyright,
+            CN: draft.i18n.CN.footer.copyright,
+          }}
+          onChange={(l, v) =>
+            updateDraft((prev) => ({
+              ...prev,
+              i18n: {
+                ...prev.i18n,
+                [l]: {
+                  ...prev.i18n[l],
+                  footer: { ...prev.i18n[l].footer, copyright: v },
+                },
+              },
+            }))
+          }
+        />
+      </CollapsibleCard>
+
+      <CollapsibleCard title="3. Popup khuyến mãi (Entrance Popup)">
+        <label className="inline-flex items-center gap-2 text-xs font-bold text-white cursor-pointer">
+          <input
+            type="checkbox"
+            checked={draft.settings.popupEnabled}
+            onChange={(e) => setSetting('popupEnabled', e.target.checked)}
+            className="accent-[#E60012]"
+          />
+          <span>Bật Popup quảng bá Bia Tuyết</span>
+        </label>
+
+        <ImageSlot
+          label="Ảnh Popup"
+          url={draft.media.popupImage}
+          defaultUrl={MEDIA_ASSETS.signatureMugs}
+          onChangeUrl={(u) =>
+            updateDraft((prev) => ({ ...prev, media: { ...prev.media, popupImage: u } }))
+          }
+          onNotify={onNotify}
+          serverStorageWritable={serverStorageWritable}
+        />
+
+        <div>
+          <label className="block text-[11px] font-bold text-[#D4D4D4] mb-1">
+            Liên kết khi bấm nút Popup (để trống = mở form đặt bàn)
+          </label>
+          <input
+            type="text"
+            value={draft.settings.popupLink}
+            onChange={(e) => setSetting('popupLink', e.target.value)}
+            placeholder="https://..."
+            className="w-full bg-[#1C1C1C] border border-white/15 rounded-[6px] px-3 py-2 text-xs text-white"
+          />
+        </div>
+
+        <TriLangField
+          label="Tiêu đề Popup"
+          values={{
+            VN: draft.i18n.VN.popup.title,
+            EN: draft.i18n.EN.popup.title,
+            CN: draft.i18n.CN.popup.title,
+          }}
+          onChange={(l, v) =>
+            updateDraft((prev) => ({
+              ...prev,
+              i18n: {
+                ...prev.i18n,
+                [l]: { ...prev.i18n[l], popup: { ...prev.i18n[l].popup, title: v } },
+              },
+            }))
+          }
+        />
+      </CollapsibleCard>
+
+      <CollapsibleCard title="4. Cài đặt SEO & Thẻ OpenGraph theo trang / ngôn ngữ">
+        {(['VN', 'EN', 'CN'] as Language[]).map((lang) => (
+          <div
+            key={lang}
+            className="bg-[#1A1A1A] border border-white/10 rounded-[8px] p-3.5 space-y-2.5"
+          >
+            <h4 className="text-xs font-bold text-[#E60012]">Ngôn ngữ: {lang}</h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[10px] text-[#9A9A9A] mb-1">
+                  Title Trang chủ
+                </label>
+                <input
+                  type="text"
+                  value={draft.settings.seo[lang].homeTitle}
+                  onChange={(e) =>
+                    updateDraft((prev) => ({
+                      ...prev,
+                      settings: {
+                        ...prev.settings,
+                        seo: {
+                          ...prev.settings.seo,
+                          [lang]: { ...prev.settings.seo[lang], homeTitle: e.target.value },
+                        },
+                      },
+                    }))
+                  }
+                  className="w-full bg-[#121212] border border-white/15 rounded-[5px] px-2.5 py-1.5 text-xs text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] text-[#9A9A9A] mb-1">
+                  Description Trang chủ
+                </label>
+                <input
+                  type="text"
+                  value={draft.settings.seo[lang].homeDesc}
+                  onChange={(e) =>
+                    updateDraft((prev) => ({
+                      ...prev,
+                      settings: {
+                        ...prev.settings,
+                        seo: {
+                          ...prev.settings.seo,
+                          [lang]: { ...prev.settings.seo[lang], homeDesc: e.target.value },
+                        },
+                      },
+                    }))
+                  }
+                  className="w-full bg-[#121212] border border-white/15 rounded-[5px] px-2.5 py-1.5 text-xs text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] text-[#9A9A9A] mb-1">Title Menu</label>
+                <input
+                  type="text"
+                  value={draft.settings.seo[lang].menuTitle}
+                  onChange={(e) =>
+                    updateDraft((prev) => ({
+                      ...prev,
+                      settings: {
+                        ...prev.settings,
+                        seo: {
+                          ...prev.settings.seo,
+                          [lang]: { ...prev.settings.seo[lang], menuTitle: e.target.value },
+                        },
+                      },
+                    }))
+                  }
+                  className="w-full bg-[#121212] border border-white/15 rounded-[5px] px-2.5 py-1.5 text-xs text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] text-[#9A9A9A] mb-1">
+                  Title Thương hiệu
+                </label>
+                <input
+                  type="text"
+                  value={draft.settings.seo[lang].brandTitle}
+                  onChange={(e) =>
+                    updateDraft((prev) => ({
+                      ...prev,
+                      settings: {
+                        ...prev.settings,
+                        seo: {
+                          ...prev.settings.seo,
+                          [lang]: { ...prev.settings.seo[lang], brandTitle: e.target.value },
+                        },
+                      },
+                    }))
+                  }
+                  className="w-full bg-[#121212] border border-white/15 rounded-[5px] px-2.5 py-1.5 text-xs text-white"
+                />
+              </div>
+            </div>
+            <ImageSlot
+              label={`Ảnh chia sẻ OpenGraph (${lang})`}
+              url={draft.settings.seo[lang].ogImage}
+              defaultUrl={MEDIA_ASSETS.heroBg}
+              onChangeUrl={(u) =>
+                updateDraft((prev) => ({
+                  ...prev,
+                  settings: {
+                    ...prev.settings,
+                    seo: {
+                      ...prev.settings.seo,
+                      [lang]: { ...prev.settings.seo[lang], ogImage: u },
+                    },
+                  },
+                }))
+              }
+              onNotify={onNotify}
+              serverStorageWritable={serverStorageWritable}
+            />
+          </div>
+        ))}
+      </CollapsibleCard>
+    </div>
+  );
+};
