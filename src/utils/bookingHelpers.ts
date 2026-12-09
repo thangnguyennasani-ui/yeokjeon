@@ -56,7 +56,8 @@ export function getDefaultBookingDateTime(bookingCfg: BookingConfig): {
   const now = getHoChiMinhNowClient();
   const openMin = parseTimeToMinutes(bookingCfg.openingHours.open) ?? 600;
   const closeMin = parseTimeToMinutes(bookingCfg.openingHours.close) ?? 1410;
-  const notice = Math.max(0, Number(bookingCfg.minNoticeMinutes) || 30);
+  const rawNotice = Number(bookingCfg.minNoticeMinutes);
+  const notice = Number.isFinite(rawNotice) ? Math.max(0, rawNotice) : 180;
 
   const earliest = now.minutes + notice;
   // Next full half-hour (:00 or :30)
@@ -77,6 +78,35 @@ export function normalizeVnPhoneClient(raw: string): string {
 
 export function isValidVnPhoneClient(raw: string): boolean {
   return /^(0|\+84)[0-9]{9}$/.test(normalizeVnPhoneClient(raw));
+}
+
+export function isValidEmailClient(raw: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(raw || '').trim());
+}
+
+export function formatMinNoticeError(
+  templateError: string,
+  minNoticeMinutes: number,
+  lang: 'VN' | 'EN' | 'CN',
+  hotline: string
+): string {
+  if (minNoticeMinutes === 180 || minNoticeMinutes <= 0) {
+    return templateError;
+  }
+  const isWholeHours = minNoticeMinutes >= 60 && minNoticeMinutes % 60 === 0;
+  const hrs = Math.round(minNoticeMinutes / 60);
+  if (lang === 'EN') {
+    const span = isWholeHours
+      ? `${hrs} ${hrs === 1 ? 'hour' : 'hours'}`
+      : `${minNoticeMinutes} minutes`;
+    return `Please book at least ${span} in advance. For urgent requests, call hotline ${hotline}.`;
+  }
+  if (lang === 'CN') {
+    const span = isWholeHours ? `${hrs} 小时` : `${minNoticeMinutes} 分钟`;
+    return `请至少提前 ${span} 预订。如有紧急需要，请致电热线 ${hotline}。`;
+  }
+  const span = isWholeHours ? `${hrs} tiếng` : `${minNoticeMinutes} phút`;
+  return `Vui lòng đặt trước ít nhất ${span}. Cần gấp, hãy gọi hotline ${hotline}.`;
 }
 
 export function validateBookingDateTimeClient(

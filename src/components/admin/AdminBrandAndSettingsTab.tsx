@@ -678,25 +678,42 @@ export const AdminSettingsTab: React.FC<TabProps> = ({
       </CollapsibleCard>
 
       <CollapsibleCard title="5. Cài đặt Đặt bàn (/dat-ban) & Thông báo" defaultOpen>
-        <label className="inline-flex items-center gap-2 text-xs font-bold text-white cursor-pointer">
-          <input
-            type="checkbox"
-            checked={draft.booking.enabled}
-            onChange={(e) =>
-              updateDraft((prev) => ({
-                ...prev,
-                booking: { ...prev.booking, enabled: e.target.checked },
-              }))
-            }
-            className="accent-[#E60012]"
-          />
-          <span>Bật đặt bàn trực tuyến trên trang /dat-ban</span>
-        </label>
+        <div className="flex flex-wrap gap-6">
+          <label className="inline-flex items-center gap-2 text-xs font-bold text-white cursor-pointer">
+            <input
+              type="checkbox"
+              checked={draft.booking.enabled}
+              onChange={(e) =>
+                updateDraft((prev) => ({
+                  ...prev,
+                  booking: { ...prev.booking, enabled: e.target.checked },
+                }))
+              }
+              className="accent-[#E60012]"
+            />
+            <span>Bật đặt bàn trực tuyến trên trang /dat-ban</span>
+          </label>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <label className="inline-flex items-center gap-2 text-xs font-bold text-white cursor-pointer">
+            <input
+              type="checkbox"
+              checked={draft.booking.emailRequired !== false}
+              onChange={(e) =>
+                updateDraft((prev) => ({
+                  ...prev,
+                  booking: { ...prev.booking, emailRequired: e.target.checked },
+                }))
+              }
+              className="accent-[#E60012]"
+            />
+            <span>Email bắt buộc khi đặt bàn</span>
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
             <label className="block text-[10px] font-bold text-[#9A9A9A] mb-1">
-              Thời lượng giữ bàn (phút)
+              Thời lượng ngồi bàn (phút)
             </label>
             <input
               type="number"
@@ -731,6 +748,53 @@ export const AdminSettingsTab: React.FC<TabProps> = ({
                   booking: {
                     ...prev.booking,
                     minNoticeMinutes: Math.max(0, Math.min(1440, Number(e.target.value) || 0)),
+                  },
+                }))
+              }
+              className="w-full bg-[#1C1C1C] border border-white/15 rounded-[6px] px-3 py-2 text-xs text-white tabular-nums"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[10px] font-bold text-[#9A9A9A] mb-1">
+              Hủy miễn phí trước (phút)
+            </label>
+            <input
+              type="number"
+              min={0}
+              max={1440}
+              value={draft.booking.cancelBeforeMinutes ?? 180}
+              onChange={(e) =>
+                updateDraft((prev) => ({
+                  ...prev,
+                  booking: {
+                    ...prev.booking,
+                    cancelBeforeMinutes: Math.max(
+                      0,
+                      Math.min(1440, Number(e.target.value) || 0)
+                    ),
+                  },
+                }))
+              }
+              className="w-full bg-[#1C1C1C] border border-white/15 rounded-[6px] px-3 py-2 text-xs text-white tabular-nums"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[10px] font-bold text-[#9A9A9A] mb-1">
+              Giữ bàn (phút)
+            </label>
+            <input
+              type="number"
+              min={5}
+              max={120}
+              value={draft.booking.holdMinutes ?? 15}
+              onChange={(e) =>
+                updateDraft((prev) => ({
+                  ...prev,
+                  booking: {
+                    ...prev.booking,
+                    holdMinutes: Math.max(5, Math.min(120, Number(e.target.value) || 15)),
                   },
                 }))
               }
@@ -795,6 +859,18 @@ export const AdminSettingsTab: React.FC<TabProps> = ({
               className="w-full bg-[#1C1C1C] border border-white/15 rounded-[6px] px-3 py-2 text-xs text-white [color-scheme:dark]"
             />
           </div>
+
+          <div>
+            <label className="block text-[10px] font-bold text-[#9A9A9A] mb-1">
+              Số hotline chính (Đặt bàn)
+            </label>
+            <input
+              type="text"
+              value={draft.settings.hotline1}
+              onChange={(e) => setSetting('hotline1', e.target.value)}
+              className="w-full bg-[#1C1C1C] border border-white/15 rounded-[6px] px-3 py-2 text-xs text-white tabular-nums"
+            />
+          </div>
         </div>
 
         <TriLangField
@@ -824,6 +900,95 @@ export const AdminSettingsTab: React.FC<TabProps> = ({
             }))
           }
         />
+
+        {/* Email Confirmation Templates */}
+        <div className="pt-3 border-t border-white/10 space-y-3">
+          <p className="text-xs font-bold text-white">
+            Mẫu Email xác nhận gửi cho khách (VN / EN / CN)
+          </p>
+          <TriLangField
+            label="Lời chào đầu email"
+            values={{
+              VN: draft.booking.emailTemplates?.VN?.greeting || '',
+              EN: draft.booking.emailTemplates?.EN?.greeting || '',
+              CN: draft.booking.emailTemplates?.CN?.greeting || '',
+            }}
+            onChange={(l, v) =>
+              updateDraft((prev) => ({
+                ...prev,
+                booking: {
+                  ...prev.booking,
+                  emailTemplates: {
+                    ...prev.booking.emailTemplates,
+                    [l]: { ...prev.booking.emailTemplates[l], greeting: v },
+                  },
+                },
+              }))
+            }
+          />
+          <TriLangField
+            label="Đoạn mở đầu xác nhận bàn"
+            multiline
+            values={{
+              VN: draft.booking.emailTemplates?.VN?.intro || '',
+              EN: draft.booking.emailTemplates?.EN?.intro || '',
+              CN: draft.booking.emailTemplates?.CN?.intro || '',
+            }}
+            onChange={(l, v) =>
+              updateDraft((prev) => ({
+                ...prev,
+                booking: {
+                  ...prev.booking,
+                  emailTemplates: {
+                    ...prev.booking.emailTemplates,
+                    [l]: { ...prev.booking.emailTemplates[l], intro: v },
+                  },
+                },
+              }))
+            }
+          />
+          <TriLangField
+            label="Ghi chú đổi / hủy trong email"
+            multiline
+            values={{
+              VN: draft.booking.emailTemplates?.VN?.cancelNote || '',
+              EN: draft.booking.emailTemplates?.EN?.cancelNote || '',
+              CN: draft.booking.emailTemplates?.CN?.cancelNote || '',
+            }}
+            onChange={(l, v) =>
+              updateDraft((prev) => ({
+                ...prev,
+                booking: {
+                  ...prev.booking,
+                  emailTemplates: {
+                    ...prev.booking.emailTemplates,
+                    [l]: { ...prev.booking.emailTemplates[l], cancelNote: v },
+                  },
+                },
+              }))
+            }
+          />
+          <TriLangField
+            label="Dòng chân email"
+            values={{
+              VN: draft.booking.emailTemplates?.VN?.footerNote || '',
+              EN: draft.booking.emailTemplates?.EN?.footerNote || '',
+              CN: draft.booking.emailTemplates?.CN?.footerNote || '',
+            }}
+            onChange={(l, v) =>
+              updateDraft((prev) => ({
+                ...prev,
+                booking: {
+                  ...prev.booking,
+                  emailTemplates: {
+                    ...prev.booking.emailTemplates,
+                    [l]: { ...prev.booking.emailTemplates[l], footerNote: v },
+                  },
+                },
+              }))
+            }
+          />
+        </div>
 
         <div className="pt-2 border-t border-white/10 space-y-3">
           <p className="text-xs font-bold text-white">Kênh nhận thông báo khi có khách đặt bàn mới</p>

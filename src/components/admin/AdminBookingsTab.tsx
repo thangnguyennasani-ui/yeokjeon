@@ -14,6 +14,8 @@ import {
   Users,
   MapPin,
   Save,
+  UserCheck,
+  Mail,
 } from 'lucide-react';
 import { SiteContent } from '../../data/defaultContent';
 import { BlockedTableRecord, BookingRecord, BookingStatus } from '../../types/booking';
@@ -39,6 +41,10 @@ const STATUS_META: Record<
     label: 'Đã xác nhận',
     badgeClass: 'bg-sky-500/20 border-sky-400/50 text-sky-300',
   },
+  arrived: {
+    label: 'Đã đến',
+    badgeClass: 'bg-indigo-500/20 border-indigo-400/50 text-indigo-300',
+  },
   seated: {
     label: 'Đang ngồi',
     badgeClass: 'bg-amber-500/20 border-amber-400/50 text-amber-300',
@@ -52,6 +58,14 @@ const STATUS_META: Record<
     badgeClass: 'bg-white/10 border-white/20 text-[#9A9A9A]',
   },
 };
+
+function formatCancelReason(reason?: string): string {
+  if (!reason) return '';
+  if (reason === 'no-show') return 'Quá giờ giữ bàn';
+  if (reason === 'customer') return 'Khách tự hủy';
+  if (reason === 'admin') return 'Quản trị hủy';
+  return reason;
+}
 
 const PAGE_SIZE = 15;
 
@@ -71,6 +85,7 @@ export const AdminBookingsTab: React.FC<AdminBookingsTabProps> = ({
   const [floorFilter, setFloorFilter] = useState<'all' | '1' | '2'>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | BookingStatus>('all');
   const [search, setSearch] = useState('');
+  const [checkinQuery, setCheckinQuery] = useState('');
   const [page, setPage] = useState(1);
 
   // Drawer state
@@ -148,13 +163,29 @@ export const AdminBookingsTab: React.FC<AdminBookingsTabProps> = ({
         if (floorFilter === '2' && b.floor !== 2) return false;
         if (statusFilter !== 'all' && b.status !== statusFilter) return false;
         if (q) {
-          const hay = `${b.code} ${b.name} ${b.phone} ${b.tableNumbers.join(',')} ${b.note}`.toLowerCase();
+          const hay = `${b.code} ${b.name} ${b.phone} ${b.email || ''} ${b.tableNumbers.join(',')} ${b.note}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       })
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }, [bookings, dateFrom, dateTo, floorFilter, statusFilter, search]);
+
+  const checkinMatches = useMemo(() => {
+    const q = checkinQuery.trim().toLowerCase();
+    if (!q) return [];
+    const cleanPhoneQ = q.replace(/[\s.-]+/g, '');
+    return bookings
+      .filter((b) => {
+        if (b.status === 'cancelled' || b.status === 'done') return false;
+        const codeMatch = b.code.toLowerCase().includes(q);
+        const phoneMatch =
+          cleanPhoneQ.length >= 3 && b.phone.replace(/[\s.-]+/g, '').toLowerCase().includes(cleanPhoneQ);
+        const nameMatch = q.length >= 2 && b.name.toLowerCase().includes(q);
+        return codeMatch || phoneMatch || nameMatch;
+      })
+      .slice(0, 4);
+  }, [bookings, checkinQuery]);
 
   const totalPages = Math.max(1, Math.ceil(filteredBookings.length / PAGE_SIZE));
   const pagedBookings = filteredBookings.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -316,6 +347,7 @@ export const AdminBookingsTab: React.FC<AdminBookingsTabProps> = ({
       all: bookings.length,
       new: bookings.filter((b) => b.status === 'new').length,
       confirmed: bookings.filter((b) => b.status === 'confirmed').length,
+      arrived: bookings.filter((b) => b.status === 'arrived').length,
       seated: bookings.filter((b) => b.status === 'seated').length,
       done: bookings.filter((b) => b.status === 'done').length,
       cancelled: bookings.filter((b) => b.status === 'cancelled').length,
@@ -387,6 +419,106 @@ export const AdminBookingsTab: React.FC<AdminBookingsTabProps> = ({
       {/* VIEW 1: BOOKING LIST */}
       {subView === 'list' && (
         <div className="space-y-4">
+          {/* Quick Front-Desk Check-in Search Box */}
+          <div className="bg-[#161213] border border-[#E60012]/35 rounded-[10px] p-4 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <UserCheck className="w-4 h-4 text-[#E60012]" />
+                <span className="text-xs font-bold uppercase tracking-wider text-white">
+                  Check-in nhanh khi khách đến quán
+                </span>
+              </div>
+              {checkinQuery && (
+                <button
+                  type="button"
+                  onClick={() => setCheckinQuery('')}
+                  className="text-[11px] text-[#9A9A9A] hover:text-white cursor-pointer self-start sm:self-auto"
+                >
+                  Xóa tìm nhanh
+                </button>
+              )}
+            </div>
+
+            <div className="relative">
+              <Search className="w-4 h-4 text-[#8E8E8E] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={checkinQuery}
+                onChange={(e) => setCheckinQuery(e.target.value)}
+                placeholder="Nhập Mã đặt bàn (VD: HM-261208-...) hoặc Số điện thoại khách để Check-in Đã đến..."
+                className="w-full bg-[#0E0E10] border border-white/15 focus:border-[#E60012] rounded-[7px] pl-10 pr-4 py-2.5 text-xs sm:text-sm text-white placeholder-[#777] focus:outline-none"
+              />
+            </div>
+
+            {checkinQuery.trim() && (
+              <div className="space-y-2">
+                {checkinMatches.length === 0 ? (
+                  <p className="text-xs text-[#9A9A9A]">
+                    Không tìm thấy đơn đang hoạt động khớp với "{checkinQuery}".
+                  </p>
+                ) : (
+                  checkinMatches.map((b) => {
+                    const meta = STATUS_META[b.status] || STATUS_META.new;
+                    return (
+                      <div
+                        key={b.id}
+                        className="bg-[#1D1D22] border border-white/12 rounded-[8px] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs"
+                      >
+                        <div className="space-y-0.5">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-mono font-black text-white">{b.code}</span>
+                            <span
+                              className={`inline-flex px-2 py-0.5 rounded-[4px] border text-[10px] font-bold ${meta.badgeClass}`}
+                            >
+                              {meta.label}
+                            </span>
+                            <span className="text-[#FF8A93] font-bold">
+                              Tầng {b.floor}
+                              {b.tableNumbers.length > 0
+                                ? ` · Bàn ${b.tableNumbers.join(', ')}`
+                                : ''}
+                            </span>
+                          </div>
+                          <p className="text-[#CCCCCC] tabular-nums">
+                            <strong className="text-white">{b.name}</strong> · {b.phone} · {b.time}{' '}
+                            ({b.date}) · {b.guests} khách
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          {(b.status === 'new' || b.status === 'confirmed') && (
+                            <button
+                              type="button"
+                              disabled={drawerSaving}
+                              onClick={() =>
+                                patchBooking(
+                                  b.id,
+                                  { status: 'arrived' },
+                                  `Đã check-in khách "${b.name}" (${b.code})!`
+                                )
+                              }
+                              className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-1.5 rounded-[6px] cursor-pointer"
+                            >
+                              <UserCheck className="w-3.5 h-3.5" />
+                              <span>Check-in Đã đến</span>
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => openDrawer(b)}
+                            className="px-2.5 py-1.5 rounded-[6px] bg-white/10 hover:bg-white/20 text-white font-semibold cursor-pointer"
+                          >
+                            Mở đơn
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            )}
+          </div>
+
           {/* Status Summary Pills */}
           <div className="flex flex-wrap gap-2">
             {(
@@ -394,6 +526,7 @@ export const AdminBookingsTab: React.FC<AdminBookingsTabProps> = ({
                 { key: 'all', label: `Tất cả (${statusCounts.all})` },
                 { key: 'new', label: `Mới (${statusCounts.new})` },
                 { key: 'confirmed', label: `Đã xác nhận (${statusCounts.confirmed})` },
+                { key: 'arrived', label: `Đã đến (${statusCounts.arrived})` },
                 { key: 'seated', label: `Đang ngồi (${statusCounts.seated})` },
                 { key: 'done', label: `Hoàn thành (${statusCounts.done})` },
                 { key: 'cancelled', label: `Đã hủy (${statusCounts.cancelled})` },
@@ -502,24 +635,39 @@ export const AdminBookingsTab: React.FC<AdminBookingsTabProps> = ({
                           </td>
                           <td className="py-3 px-4">
                             <p className="font-bold text-white">{b.name}</p>
-                            <a
-                              href={`tel:${b.phone}`}
-                              onClick={(e) => e.stopPropagation()}
-                              className="inline-flex items-center gap-1 text-[11px] text-sky-400 hover:underline tabular-nums"
-                            >
-                              <Phone className="w-3 h-3" />
-                              <span>{b.phone}</span>
-                            </a>
+                            <div className="flex flex-col gap-0.5 mt-0.5">
+                              <a
+                                href={`tel:${b.phone}`}
+                                onClick={(e) => e.stopPropagation()}
+                                className="inline-flex items-center gap-1 text-[11px] text-sky-400 hover:underline tabular-nums"
+                              >
+                                <Phone className="w-3 h-3" />
+                                <span>{b.phone}</span>
+                              </a>
+                              {b.email && (
+                                <span className="inline-flex items-center gap-1 text-[10px] text-[#9A9A9A] truncate max-w-[170px]">
+                                  <Mail className="w-2.5 h-2.5 shrink-0" />
+                                  <span className="truncate">{b.email}</span>
+                                </span>
+                              )}
+                            </div>
                           </td>
                           <td className="py-3 px-4 tabular-nums font-bold text-white">
                             {b.guests}
                           </td>
                           <td className="py-3 px-4 whitespace-nowrap">
-                            <span
-                              className={`inline-flex px-2 py-0.5 rounded-[4px] border text-[11px] font-bold ${meta.badgeClass}`}
-                            >
-                              {meta.label}
-                            </span>
+                            <div className="flex flex-col items-start gap-1">
+                              <span
+                                className={`inline-flex px-2 py-0.5 rounded-[4px] border text-[11px] font-bold ${meta.badgeClass}`}
+                              >
+                                {meta.label}
+                              </span>
+                              {b.status === 'cancelled' && b.cancelReason && (
+                                <span className="text-[10px] text-[#8E8E8E]">
+                                  {formatCancelReason(b.cancelReason)}
+                                </span>
+                              )}
+                            </div>
                           </td>
                           <td className="py-3 px-4 text-[#8E8E8E] tabular-nums whitespace-nowrap">
                             {new Date(b.createdAt).toLocaleString('vi-VN', {
@@ -529,17 +677,36 @@ export const AdminBookingsTab: React.FC<AdminBookingsTabProps> = ({
                               minute: '2-digit',
                             })}
                           </td>
-                          <td className="py-3 px-4 text-right">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                openDrawer(b);
-                              }}
-                              className="px-2.5 py-1 rounded-[5px] bg-white/10 hover:bg-white/20 text-white font-semibold cursor-pointer"
-                            >
-                              Chi tiết
-                            </button>
+                          <td className="py-3 px-4 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center gap-1.5">
+                              {(b.status === 'new' || b.status === 'confirmed') && (
+                                <button
+                                  type="button"
+                                  disabled={drawerSaving}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    patchBooking(
+                                      b.id,
+                                      { status: 'arrived' },
+                                      `Đã đánh dấu "${b.name}" Đã đến!`
+                                    );
+                                  }}
+                                  className="px-2.5 py-1 rounded-[5px] bg-indigo-600/80 hover:bg-indigo-600 text-white font-semibold cursor-pointer"
+                                >
+                                  Đã đến
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openDrawer(b);
+                                }}
+                                className="px-2.5 py-1 rounded-[5px] bg-white/10 hover:bg-white/20 text-white font-semibold cursor-pointer"
+                              >
+                                Chi tiết
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       );
@@ -942,6 +1109,18 @@ export const AdminBookingsTab: React.FC<AdminBookingsTabProps> = ({
                   <span>{selectedBooking.phone}</span>
                 </a>
               </div>
+              {selectedBooking.email && (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[#8E8E8E]">Email:</span>
+                  <a
+                    href={`mailto:${selectedBooking.email}`}
+                    className="inline-flex items-center gap-1 font-semibold text-white hover:text-[#FF8A93] break-all text-right"
+                  >
+                    <Mail className="w-3.5 h-3.5 shrink-0 text-[#E60012]" />
+                    <span>{selectedBooking.email}</span>
+                  </a>
+                </div>
+              )}
               <div className="flex items-center justify-between">
                 <span className="text-[#8E8E8E]">Thời gian đến:</span>
                 <span className="font-bold text-white tabular-nums">
@@ -959,6 +1138,14 @@ export const AdminBookingsTab: React.FC<AdminBookingsTabProps> = ({
                 <div className="flex items-center justify-between">
                   <span className="text-[#8E8E8E]">Ưu tiên vị trí:</span>
                   <span className="text-white">{selectedBooking.preference}</span>
+                </div>
+              )}
+              {selectedBooking.status === 'cancelled' && selectedBooking.cancelReason && (
+                <div className="flex items-center justify-between">
+                  <span className="text-[#8E8E8E]">Lý do hủy:</span>
+                  <span className="text-[#FF8A93] font-semibold">
+                    {formatCancelReason(selectedBooking.cancelReason)}
+                  </span>
                 </div>
               )}
               {selectedBooking.note && (

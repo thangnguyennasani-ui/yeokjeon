@@ -1,6 +1,12 @@
 import { Language } from '../i18n/translations';
 
-export type BookingStatus = 'new' | 'confirmed' | 'seated' | 'done' | 'cancelled';
+export type BookingStatus =
+  | 'new'
+  | 'confirmed'
+  | 'arrived'
+  | 'seated'
+  | 'done'
+  | 'cancelled';
 
 export interface BookingRecord {
   id: string;
@@ -10,6 +16,7 @@ export interface BookingRecord {
   tableNumbers: number[];
   name: string;
   phone: string;
+  email: string;
   guests: number;
   date: string; // YYYY-MM-DD
   time: string; // HH:mm
@@ -17,6 +24,7 @@ export interface BookingRecord {
   note: string;
   internalNote: string;
   status: BookingStatus;
+  cancelReason?: string;
   language: Language;
   createdAt: string;
   updatedAt: string;

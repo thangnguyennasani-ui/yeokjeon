@@ -230,6 +230,8 @@ export interface TranslationSchema {
       namePlaceholder: string;
       phoneLabel: string;
       phonePlaceholder: string;
+      emailLabel: string;
+      emailPlaceholder: string;
       guestsLabel: string;
       dateTimeLabel: string;
       preferenceLabel: string;
@@ -259,6 +261,8 @@ export interface TranslationSchema {
     errors: {
       nameInvalid: string;
       phoneInvalid: string;
+      emailRequired: string;
+      emailInvalid: string;
       timePast: string;
       timeNotice: string;
       timeHours: string;
@@ -279,6 +283,50 @@ export interface TranslationSchema {
     disabledNotice: {
       title: string;
       desc: string;
+    };
+    process: {
+      eyebrow: string;
+      title: string;
+      subtitle: string;
+      steps: {
+        title: string;
+        desc: string;
+      }[];
+      note: string;
+    };
+    cancellation: {
+      eyebrow: string;
+      title: string;
+      subtitle: string;
+      items: {
+        title: string;
+        desc: string;
+      }[];
+      contactTitle: string;
+      contactDesc: string;
+      callHotlineBtn: string;
+      emailCancelBtn: string;
+      lookupLink: string;
+    };
+    lookupModal: {
+      title: string;
+      subtitle: string;
+      codeLabel: string;
+      codePlaceholder: string;
+      phoneLabel: string;
+      phonePlaceholder: string;
+      searchBtn: string;
+      searchingBtn: string;
+      notFoundError: string;
+      rateLimitedError: string;
+      cancelBtn: string;
+      confirmTitle: string;
+      confirmDesc: string;
+      confirmCancelBtn: string;
+      keepBookingBtn: string;
+      tooLateMsg: string;
+      cancelledBadge: string;
+      cancelSuccessMsg: string;
     };
   };
 }
@@ -554,6 +602,8 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
         namePlaceholder: 'Nhập họ tên của bạn',
         phoneLabel: 'Số điện thoại',
         phonePlaceholder: 'VD: 0985 898 965',
+        emailLabel: 'Email',
+        emailPlaceholder: 'ten@email.com',
         guestsLabel: 'Số người đi',
         dateTimeLabel: 'Thời gian đến',
         preferenceLabel: 'Vị trí muốn',
@@ -583,8 +633,10 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       errors: {
         nameInvalid: 'Vui lòng nhập họ tên tối thiểu 2 ký tự.',
         phoneInvalid: 'Số điện thoại chưa đúng',
+        emailRequired: 'Vui lòng nhập địa chỉ email.',
+        emailInvalid: 'Địa chỉ email chưa đúng định dạng.',
         timePast: 'Thời gian đến không thể ở trong quá khứ.',
-        timeNotice: 'Vui lòng đặt trước tối thiểu {min} phút.',
+        timeNotice: 'Vui lòng đặt trước ít nhất 3 tiếng. Cần gấp, hãy gọi hotline 0985 898 965.',
         timeHours: 'Giờ mở cửa của Halmaek là {open} – {close}.',
         maxTables: 'Mỗi lượt chỉ chọn tối đa {max} bàn.',
         tableInvalid: 'Bàn số {nums} không có trên tầng đang chọn.',
@@ -603,6 +655,82 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       disabledNotice: {
         title: 'Đặt bàn trực tuyến đang tạm ngưng',
         desc: 'Vui lòng gọi hotline 0985 898 965 / 0969 559 951 để được giữ bàn trực tiếp.',
+      },
+      process: {
+        eyebrow: 'HALMAEK · 4 BƯỚC ĐƠN GIẢN',
+        title: 'QUY TRÌNH ĐẶT BÀN',
+        subtitle: 'Chỉ 4 bước đơn giản để giữ chỗ tại Halmaek.',
+        steps: [
+          {
+            title: 'Đặt bàn',
+            desc: 'Chọn tầng, chọn bàn trên sơ đồ và điền thông tin. Hệ thống gửi email xác nhận đặt bàn thành công kèm mã đặt bàn (mã code) của bạn.',
+          },
+          {
+            title: 'Xác nhận thông tin',
+            desc: 'Halmaek liên hệ xác nhận lại thông tin đặt bàn trước giờ đến 3 tiếng để sắp xếp và setup vị trí bàn cho bạn.',
+          },
+          {
+            title: 'Đến quán',
+            desc: 'Đưa mã đặt bàn cho nhân viên để được xác nhận và dẫn đến đúng bàn đã đặt.',
+          },
+          {
+            title: 'Thưởng thức & thanh toán',
+            desc: 'Gọi món, thưởng thức Bia Tuyết cùng những món nhắm đậm vị Hàn. Thanh toán tại quầy hoặc tại bàn khi kết thúc bữa.',
+          },
+        ],
+        note: 'Bàn được giữ trong 15 phút kể từ giờ hẹn. Nếu đến trễ, vui lòng báo hotline để Halmaek giữ bàn giúp bạn.',
+      },
+      cancellation: {
+        eyebrow: 'CHÍNH SÁCH HỖ TRỢ',
+        title: 'QUY TRÌNH HỦY / ĐỔI ĐẶT BÀN',
+        subtitle: 'Kế hoạch thay đổi? Hãy báo sớm để Halmaek sắp xếp lại bàn cho bạn và các khách khác.',
+        items: [
+          {
+            title: 'Hủy / đổi miễn phí trước 3 tiếng',
+            desc: 'Hủy hoặc đổi trước giờ đến ít nhất 3 tiếng: miễn phí. Bạn có thể đổi giờ, đổi bàn hoặc đổi số người.',
+          },
+          {
+            title: 'Cách thức hủy / đổi',
+            desc: 'Cách hủy / đổi: gọi hotline 0985 898 965 / 0969 559 951, hoặc gửi email tới admin@yeokjeonvn.com kèm mã đặt bàn và số điện thoại đã đăng ký.',
+          },
+          {
+            title: 'Xác nhận hủy / đổi',
+            desc: 'Halmaek xác nhận việc hủy / đổi qua email hoặc điện thoại. Mã đặt bàn đã hủy sẽ không còn hiệu lực.',
+          },
+          {
+            title: 'Quá giờ hẹn 15 phút',
+            desc: 'Không đến và không báo: bàn được giữ 15 phút kể từ giờ hẹn, sau đó đơn đặt bàn sẽ tự động hủy để nhường bàn cho khách khác.',
+          },
+          {
+            title: 'Nhóm đông & dịp đặc biệt',
+            desc: 'Nhóm đông từ 10 người hoặc dịp đặc biệt (sinh nhật, tiệc công ty): vui lòng liên hệ trực tiếp hotline để được tư vấn bố trí bàn.',
+          },
+        ],
+        contactTitle: 'Cần đổi hoặc hủy đặt bàn?',
+        contactDesc: 'Đội ngũ Halmaek luôn sẵn sàng hỗ trợ điều chỉnh giờ đến, đổi bàn hoặc hủy đơn nhanh chóng.',
+        callHotlineBtn: 'Gọi hotline',
+        emailCancelBtn: 'Gửi email hủy',
+        lookupLink: 'Tra cứu / hủy đơn bằng mã đặt bàn',
+      },
+      lookupModal: {
+        title: 'TRA CỨU / HỦY ĐẶT BÀN',
+        subtitle: 'Nhập đúng mã đặt bàn và số điện thoại đã đăng ký để xem chi tiết hoặc hủy đơn.',
+        codeLabel: 'Mã đặt bàn',
+        codePlaceholder: 'VD: HM-261210-ABCD',
+        phoneLabel: 'Số điện thoại',
+        phonePlaceholder: 'VD: 0985898965',
+        searchBtn: 'Tra cứu đơn',
+        searchingBtn: 'Đang tra cứu...',
+        notFoundError: 'Không tìm thấy đơn đặt bàn khớp với mã và số điện thoại đã nhập.',
+        rateLimitedError: 'Bạn tra cứu quá nhiều lần. Vui lòng thử lại sau ít phút.',
+        cancelBtn: 'Hủy đặt bàn',
+        confirmTitle: 'Xác nhận hủy đơn đặt bàn này?',
+        confirmDesc: 'Sau khi hủy, mã đặt bàn sẽ không còn hiệu lực và bàn sẽ được mở lại cho khách khác.',
+        confirmCancelBtn: 'Xác nhận hủy ngay',
+        keepBookingBtn: 'Giữ lại bàn',
+        tooLateMsg: 'Đã sát giờ hẹn (trong vòng 3 tiếng). Vui lòng gọi hotline 0985 898 965 để được hỗ trợ.',
+        cancelledBadge: 'Đơn đặt bàn này đã bị hủy.',
+        cancelSuccessMsg: 'Đã hủy đơn đặt bàn thành công. Email xác nhận hủy đã được gửi.',
       },
     },
   },
@@ -876,6 +1004,8 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
         namePlaceholder: 'Your full name',
         phoneLabel: 'Phone number',
         phonePlaceholder: 'e.g. 0985 898 965',
+        emailLabel: 'Email',
+        emailPlaceholder: 'ten@email.com',
         guestsLabel: 'Guests',
         dateTimeLabel: 'Arrival time',
         preferenceLabel: 'Preferred seats',
@@ -905,8 +1035,10 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       errors: {
         nameInvalid: 'Please enter at least 2 characters for your name.',
         phoneInvalid: 'Invalid Vietnamese phone number',
+        emailRequired: 'Please enter your email address.',
+        emailInvalid: 'Please enter a valid email address.',
         timePast: 'Arrival time cannot be in the past.',
-        timeNotice: 'Please book at least {min} minutes in advance.',
+        timeNotice: 'Please book at least 3 hours in advance. For urgent bookings, call hotline 0985 898 965.',
         timeHours: 'Opening hours are {open} – {close}.',
         maxTables: 'You can select at most {max} tables per booking.',
         tableInvalid: 'Table(s) {nums} do not exist on this floor.',
@@ -925,6 +1057,82 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       disabledNotice: {
         title: 'Online booking is temporarily paused',
         desc: 'Please call hotline 0985 898 965 / 0969 559 951 so our staff can reserve your table.',
+      },
+      process: {
+        eyebrow: 'HALMAEK · 4 SIMPLE STEPS',
+        title: 'TABLE BOOKING PROCESS',
+        subtitle: 'Four simple steps to reserve your spot at Halmaek.',
+        steps: [
+          {
+            title: 'Book',
+            desc: 'Choose a floor and a table on the map, then fill in your details. You will receive an email confirming your booking together with your booking code.',
+          },
+          {
+            title: 'Confirmation',
+            desc: 'Halmaek will contact you to confirm your booking 3 hours before arrival so we can set up your table.',
+          },
+          {
+            title: 'Arrive',
+            desc: 'Show your booking code to our staff to be checked in and guided to your reserved table.',
+          },
+          {
+            title: 'Enjoy & pay',
+            desc: 'Order, enjoy our Ice Beer and Korean-style dishes, and pay at the counter or at your table when you finish.',
+          },
+        ],
+        note: 'Your table is held for 15 minutes after the booked time. If you are running late, please call our hotline.',
+      },
+      cancellation: {
+        eyebrow: 'RESERVATION POLICY',
+        title: 'TABLE CANCELLATION / CHANGE POLICY',
+        subtitle: 'Plans changed? Let us know early so we can rearrange tables for you and other guests.',
+        items: [
+          {
+            title: 'Free change/cancellation 3+ hours ahead',
+            desc: 'Cancel or change at least 3 hours before arrival: free of charge. You can change the time, table or number of guests.',
+          },
+          {
+            title: 'How to cancel or change',
+            desc: 'How: call our hotline 0985 898 965 / 0969 559 951, or email admin@yeokjeonvn.com with your booking code and registered phone number.',
+          },
+          {
+            title: 'Cancellation confirmation',
+            desc: 'Halmaek will confirm the cancellation/change by email or phone. A cancelled booking code is no longer valid.',
+          },
+          {
+            title: '15-minute no-show policy',
+            desc: 'No-show without notice: your table is held for 15 minutes after the booked time, then the booking is automatically cancelled.',
+          },
+          {
+            title: 'Large groups & special events',
+            desc: 'Large groups of 10+ or special occasions (birthdays, company parties): please call our hotline for table arrangement.',
+          },
+        ],
+        contactTitle: 'Need to change or cancel?',
+        contactDesc: 'Our team is happy to adjust your arrival time, change tables, or cancel your reservation.',
+        callHotlineBtn: 'Call hotline',
+        emailCancelBtn: 'Email to cancel',
+        lookupLink: 'Look up / cancel with your booking code',
+      },
+      lookupModal: {
+        title: 'LOOK UP / CANCEL BOOKING',
+        subtitle: 'Enter your booking code and registered phone number to inspect or cancel your reservation.',
+        codeLabel: 'Booking code',
+        codePlaceholder: 'e.g. HM-261210-ABCD',
+        phoneLabel: 'Phone number',
+        phonePlaceholder: 'e.g. 0985898965',
+        searchBtn: 'Look up booking',
+        searchingBtn: 'Looking up...',
+        notFoundError: 'No matching reservation found for this booking code and phone number.',
+        rateLimitedError: 'Too many lookup attempts. Please try again in a few minutes.',
+        cancelBtn: 'Cancel booking',
+        confirmTitle: 'Confirm cancellation?',
+        confirmDesc: 'Once cancelled, your booking code will no longer be valid and the table will be released.',
+        confirmCancelBtn: 'Confirm cancel',
+        keepBookingBtn: 'Keep reservation',
+        tooLateMsg: 'Within 3 hours of arrival. Please call hotline 0985 898 965 for assistance.',
+        cancelledBadge: 'This booking has already been cancelled.',
+        cancelSuccessMsg: 'Your booking has been cancelled. A confirmation email has been sent.',
       },
     },
   },
@@ -1192,6 +1400,8 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
         namePlaceholder: '请输入您的姓名',
         phoneLabel: '电话',
         phonePlaceholder: '例如：0985 898 965',
+        emailLabel: '电子邮箱',
+        emailPlaceholder: 'ten@email.com',
         guestsLabel: '人数',
         dateTimeLabel: '到店时间',
         preferenceLabel: '座位偏好',
@@ -1221,8 +1431,10 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       errors: {
         nameInvalid: '请输入至少 2 个字的姓名。',
         phoneInvalid: '手机号码格式不正确',
+        emailRequired: '请输入电子邮箱地址。',
+        emailInvalid: '电子邮箱格式不正确。',
         timePast: '到店时间不能早于当前时间。',
-        timeNotice: '请至少提前 {min} 分钟预订。',
+        timeNotice: '请至少提前 3 小时预订。如有紧急需求，请致电热线 0985 898 965。',
         timeHours: '营业时间为 {open} – {close}。',
         maxTables: '每次最多选择 {max} 张餐桌。',
         tableInvalid: '当前楼层不存在桌号 {nums}。',
@@ -1241,6 +1453,82 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       disabledNotice: {
         title: '线上订座暂未开放',
         desc: '请致电热线 0985 898 965 / 0969 559 951 由门店工作人员为您留座。',
+      },
+      process: {
+        eyebrow: 'HALMAEK · 简单四步',
+        title: '订座流程',
+        subtitle: '只需四步，轻松预订 Halmaek 座位。',
+        steps: [
+          {
+            title: '订座',
+            desc: '在平面图上选择楼层和桌号，并填写信息。系统将发送订座成功邮件及您的订座码。',
+          },
+          {
+            title: '确认信息',
+            desc: 'Halmaek 将在到店前 3 小时联系您确认订座信息，并为您安排好桌位。',
+          },
+          {
+            title: '到店',
+            desc: '请向店员出示订座码，核对后由店员带您前往已预订的桌位。',
+          },
+          {
+            title: '享用与结账',
+            desc: '点餐并享用雪花啤酒与韩式美食，用餐结束后在收银台或桌边结账。',
+          },
+        ],
+        note: '桌位自预订时间起保留 15 分钟。如需迟到，请致电热线。',
+      },
+      cancellation: {
+        eyebrow: '退改政策',
+        title: '订座取消/更改说明',
+        subtitle: '行程有变？请尽早告知，我们将为您和其他顾客重新安排桌位。',
+        items: [
+          {
+            title: '提前 3 小时以上免费退改',
+            desc: '到店前至少 3 小时取消或更改：免费。可更改时间、桌位或人数。',
+          },
+          {
+            title: '取消/更改方式',
+            desc: '方式：致电热线 0985 898 965 / 0969 559 951，或发送邮件至 admin@yeokjeonvn.com，并附上订座码和登记的电话号码。',
+          },
+          {
+            title: '确认退改',
+            desc: 'Halmaek 将通过邮件或电话确认取消/更改，已取消的订座码将失效。',
+          },
+          {
+            title: '超时未到保留规则',
+            desc: '未到店且未通知：桌位自预订时间起保留 15 分钟，之后订座将自动取消。',
+          },
+          {
+            title: '团体及特殊聚会',
+            desc: '10 人以上团体或特殊场合（生日、公司聚会）：请致电热线，我们为您安排桌位。',
+          },
+        ],
+        contactTitle: '需要更改或取消订座？',
+        contactDesc: '我们的团队随时协助您调整到店时间、更换桌位或取消预订。',
+        callHotlineBtn: '致电热线',
+        emailCancelBtn: '邮件取消',
+        lookupLink: '凭订座码查询/取消',
+      },
+      lookupModal: {
+        title: '凭订座码查询 / 取消',
+        subtitle: '请输入订座码和登记的电话号码以查看或取消预订。',
+        codeLabel: '订座码',
+        codePlaceholder: '例如：HM-261210-ABCD',
+        phoneLabel: '联系电话',
+        phonePlaceholder: '例如：0985898965',
+        searchBtn: '查询订座',
+        searchingBtn: '正在查询...',
+        notFoundError: '未找到与该订座码和电话号码匹配的预订记录。',
+        rateLimitedError: '查询次数过多，请稍后再试。',
+        cancelBtn: '取消订座',
+        confirmTitle: '确认取消该订座？',
+        confirmDesc: '取消后订座码将立即失效，该桌位将重新开放给其他顾客预订。',
+        confirmCancelBtn: '确认取消',
+        keepBookingBtn: '保留订座',
+        tooLateMsg: '距离到店不足 3 小时，请致电热线 0985 898 965 联系门店处理。',
+        cancelledBadge: '该订座已取消。',
+        cancelSuccessMsg: '订座已成功取消，确认邮件已发送至您的邮箱。',
       },
     },
   },

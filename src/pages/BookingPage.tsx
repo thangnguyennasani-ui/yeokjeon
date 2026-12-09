@@ -19,12 +19,15 @@ import { useLanguage } from '../context/LanguageContext';
 import { useContent } from '../context/ContentContext';
 import { MotionTitle } from '../components/MotionTitle';
 import { FloorPlanPicker } from '../components/FloorPlanPicker';
+import { BookingProcessSection } from '../components/BookingProcessSection';
 import { Footer } from '../components/Footer';
 import { TableSpot } from '../data/defaultContent';
 import { AvailabilityResponse, BookingRecord } from '../types/booking';
 import {
   downloadBookingIcs,
+  formatMinNoticeError,
   getDefaultBookingDateTime,
+  isValidEmailClient,
   isValidVnPhoneClient,
   normalizeVnPhoneClient,
   parseTableNumbersInput,
@@ -40,6 +43,7 @@ interface BookingPageProps {
 interface FormErrors {
   name?: string;
   phone?: string;
+  email?: string;
   dateTime?: string;
   tables?: string;
   general?: string;
@@ -70,6 +74,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [guests, setGuests] = useState(4);
   const [date, setDate] = useState(defaultDt.date);
   const [time, setTime] = useState(defaultDt.time);
@@ -88,6 +93,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({
 
   const nameRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
   const dateRef = useRef<HTMLInputElement>(null);
   const tableInputRef = useRef<HTMLInputElement>(null);
   const formSectionRef = useRef<HTMLDivElement>(null);
@@ -255,6 +261,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({
     setTableInputText('');
     setName('');
     setPhone('');
+    setEmail('');
     setGuests(4);
     setDate(dt.date);
     setTime(dt.time);
@@ -272,13 +279,22 @@ export const BookingPage: React.FC<BookingPageProps> = ({
     if (!isValidVnPhoneClient(phone)) {
       nextErrors.phone = copy.errors.phoneInvalid;
     }
+    const emailRequired = bookingCfg.emailRequired !== false;
+    const trimmedEmail = email.trim();
+    if (emailRequired && !trimmedEmail) {
+      nextErrors.email = copy.errors.emailRequired;
+    } else if (trimmedEmail && !isValidEmailClient(trimmedEmail)) {
+      nextErrors.email = copy.errors.emailInvalid;
+    }
     const timeErr = validateBookingDateTimeClient(date, time, bookingCfg);
     if (timeErr === 'timePast') {
       nextErrors.dateTime = copy.errors.timePast;
     } else if (timeErr === 'timeNotice') {
-      nextErrors.dateTime = copy.errors.timeNotice.replace(
-        '{min}',
-        String(bookingCfg.minNoticeMinutes)
+      nextErrors.dateTime = formatMinNoticeError(
+        copy.errors.timeNotice,
+        bookingCfg.minNoticeMinutes,
+        language,
+        content.settings.hotline1 || '0985 898 965'
       );
     } else if (timeErr === 'timeHours') {
       nextErrors.dateTime = copy.errors.timeHours
@@ -314,6 +330,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({
       setShakeKey((k) => k + 1);
       if (nextErrors.name) nameRef.current?.focus();
       else if (nextErrors.phone) phoneRef.current?.focus();
+      else if (nextErrors.email) emailRef.current?.focus();
       else if (nextErrors.dateTime) dateRef.current?.focus();
       else if (nextErrors.tables) tableInputRef.current?.focus();
       return;
@@ -351,6 +368,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({
           tableIds: selectedIdsByFloor[activeFloor] || [],
           name: name.trim(),
           phone: normalizeVnPhoneClient(phone),
+          email: email.trim(),
           guests,
           date,
           time,
@@ -634,6 +652,14 @@ export const BookingPage: React.FC<BookingPageProps> = ({
                         <span className="text-[#8E8E8E]">{copy.form.phoneLabel}:</span>
                         <span className="font-bold text-white tabular-nums">{confirmedBooking.phone}</span>
                       </div>
+                      {confirmedBooking.email && (
+                        <div className="flex justify-between gap-3">
+                          <span className="text-[#8E8E8E]">{copy.form.emailLabel}:</span>
+                          <span className="font-bold text-white text-right break-all">
+                            {confirmedBooking.email}
+                          </span>
+                        </div>
+                      )}
                       <div className="flex justify-between gap-3">
                         <span className="text-[#8E8E8E]">{copy.form.dateTimeLabel}:</span>
                         <span className="font-bold text-white tabular-nums">
@@ -835,6 +861,41 @@ export const BookingPage: React.FC<BookingPageProps> = ({
                           </p>
                         )}
                       </div>
+                    </div>
+
+                    {/* Email (right after Số điện thoại) */}
+                    <div>
+                      <label
+                        htmlFor="bk-email"
+                        className="block text-xs font-bold text-[#D4D4D4] mb-1.5"
+                      >
+                        {copy.form.emailLabel}{' '}
+                        {bookingCfg.emailRequired !== false && (
+                          <span className="text-[#E60012]">*</span>
+                        )}
+                      </label>
+                      <input
+                        ref={emailRef}
+                        id="bk-email"
+                        type="email"
+                        required={bookingCfg.emailRequired !== false}
+                        value={email}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          if (errors.email) setErrors((p) => ({ ...p, email: undefined }));
+                        }}
+                        placeholder={copy.form.emailPlaceholder}
+                        className={`w-full bg-[#1A1A1A] border rounded-[7px] px-3.5 py-2.5 text-sm text-white placeholder-[#6D6D6D] focus:outline-none transition-colors ${
+                          errors.email
+                            ? 'border-[#E60012] ring-1 ring-[#E60012]/40'
+                            : 'border-white/15 focus:border-[#E60012]'
+                        }`}
+                      />
+                      {errors.email && (
+                        <p className="text-[11px] text-[#FF5C6A] font-medium mt-1">
+                          {errors.email}
+                        </p>
+                      )}
                     </div>
 
                     {/* 3. Số người đi * (stepper) & Thời gian đến * (date + time) */}
@@ -1078,6 +1139,9 @@ export const BookingPage: React.FC<BookingPageProps> = ({
           </div>
         </div>
       </section>
+
+      {/* Quy trình đặt bàn & Quy trình hủy/đổi + Tra cứu/hủy đơn */}
+      <BookingProcessSection onBookingCancelled={() => fetchAvailability(date, time)} />
 
       {/* Mobile Sticky Bottom Summary Bar */}
       {bookingCfg.enabled && !confirmedBooking && (

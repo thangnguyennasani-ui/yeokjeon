@@ -65,6 +65,21 @@ export function isValidVnPhone(raw: string): boolean {
   return /^(0|\+84)[0-9]{9}$/.test(cleaned);
 }
 
+export function isValidEmail(raw: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(raw || '').trim());
+}
+
+export function getHoChiMinhArrivalMs(dateStr: string, timeStr: string): number | null {
+  if (!isValidDateYMD(dateStr)) return null;
+  const mins = parseTimeToMinutes(timeStr);
+  if (mins === null) return null;
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const hh = Math.floor(mins / 60);
+  const mm = mins % 60;
+  // Asia/Ho_Chi_Minh is permanently UTC+7 (no DST)
+  return Date.UTC(y, m - 1, d, hh - 7, mm, 0);
+}
+
 export function generateBookingCode(dateStr?: string): string {
   const hcmDate =
     dateStr && isValidDateYMD(dateStr) ? dateStr : getHoChiMinhNow().date;
@@ -294,6 +309,7 @@ export function sanitizeCsvCell(val: unknown): string {
 export const BOOKING_STATUS_ORDER: BookingStatus[] = [
   'new',
   'confirmed',
+  'arrived',
   'seated',
   'done',
   'cancelled',
@@ -301,4 +317,60 @@ export const BOOKING_STATUS_ORDER: BookingStatus[] = [
 
 export function isValidBookingStatus(val: string): val is BookingStatus {
   return (BOOKING_STATUS_ORDER as string[]).includes(val);
+}
+
+let autoCancelInFlight: Promise<number> | null = null;
+
+export async function autoCancelNoShowBookings(
+  storageWritable: boolean,
+  holdMinutes: number
+): Promise<number> {
+  if (autoCancelInFlight) return autoCancelInFlight;
+
+  autoCancelInFlight = (async () => {
+    const safeHold = Math.max(1, Number(holdMinutes) || 15);
+    const holdMs = safeHold * 60_000;
+    const bookings = await loadBookings(storageWritable);
+    if (bookings.length === 0) return 0;
+
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+    let changedCount = 0;
+
+    const updated = bookings.map((b) => {
+      if (b.status !== 'new' && b.status !== 'confirmed') {
+        return b;
+      }
+      const arrivalMs = getHoChiMinhArrivalMs(b.date, b.time);
+      if (arrivalMs !== null && nowMs > arrivalMs + holdMs) {
+        changedCount += 1;
+        return {
+          ...b,
+          status: 'cancelled' as BookingStatus,
+          cancelReason: 'no-show',
+          updatedAt: nowIso,
+        };
+      }
+      return b;
+    });
+
+    if (changedCount > 0 && (storageWritable || isGitHubConfigured())) {
+      await saveBookings(
+        updated,
+        storageWritable,
+        `chore(booking): tu dong huy ${changedCount} don qua gio giu ban (no-show)`
+      );
+    }
+
+    return changedCount;
+  })()
+    .catch((err) => {
+      console.error('[Halmaek AutoCancel Error]', err instanceof Error ? err.message : err);
+      return 0;
+    })
+    .finally(() => {
+      autoCancelInFlight = null;
+    });
+
+  return autoCancelInFlight;
 }

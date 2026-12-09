@@ -14,6 +14,39 @@ interface ContentContextValue {
 
 const ContentContext = createContext<ContentContextValue | undefined>(undefined);
 
+function mergeBookingPage(
+  def: SiteContent['i18n']['VN']['bookingPage'],
+  inc?: Partial<SiteContent['i18n']['VN']['bookingPage']>
+): SiteContent['i18n']['VN']['bookingPage'] {
+  if (!inc) return def;
+  return {
+    ...def,
+    ...inc,
+    form: { ...def.form, ...(inc.form || {}) },
+    map: { ...def.map, ...(inc.map || {}) },
+    errors: { ...def.errors, ...(inc.errors || {}) },
+    success: { ...def.success, ...(inc.success || {}) },
+    disabledNotice: { ...def.disabledNotice, ...(inc.disabledNotice || {}) },
+    process: {
+      ...def.process,
+      ...(inc.process || {}),
+      steps:
+        Array.isArray(inc.process?.steps) && inc.process.steps.length > 0
+          ? inc.process.steps
+          : def.process.steps,
+    },
+    cancellation: {
+      ...def.cancellation,
+      ...(inc.cancellation || {}),
+      items:
+        Array.isArray(inc.cancellation?.items) && inc.cancellation.items.length > 0
+          ? inc.cancellation.items
+          : def.cancellation.items,
+    },
+    lookupModal: { ...def.lookupModal, ...(inc.lookupModal || {}) },
+  };
+}
+
 function mergeWithDefaults(partial: Partial<SiteContent> | null | undefined): SiteContent {
   const defaults = createDefaultContent();
   if (!partial || typeof partial !== 'object') return defaults;
@@ -28,50 +61,17 @@ function mergeWithDefaults(partial: Partial<SiteContent> | null | undefined): Si
       VN: {
         ...defaults.i18n.VN,
         ...(clean.i18n?.VN || {}),
-        bookingPage: {
-          ...defaults.i18n.VN.bookingPage,
-          ...(clean.i18n?.VN?.bookingPage || {}),
-          form: { ...defaults.i18n.VN.bookingPage.form, ...(clean.i18n?.VN?.bookingPage?.form || {}) },
-          map: { ...defaults.i18n.VN.bookingPage.map, ...(clean.i18n?.VN?.bookingPage?.map || {}) },
-          errors: { ...defaults.i18n.VN.bookingPage.errors, ...(clean.i18n?.VN?.bookingPage?.errors || {}) },
-          success: { ...defaults.i18n.VN.bookingPage.success, ...(clean.i18n?.VN?.bookingPage?.success || {}) },
-          disabledNotice: {
-            ...defaults.i18n.VN.bookingPage.disabledNotice,
-            ...(clean.i18n?.VN?.bookingPage?.disabledNotice || {}),
-          },
-        },
+        bookingPage: mergeBookingPage(defaults.i18n.VN.bookingPage, clean.i18n?.VN?.bookingPage),
       },
       EN: {
         ...defaults.i18n.EN,
         ...(clean.i18n?.EN || {}),
-        bookingPage: {
-          ...defaults.i18n.EN.bookingPage,
-          ...(clean.i18n?.EN?.bookingPage || {}),
-          form: { ...defaults.i18n.EN.bookingPage.form, ...(clean.i18n?.EN?.bookingPage?.form || {}) },
-          map: { ...defaults.i18n.EN.bookingPage.map, ...(clean.i18n?.EN?.bookingPage?.map || {}) },
-          errors: { ...defaults.i18n.EN.bookingPage.errors, ...(clean.i18n?.EN?.bookingPage?.errors || {}) },
-          success: { ...defaults.i18n.EN.bookingPage.success, ...(clean.i18n?.EN?.bookingPage?.success || {}) },
-          disabledNotice: {
-            ...defaults.i18n.EN.bookingPage.disabledNotice,
-            ...(clean.i18n?.EN?.bookingPage?.disabledNotice || {}),
-          },
-        },
+        bookingPage: mergeBookingPage(defaults.i18n.EN.bookingPage, clean.i18n?.EN?.bookingPage),
       },
       CN: {
         ...defaults.i18n.CN,
         ...(clean.i18n?.CN || {}),
-        bookingPage: {
-          ...defaults.i18n.CN.bookingPage,
-          ...(clean.i18n?.CN?.bookingPage || {}),
-          form: { ...defaults.i18n.CN.bookingPage.form, ...(clean.i18n?.CN?.bookingPage?.form || {}) },
-          map: { ...defaults.i18n.CN.bookingPage.map, ...(clean.i18n?.CN?.bookingPage?.map || {}) },
-          errors: { ...defaults.i18n.CN.bookingPage.errors, ...(clean.i18n?.CN?.bookingPage?.errors || {}) },
-          success: { ...defaults.i18n.CN.bookingPage.success, ...(clean.i18n?.CN?.bookingPage?.success || {}) },
-          disabledNotice: {
-            ...defaults.i18n.CN.bookingPage.disabledNotice,
-            ...(clean.i18n?.CN?.bookingPage?.disabledNotice || {}),
-          },
-        },
+        bookingPage: mergeBookingPage(defaults.i18n.CN.bookingPage, clean.i18n?.CN?.bookingPage),
       },
     },
     menuConfig: {
@@ -105,6 +105,11 @@ function mergeWithDefaults(partial: Partial<SiteContent> | null | undefined): Si
       disabledMessage: {
         ...defaults.booking.disabledMessage,
         ...(clean.booking?.disabledMessage || {}),
+      },
+      emailTemplates: {
+        VN: { ...defaults.booking.emailTemplates.VN, ...(clean.booking?.emailTemplates?.VN || {}) },
+        EN: { ...defaults.booking.emailTemplates.EN, ...(clean.booking?.emailTemplates?.EN || {}) },
+        CN: { ...defaults.booking.emailTemplates.CN, ...(clean.booking?.emailTemplates?.CN || {}) },
       },
       notifications: {
         ...defaults.booking.notifications,

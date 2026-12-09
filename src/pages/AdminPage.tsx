@@ -19,6 +19,7 @@ import {
   X,
   CalendarCheck,
   Map as MapIcon,
+  ClipboardList,
 } from 'lucide-react';
 import { LOCAL_CONTENT_FALLBACK_KEY, useContent } from '../context/ContentContext';
 import { createDefaultContent, SiteContent } from '../data/defaultContent';
@@ -29,8 +30,18 @@ import { AdminBrandTab, AdminSettingsTab } from '../components/admin/AdminBrandA
 import { AdminMediaLibrary } from '../components/admin/AdminMediaLibrary';
 import { AdminTableMapperTab } from '../components/admin/AdminTableMapperTab';
 import { AdminBookingsTab } from '../components/admin/AdminBookingsTab';
+import { AdminBookingPageTab } from '../components/admin/AdminBookingPageTab';
 
-type AdminTab = 'dashboard' | 'bookings' | 'floorplan' | 'home' | 'menu' | 'brand' | 'settings' | 'media';
+type AdminTab =
+  | 'dashboard'
+  | 'bookings'
+  | 'floorplan'
+  | 'bookingPage'
+  | 'home'
+  | 'menu'
+  | 'brand'
+  | 'settings'
+  | 'media';
 
 interface ToastState {
   id: number;
@@ -466,6 +477,7 @@ export const AdminPage: React.FC = () => {
       badge: newBookingsCount > 0 ? newBookingsCount : undefined,
     },
     { key: 'floorplan', label: 'Sơ đồ bàn', icon: <MapIcon className="w-4 h-4" /> },
+    { key: 'bookingPage', label: 'Trang Đặt bàn', icon: <ClipboardList className="w-4 h-4" /> },
     { key: 'home', label: 'Trang chủ', icon: <Home className="w-4 h-4" /> },
     { key: 'menu', label: 'Trang Menu', icon: <UtensilsCrossed className="w-4 h-4" /> },
     { key: 'brand', label: 'Trang Thương hiệu', icon: <BookOpen className="w-4 h-4" /> },
@@ -733,6 +745,10 @@ export const AdminPage: React.FC = () => {
               onSaveAll={handleSave}
               saving={saving}
             />
+          )}
+
+          {activeTab === 'bookingPage' && (
+            <AdminBookingPageTab draft={draft} updateDraft={updateDraft} />
           )}
 
           {activeTab === 'home' && (

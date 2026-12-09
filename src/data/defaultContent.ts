@@ -111,10 +111,20 @@ export interface BookingNotificationConfig {
   webhookUrl: string;
 }
 
+export interface EmailTemplateCopy {
+  greeting: string;
+  intro: string;
+  cancelNote: string;
+  footerNote: string;
+}
+
 export interface BookingConfig {
   enabled: boolean;
+  emailRequired: boolean;
   durationMinutes: number;
   minNoticeMinutes: number;
+  cancelBeforeMinutes: number;
+  holdMinutes: number;
   maxTablesPerBooking: number;
   openingHours: {
     open: string;
@@ -123,6 +133,7 @@ export interface BookingConfig {
   floors: FloorConfig[];
   successMessage: Record<Language, string>;
   disabledMessage: Record<Language, string>;
+  emailTemplates: Record<Language, EmailTemplateCopy>;
   notifications: BookingNotificationConfig;
 }
 
@@ -221,8 +232,11 @@ export function createDefaultBookingConfig(): BookingConfig {
 
   return {
     enabled: true,
+    emailRequired: true,
     durationMinutes: 120,
-    minNoticeMinutes: 30,
+    minNoticeMinutes: 180,
+    cancelBeforeMinutes: 180,
+    holdMinutes: 15,
     maxTablesPerBooking: 6,
     openingHours: {
       open: '10:00',
@@ -245,14 +259,34 @@ export function createDefaultBookingConfig(): BookingConfig {
       },
     ],
     successMessage: {
-      VN: 'Halmaek sẽ gọi xác nhận trong thời gian sớm nhất.',
-      EN: 'Halmaek will call shortly to confirm your reservation.',
-      CN: 'Halmaek 将尽快致电为您确认订座信息。',
+      VN: 'Halmaek đã gửi email xác nhận và sẽ gọi lại trước giờ đến 3 tiếng để setup bàn chu đáo.',
+      EN: 'Halmaek has sent a confirmation email and will call 3 hours before arrival to prepare your table.',
+      CN: 'Halmaek 已发送订座确认邮件，并将在到店前 3 小时联系您确认并布置餐桌。',
     },
     disabledMessage: {
       VN: 'Vui lòng gọi hotline 0985 898 965 / 0969 559 951 để được giữ bàn trực tiếp.',
       EN: 'Please call hotline 0985 898 965 / 0969 559 951 to reserve a table.',
       CN: '请致电热线 0985 898 965 / 0969 559 951 联系门店订座。',
+    },
+    emailTemplates: {
+      VN: {
+        greeting: 'Xin chào {name}, cảm ơn bạn đã đặt bàn tại Yeokjeon Halmaek Bia Bà Ngoại!',
+        intro: 'Đơn đặt bàn của bạn đã được ghi nhận thành công. Vui lòng giữ mã đặt bàn bên dưới để nhân viên xác nhận khi đến quán.',
+        cancelNote: 'Hủy/đổi miễn phí trước giờ đến ít nhất 3 tiếng qua hotline 0985 898 965 / 0969 559 951 hoặc email admin@yeokjeonvn.com.',
+        footerNote: 'Bàn được giữ trong 15 phút kể từ giờ hẹn. Hẹn gặp bạn bên những ly Bia Tuyết -2°C mát lạnh!',
+      },
+      EN: {
+        greeting: 'Hello {name}, thank you for reserving a table at Yeokjeon Halmaek Bia Bà Ngoại!',
+        intro: 'Your reservation has been logged. Please keep the booking code below to show our staff upon arrival.',
+        cancelNote: 'Free change or cancellation at least 3 hours before arrival via hotline 0985 898 965 / 0969 559 951 or email admin@yeokjeonvn.com.',
+        footerNote: 'Your table is held for 15 minutes after the booked time. See you soon for -2°C Ice Beer!',
+      },
+      CN: {
+        greeting: '您好 {name}，感谢预订 Yeokjeon Halmaek 外婆的冰啤酒！',
+        intro: '系统已记录您的订座信息。到店时请向工作人员出示以下订座码。',
+        cancelNote: '到店前至少 3 小时可免费取消或更改，请致电 0985 898 965 / 0969 559 951 或发送邮件至 admin@yeokjeonvn.com。',
+        footerNote: '桌位自预订时间起保留 15 分钟。期待与您共饮 -2°C 雪花冰啤！',
+      },
     },
     notifications: {
       emailTo: 'admin@yeokjeonvn.com',

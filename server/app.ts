@@ -17,11 +17,14 @@ import {
   readGitHubFileText,
 } from './githubSync';
 import {
+  autoCancelNoShowBookings,
   computeUnavailableTables,
   generateBookingCode,
+  getHoChiMinhArrivalMs,
   getHoChiMinhNow,
   isValidBookingStatus,
   isValidDateYMD,
+  isValidEmail,
   isValidVnPhone,
   loadBlockedTables,
   loadBookings,
@@ -32,7 +35,10 @@ import {
   saveBookings,
   validateBookingTiming,
 } from './bookingsStore';
-import { dispatchBookingNotifications } from './notifications';
+import {
+  dispatchBookingNotifications,
+  dispatchCancellationNotifications,
+} from './notifications';
 import { BlockedTableRecord, BookingRecord } from '../src/types/booking';
 import { Language } from '../src/i18n/translations';
 
@@ -81,6 +87,39 @@ function timingSafeCompare(a: string, b: string): boolean {
   return crypto.timingSafeEqual(hashA, hashB);
 }
 
+function mergeBookingPageSection(
+  def: SiteContent['i18n']['VN']['bookingPage'],
+  inc?: Partial<SiteContent['i18n']['VN']['bookingPage']>
+): SiteContent['i18n']['VN']['bookingPage'] {
+  if (!inc) return def;
+  return {
+    ...def,
+    ...inc,
+    form: { ...def.form, ...(inc.form || {}) },
+    map: { ...def.map, ...(inc.map || {}) },
+    errors: { ...def.errors, ...(inc.errors || {}) },
+    success: { ...def.success, ...(inc.success || {}) },
+    disabledNotice: { ...def.disabledNotice, ...(inc.disabledNotice || {}) },
+    process: {
+      ...def.process,
+      ...(inc.process || {}),
+      steps:
+        Array.isArray(inc.process?.steps) && inc.process.steps.length > 0
+          ? inc.process.steps
+          : def.process.steps,
+    },
+    cancellation: {
+      ...def.cancellation,
+      ...(inc.cancellation || {}),
+      items:
+        Array.isArray(inc.cancellation?.items) && inc.cancellation.items.length > 0
+          ? inc.cancellation.items
+          : def.cancellation.items,
+    },
+    lookupModal: { ...def.lookupModal, ...(inc.lookupModal || {}) },
+  };
+}
+
 function mergeContentWithDefaults(parsed: Partial<SiteContent> | null | undefined): SiteContent {
   const defaults = createDefaultContent();
   if (!parsed || typeof parsed !== 'object') return defaults;
@@ -93,50 +132,26 @@ function mergeContentWithDefaults(parsed: Partial<SiteContent> | null | undefine
       VN: {
         ...defaults.i18n.VN,
         ...(parsed.i18n?.VN || {}),
-        bookingPage: {
-          ...defaults.i18n.VN.bookingPage,
-          ...(parsed.i18n?.VN?.bookingPage || {}),
-          form: { ...defaults.i18n.VN.bookingPage.form, ...(parsed.i18n?.VN?.bookingPage?.form || {}) },
-          map: { ...defaults.i18n.VN.bookingPage.map, ...(parsed.i18n?.VN?.bookingPage?.map || {}) },
-          errors: { ...defaults.i18n.VN.bookingPage.errors, ...(parsed.i18n?.VN?.bookingPage?.errors || {}) },
-          success: { ...defaults.i18n.VN.bookingPage.success, ...(parsed.i18n?.VN?.bookingPage?.success || {}) },
-          disabledNotice: {
-            ...defaults.i18n.VN.bookingPage.disabledNotice,
-            ...(parsed.i18n?.VN?.bookingPage?.disabledNotice || {}),
-          },
-        },
+        bookingPage: mergeBookingPageSection(
+          defaults.i18n.VN.bookingPage,
+          parsed.i18n?.VN?.bookingPage
+        ),
       },
       EN: {
         ...defaults.i18n.EN,
         ...(parsed.i18n?.EN || {}),
-        bookingPage: {
-          ...defaults.i18n.EN.bookingPage,
-          ...(parsed.i18n?.EN?.bookingPage || {}),
-          form: { ...defaults.i18n.EN.bookingPage.form, ...(parsed.i18n?.EN?.bookingPage?.form || {}) },
-          map: { ...defaults.i18n.EN.bookingPage.map, ...(parsed.i18n?.EN?.bookingPage?.map || {}) },
-          errors: { ...defaults.i18n.EN.bookingPage.errors, ...(parsed.i18n?.EN?.bookingPage?.errors || {}) },
-          success: { ...defaults.i18n.EN.bookingPage.success, ...(parsed.i18n?.EN?.bookingPage?.success || {}) },
-          disabledNotice: {
-            ...defaults.i18n.EN.bookingPage.disabledNotice,
-            ...(parsed.i18n?.EN?.bookingPage?.disabledNotice || {}),
-          },
-        },
+        bookingPage: mergeBookingPageSection(
+          defaults.i18n.EN.bookingPage,
+          parsed.i18n?.EN?.bookingPage
+        ),
       },
       CN: {
         ...defaults.i18n.CN,
         ...(parsed.i18n?.CN || {}),
-        bookingPage: {
-          ...defaults.i18n.CN.bookingPage,
-          ...(parsed.i18n?.CN?.bookingPage || {}),
-          form: { ...defaults.i18n.CN.bookingPage.form, ...(parsed.i18n?.CN?.bookingPage?.form || {}) },
-          map: { ...defaults.i18n.CN.bookingPage.map, ...(parsed.i18n?.CN?.bookingPage?.map || {}) },
-          errors: { ...defaults.i18n.CN.bookingPage.errors, ...(parsed.i18n?.CN?.bookingPage?.errors || {}) },
-          success: { ...defaults.i18n.CN.bookingPage.success, ...(parsed.i18n?.CN?.bookingPage?.success || {}) },
-          disabledNotice: {
-            ...defaults.i18n.CN.bookingPage.disabledNotice,
-            ...(parsed.i18n?.CN?.bookingPage?.disabledNotice || {}),
-          },
-        },
+        bookingPage: mergeBookingPageSection(
+          defaults.i18n.CN.bookingPage,
+          parsed.i18n?.CN?.bookingPage
+        ),
       },
     },
     menuConfig: {
@@ -170,6 +185,20 @@ function mergeContentWithDefaults(parsed: Partial<SiteContent> | null | undefine
       disabledMessage: {
         ...defaults.booking.disabledMessage,
         ...(parsed.booking?.disabledMessage || {}),
+      },
+      emailTemplates: {
+        VN: {
+          ...defaults.booking.emailTemplates.VN,
+          ...(parsed.booking?.emailTemplates?.VN || {}),
+        },
+        EN: {
+          ...defaults.booking.emailTemplates.EN,
+          ...(parsed.booking?.emailTemplates?.EN || {}),
+        },
+        CN: {
+          ...defaults.booking.emailTemplates.CN,
+          ...(parsed.booking?.emailTemplates?.CN || {}),
+        },
       },
       notifications: {
         ...defaults.booking.notifications,
@@ -401,6 +430,25 @@ const bookingAttempts = new Map<string, RateEntry>();
 const BOOKING_RATE_WINDOW_MS = 60 * 60 * 1000;
 const MAX_BOOKINGS_PER_HOUR = 5;
 
+// Rate limiter for booking lookup/self-cancel: max 10 requests per 10 minutes per IP
+const lookupAttempts = new Map<string, RateEntry>();
+const LOOKUP_RATE_WINDOW_MS = 10 * 60 * 1000;
+const MAX_LOOKUPS_PER_WINDOW = 10;
+
+function resolvePublicOrigin(req: Request): string {
+  const envUrl = process.env.APP_URL?.trim();
+  if (envUrl && envUrl !== 'MY_APP_URL' && /^https?:\/\//i.test(envUrl)) {
+    return envUrl.replace(/\/+$/, '');
+  }
+  const host = (req.headers['x-forwarded-host'] as string) || req.headers.host;
+  if (host) {
+    const proto =
+      (req.headers['x-forwarded-proto'] as string) || (req.secure ? 'https' : 'http');
+    return `${proto}://${host}`;
+  }
+  return 'https://halmaek.vn';
+}
+
 function getClientIp(req: Request): string {
   const fwd = req.headers['x-forwarded-for'];
   if (typeof fwd === 'string' && fwd.length > 0) {
@@ -502,6 +550,27 @@ export function createApiApp(): Express {
   // Ensure initial content seed on writable local environments
   if (storageWritable && !fs.existsSync(CONTENT_FILE)) {
     loadContentFromLocalDisk();
+  }
+
+  // Periodic background auto-cancel job for no-show reservations (every 5 minutes)
+  let lastAutoCancelAt = 0;
+  const runAutoCancel = async (force = false) => {
+    const now = Date.now();
+    if (!force && now - lastAutoCancelAt < 60_000) return 0;
+    lastAutoCancelAt = now;
+    try {
+      const content = await loadLatestContent();
+      const holdMinutes = Number(content.booking?.holdMinutes ?? 15);
+      return await autoCancelNoShowBookings(storageWritable, holdMinutes);
+    } catch {
+      return 0;
+    }
+  };
+  const autoCancelTimer = setInterval(() => {
+    void runAutoCancel(true);
+  }, 5 * 60 * 1000);
+  if (typeof autoCancelTimer.unref === 'function') {
+    autoCancelTimer.unref();
   }
 
   // Add X-Robots-Tag on /admin routes
@@ -942,6 +1011,7 @@ export function createApiApp(): Express {
 
   // Public: Get booked/blocked table IDs for a given date & time window
   app.get('/api/bookings/availability', async (req, res) => {
+    await runAutoCancel();
     const nowHcm = getHoChiMinhNow();
     const date = typeof req.query.date === 'string' && isValidDateYMD(req.query.date)
       ? req.query.date
@@ -1039,6 +1109,23 @@ export function createApiApp(): Express {
     }
     const phone = normalizeVnPhone(rawPhone);
 
+    const emailRequired = bookingCfg.emailRequired !== false;
+    const email = typeof body.email === 'string' ? body.email.trim().slice(0, 160) : '';
+    if (emailRequired && !email) {
+      res.status(400).json({
+        error: 'EMAIL_REQUIRED',
+        message: 'Vui lòng nhập email để nhận mã xác nhận đặt bàn.',
+      });
+      return;
+    }
+    if (email && !isValidEmail(email)) {
+      res.status(400).json({
+        error: 'INVALID_EMAIL',
+        message: 'Email chưa đúng định dạng (ví dụ: ten@email.com).',
+      });
+      return;
+    }
+
     const guests = Math.floor(Number(body.guests));
     if (!Number.isFinite(guests) || guests < 1 || guests > 100) {
       res.status(400).json({
@@ -1052,10 +1139,16 @@ export function createApiApp(): Express {
     const time = typeof body.time === 'string' ? body.time.trim() : '';
     const timeCheck = validateBookingTiming(date, time, bookingCfg);
     if (!timeCheck.ok) {
+      const noticeMsg =
+        bookingCfg.minNoticeMinutes === 180
+          ? 'Vui lòng đặt trước ít nhất 3 tiếng. Cần gấp, hãy gọi hotline 0985 898 965.'
+          : bookingCfg.minNoticeMinutes >= 60 && bookingCfg.minNoticeMinutes % 60 === 0
+          ? `Vui lòng đặt trước ít nhất ${Math.round(bookingCfg.minNoticeMinutes / 60)} tiếng. Cần gấp, hãy gọi hotline 0985 898 965.`
+          : `Vui lòng đặt trước ít nhất ${bookingCfg.minNoticeMinutes} phút. Cần gấp, hãy gọi hotline 0985 898 965.`;
       const msgMap = {
         invalid: 'Ngày hoặc giờ đến không hợp lệ.',
         timePast: 'Thời gian đến không thể ở trong quá khứ.',
-        timeNotice: `Vui lòng đặt trước tối thiểu ${bookingCfg.minNoticeMinutes} phút.`,
+        timeNotice: noticeMsg,
         timeHours: `Giờ mở cửa từ ${bookingCfg.openingHours.open} đến ${bookingCfg.openingHours.close}.`,
       };
       res.status(400).json({
@@ -1158,6 +1251,7 @@ export function createApiApp(): Express {
       tableNumbers: resolvedTables.map((t) => t.number).sort((a, b) => a - b),
       name,
       phone,
+      email,
       guests,
       date,
       time,
@@ -1184,8 +1278,11 @@ export function createApiApp(): Express {
         rate && nowMs < rate.resetAt ? rate.resetAt : nowMs + BOOKING_RATE_WINDOW_MS;
       bookingAttempts.set(ip, { count: nextCount, resetAt: nextReset });
 
-      // Async notifications (email / Telegram / webhook) - never blocks response
-      dispatchBookingNotifications(record, bookingCfg);
+      // Async notifications (customer email / admin email / Telegram / webhook)
+      dispatchBookingNotifications(record, bookingCfg, {
+        content,
+        baseUrl: resolvePublicOrigin(req),
+      });
 
       res.status(201).json({ booking: record });
     } catch (err) {
@@ -1199,8 +1296,224 @@ export function createApiApp(): Express {
     }
   });
 
+  // Public: Self-service lookup reservation by booking code + phone (strictly rate-limited)
+  app.post('/api/bookings/lookup', async (req, res) => {
+    const ip = getClientIp(req);
+    const nowMs = Date.now();
+    const rate = lookupAttempts.get(ip);
+    if (rate && nowMs < rate.resetAt && rate.count >= MAX_LOOKUPS_PER_WINDOW) {
+      res.status(429).json({
+        error: 'RATE_LIMITED',
+        message: 'Bạn đã tra cứu quá nhiều lần. Vui lòng thử lại sau 10 phút.',
+      });
+      return;
+    }
+    const nextCount = rate && nowMs < rate.resetAt ? rate.count + 1 : 1;
+    const nextReset =
+      rate && nowMs < rate.resetAt ? rate.resetAt : nowMs + LOOKUP_RATE_WINDOW_MS;
+    lookupAttempts.set(ip, { count: nextCount, resetAt: nextReset });
+
+    const body = (req.body || {}) as Record<string, unknown>;
+    const code = typeof body.code === 'string' ? body.code.trim().toUpperCase() : '';
+    const phone = normalizeVnPhone(typeof body.phone === 'string' ? body.phone : '');
+
+    if (!code || !phone) {
+      res.status(404).json({
+        error: 'BOOKING_NOT_FOUND',
+        message: 'Không tìm thấy đơn đặt bàn khớp với mã và số điện thoại này.',
+      });
+      return;
+    }
+
+    await runAutoCancel();
+    const [content, bookings] = await Promise.all([
+      loadLatestContent(),
+      loadBookings(storageWritable),
+    ]);
+
+    const found = bookings.find(
+      (b) => b.code.trim().toUpperCase() === code && normalizeVnPhone(b.phone) === phone
+    );
+
+    if (!found) {
+      res.status(404).json({
+        error: 'BOOKING_NOT_FOUND',
+        message: 'Không tìm thấy đơn đặt bàn khớp với mã và số điện thoại này.',
+      });
+      return;
+    }
+
+    const cancelBeforeMinutes = Math.max(
+      0,
+      Number(content.booking?.cancelBeforeMinutes ?? 180)
+    );
+    const arrivalMs = getHoChiMinhArrivalMs(found.date, found.time);
+    const canCancel =
+      !['cancelled', 'done'].includes(found.status) &&
+      arrivalMs !== null &&
+      arrivalMs - Date.now() > cancelBeforeMinutes * 60_000;
+
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      booking: {
+        id: found.id,
+        code: found.code,
+        floor: found.floor,
+        tableNumbers: found.tableNumbers,
+        name: found.name,
+        phone: found.phone,
+        email: found.email || '',
+        guests: found.guests,
+        date: found.date,
+        time: found.time,
+        preference: found.preference,
+        note: found.note,
+        status: found.status,
+        cancelReason: found.cancelReason,
+        language: found.language,
+      },
+      canCancel,
+      cancelBeforeMinutes,
+    });
+  });
+
+  // Public: Customer self-cancel by booking code + phone
+  app.post('/api/bookings/cancel-by-code', async (req, res) => {
+    const ip = getClientIp(req);
+    const nowMs = Date.now();
+    const rate = lookupAttempts.get(ip);
+    if (rate && nowMs < rate.resetAt && rate.count >= MAX_LOOKUPS_PER_WINDOW) {
+      res.status(429).json({
+        error: 'RATE_LIMITED',
+        message: 'Bạn đã thao tác quá nhiều lần. Vui lòng thử lại sau 10 phút.',
+      });
+      return;
+    }
+    const nextCount = rate && nowMs < rate.resetAt ? rate.count + 1 : 1;
+    const nextReset =
+      rate && nowMs < rate.resetAt ? rate.resetAt : nowMs + LOOKUP_RATE_WINDOW_MS;
+    lookupAttempts.set(ip, { count: nextCount, resetAt: nextReset });
+
+    const body = (req.body || {}) as Record<string, unknown>;
+    const code = typeof body.code === 'string' ? body.code.trim().toUpperCase() : '';
+    const phone = normalizeVnPhone(typeof body.phone === 'string' ? body.phone : '');
+
+    if (!code || !phone) {
+      res.status(404).json({
+        error: 'BOOKING_NOT_FOUND',
+        message: 'Không tìm thấy đơn đặt bàn khớp với mã và số điện thoại này.',
+      });
+      return;
+    }
+
+    if (!storageWritable && !isGitHubConfigured()) {
+      res.status(503).json({
+        error: 'READ_ONLY_STORAGE',
+        message: 'Hệ thống đang bảo trì ghi dữ liệu. Vui lòng gọi hotline 0985 898 965.',
+      });
+      return;
+    }
+
+    const [content, bookings] = await Promise.all([
+      loadLatestContent(),
+      loadBookings(storageWritable),
+    ]);
+
+    const idx = bookings.findIndex(
+      (b) => b.code.trim().toUpperCase() === code && normalizeVnPhone(b.phone) === phone
+    );
+
+    if (idx === -1) {
+      res.status(404).json({
+        error: 'BOOKING_NOT_FOUND',
+        message: 'Không tìm thấy đơn đặt bàn khớp với mã và số điện thoại này.',
+      });
+      return;
+    }
+
+    const target = bookings[idx];
+    if (target.status === 'cancelled') {
+      res.status(400).json({
+        error: 'ALREADY_CANCELLED',
+        message: 'Đơn đặt bàn này đã được hủy trước đó.',
+      });
+      return;
+    }
+    if (target.status === 'done') {
+      res.status(400).json({
+        error: 'ALREADY_COMPLETED',
+        message: 'Đơn đặt bàn đã hoàn tất.',
+      });
+      return;
+    }
+
+    const cancelBeforeMinutes = Math.max(
+      0,
+      Number(content.booking?.cancelBeforeMinutes ?? 180)
+    );
+    const arrivalMs = getHoChiMinhArrivalMs(target.date, target.time);
+    if (arrivalMs === null || arrivalMs - Date.now() <= cancelBeforeMinutes * 60_000) {
+      res.status(400).json({
+        error: 'TOO_LATE_TO_CANCEL',
+        message: 'Đã sát giờ hẹn, vui lòng gọi hotline 0985 898 965 để được hỗ trợ hủy bàn.',
+      });
+      return;
+    }
+
+    const nextBooking: BookingRecord = {
+      ...target,
+      status: 'cancelled',
+      cancelReason: 'customer',
+      updatedAt: new Date().toISOString(),
+    };
+    const nextList = [...bookings];
+    nextList[idx] = nextBooking;
+
+    try {
+      await saveBookings(
+        nextList,
+        storageWritable,
+        `chore(booking): khach tu huy don ${nextBooking.code}`
+      );
+      dispatchCancellationNotifications(
+        nextBooking,
+        content,
+        'customer',
+        resolvePublicOrigin(req)
+      );
+      res.json({
+        booking: {
+          id: nextBooking.id,
+          code: nextBooking.code,
+          floor: nextBooking.floor,
+          tableNumbers: nextBooking.tableNumbers,
+          name: nextBooking.name,
+          phone: nextBooking.phone,
+          email: nextBooking.email || '',
+          guests: nextBooking.guests,
+          date: nextBooking.date,
+          time: nextBooking.time,
+          preference: nextBooking.preference,
+          note: nextBooking.note,
+          status: nextBooking.status,
+          cancelReason: nextBooking.cancelReason,
+          language: nextBooking.language,
+        },
+      });
+    } catch (err) {
+      res.status(500).json({
+        error: 'CANCEL_SAVE_FAILED',
+        message:
+          err instanceof Error
+            ? `Không thể hủy đặt bàn: ${err.message}`
+            : 'Không thể hủy đặt bàn lúc này.',
+      });
+    }
+  });
+
   // Admin: List bookings with filters
   app.get('/api/bookings', requireAuth, async (req, res) => {
+    await runAutoCancel();
     const all = await loadBookings(storageWritable);
     const dateFrom = typeof req.query.dateFrom === 'string' ? req.query.dateFrom.trim() : '';
     const dateTo = typeof req.query.dateTo === 'string' ? req.query.dateTo.trim() : '';
@@ -1218,7 +1531,7 @@ export function createApiApp(): Express {
         if (floorFilter === '2' && b.floor !== 2) return false;
         if (statusFilter && statusFilter !== 'all' && b.status !== statusFilter) return false;
         if (search) {
-          const hay = `${b.code} ${b.name} ${b.phone} ${b.tableNumbers.join(',')} ${b.note}`.toLowerCase();
+          const hay = `${b.code} ${b.name} ${b.phone} ${b.email || ''} ${b.tableNumbers.join(',')} ${b.note}`.toLowerCase();
           if (!hay.includes(search)) return false;
         }
         return true;
@@ -1229,6 +1542,7 @@ export function createApiApp(): Express {
       total: all.length,
       new: all.filter((b) => b.status === 'new').length,
       confirmed: all.filter((b) => b.status === 'confirmed').length,
+      arrived: all.filter((b) => b.status === 'arrived').length,
       seated: all.filter((b) => b.status === 'seated').length,
       done: all.filter((b) => b.status === 'done').length,
       cancelled: all.filter((b) => b.status === 'cancelled').length,
@@ -1260,6 +1574,7 @@ export function createApiApp(): Express {
     const header = [
       'Mã đặt bàn',
       'Trạng thái',
+      'Lý do hủy',
       'Ngày đến',
       'Giờ đến',
       'Tầng',
@@ -1267,6 +1582,7 @@ export function createApiApp(): Express {
       'Số khách',
       'Họ tên',
       'Số điện thoại',
+      'Email',
       'Ưu tiên vị trí',
       'Ghi chú khách',
       'Ghi chú nội bộ',
@@ -1279,6 +1595,7 @@ export function createApiApp(): Express {
         [
           b.code,
           b.status,
+          b.cancelReason || '',
           b.date,
           b.time,
           `Tầng ${b.floor}`,
@@ -1286,6 +1603,7 @@ export function createApiApp(): Express {
           b.guests,
           b.name,
           b.phone,
+          b.email || '',
           b.preference,
           b.note,
           b.internalNote,
@@ -1328,6 +1646,22 @@ export function createApiApp(): Express {
         return;
       }
       next.status = body.status;
+      if (body.status === 'cancelled') {
+        if (!next.cancelReason) next.cancelReason = 'admin';
+      } else {
+        delete next.cancelReason;
+      }
+    }
+
+    if (typeof body.cancelReason === 'string' && next.status === 'cancelled') {
+      next.cancelReason = body.cancelReason.trim().slice(0, 120);
+    }
+
+    if (typeof body.email === 'string') {
+      const trimmedEmail = body.email.trim().slice(0, 160);
+      if (!trimmedEmail || isValidEmail(trimmedEmail)) {
+        next.email = trimmedEmail;
+      }
     }
 
     if (typeof body.internalNote === 'string') {
