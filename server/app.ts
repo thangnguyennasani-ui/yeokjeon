@@ -4,7 +4,7 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import multer from 'multer';
-import { createDefaultContent, SiteContent } from '../src/data/defaultContent';
+import { createDefaultContent, migrateBookingLayout, SiteContent } from '../src/data/defaultContent';
 import {
   commitFileToGitHub,
   deleteFileFromGitHub,
@@ -167,44 +167,50 @@ function mergeContentWithDefaults(parsed: Partial<SiteContent> | null | undefine
         CN: { ...defaults.settings.seo.CN, ...(parsed.settings?.seo?.CN || {}) },
       },
     },
-    booking: {
-      ...defaults.booking,
-      ...(parsed.booking || {}),
-      openingHours: {
-        ...defaults.booking.openingHours,
-        ...(parsed.booking?.openingHours || {}),
-      },
-      floors:
-        parsed.booking?.floors && parsed.booking.floors.length > 0
-          ? parsed.booking.floors
-          : defaults.booking.floors,
-      successMessage: {
-        ...defaults.booking.successMessage,
-        ...(parsed.booking?.successMessage || {}),
-      },
-      disabledMessage: {
-        ...defaults.booking.disabledMessage,
-        ...(parsed.booking?.disabledMessage || {}),
-      },
-      emailTemplates: {
-        VN: {
-          ...defaults.booking.emailTemplates.VN,
-          ...(parsed.booking?.emailTemplates?.VN || {}),
+    booking: migrateBookingLayout(
+      {
+        ...defaults.booking,
+        ...(parsed.booking || {}),
+        layoutVersion: parsed.booking
+          ? (parsed.booking.layoutVersion ?? 1)
+          : defaults.booking.layoutVersion,
+        openingHours: {
+          ...defaults.booking.openingHours,
+          ...(parsed.booking?.openingHours || {}),
         },
-        EN: {
-          ...defaults.booking.emailTemplates.EN,
-          ...(parsed.booking?.emailTemplates?.EN || {}),
+        floors:
+          parsed.booking?.floors && parsed.booking.floors.length > 0
+            ? parsed.booking.floors
+            : defaults.booking.floors,
+        successMessage: {
+          ...defaults.booking.successMessage,
+          ...(parsed.booking?.successMessage || {}),
         },
-        CN: {
-          ...defaults.booking.emailTemplates.CN,
-          ...(parsed.booking?.emailTemplates?.CN || {}),
+        disabledMessage: {
+          ...defaults.booking.disabledMessage,
+          ...(parsed.booking?.disabledMessage || {}),
+        },
+        emailTemplates: {
+          VN: {
+            ...defaults.booking.emailTemplates.VN,
+            ...(parsed.booking?.emailTemplates?.VN || {}),
+          },
+          EN: {
+            ...defaults.booking.emailTemplates.EN,
+            ...(parsed.booking?.emailTemplates?.EN || {}),
+          },
+          CN: {
+            ...defaults.booking.emailTemplates.CN,
+            ...(parsed.booking?.emailTemplates?.CN || {}),
+          },
+        },
+        notifications: {
+          ...defaults.booking.notifications,
+          ...(parsed.booking?.notifications || {}),
         },
       },
-      notifications: {
-        ...defaults.booking.notifications,
-        ...(parsed.booking?.notifications || {}),
-      },
-    },
+      defaults.booking
+    ).booking,
     meta: {
       ...defaults.meta,
       ...(parsed.meta || {}),
@@ -269,6 +275,27 @@ function loadContentFromLocalDisk(): SiteContent {
   }
 }
 
+function ensureLocalContentMigrated(): void {
+  if (!storageWritable) return;
+  try {
+    if (!fs.existsSync(CONTENT_FILE)) {
+      loadContentFromLocalDisk();
+      return;
+    }
+    const raw = fs.readFileSync(CONTENT_FILE, 'utf8');
+    const parsed = JSON.parse(raw) as Partial<SiteContent>;
+    const currentLayoutVersion = parsed.booking?.layoutVersion ?? (parsed.booking ? 1 : 0);
+    if (currentLayoutVersion < 2) {
+      const migrated = mergeContentWithDefaults(parsed);
+      fs.writeFileSync(CONTENT_FILE, JSON.stringify(migrated, null, 2), 'utf8');
+      cachedContent = migrated;
+      cachedContentAt = Date.now();
+    }
+  } catch {
+    // ignore migration error on malformed disk file
+  }
+}
+
 async function loadLatestContent(): Promise<SiteContent> {
   const now = Date.now();
   if (cachedContent && now - cachedContentAt < GITHUB_READ_CACHE_MS) {
@@ -279,10 +306,20 @@ async function loadLatestContent(): Promise<SiteContent> {
     try {
       const remoteRaw = await readGitHubFileText('data/content.json');
       if (remoteRaw) {
-        const parsed = mergeContentWithDefaults(JSON.parse(remoteRaw) as Partial<SiteContent>);
-        cachedContent = parsed;
+        const rawParsed = JSON.parse(remoteRaw) as Partial<SiteContent>;
+        const merged = mergeContentWithDefaults(rawParsed);
+        const remoteVer = rawParsed.booking?.layoutVersion ?? (rawParsed.booking ? 1 : 0);
+        if (remoteVer < 2) {
+          const base64 = Buffer.from(JSON.stringify(merged, null, 2) + '\n', 'utf8').toString('base64');
+          void commitFileToGitHub(
+            'data/content.json',
+            base64,
+            'chore(booking): migrate floor 2 table coordinates to layoutVersion 2'
+          );
+        }
+        cachedContent = merged;
         cachedContentAt = now;
-        return parsed;
+        return merged;
       }
     } catch {
       // fallback to local bundled file
@@ -547,9 +584,9 @@ export function createApiApp(): Express {
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '5mb' }));
 
-  // Ensure initial content seed on writable local environments
-  if (storageWritable && !fs.existsSync(CONTENT_FILE)) {
-    loadContentFromLocalDisk();
+  // Ensure initial content seed & one-time layoutVersion=2 migration on writable local environments
+  if (storageWritable) {
+    ensureLocalContentMigrated();
   }
 
   // Periodic background auto-cancel job for no-show reservations (every 5 minutes)
@@ -636,7 +673,7 @@ export function createApiApp(): Express {
     const fullContent = await loadLatestContent();
     const responseContent = isAdmin ? fullContent : redactPublicContent(fullContent);
     const jsonStr = JSON.stringify(responseContent);
-    const etag = `W/"${crypto.createHash('sha1').update(jsonStr).digest('hex')}"`;
+    const etag = `W/"lv2-${crypto.createHash('sha1').update(jsonStr).digest('hex')}"`;
 
     res.setHeader('Vary', 'Cookie');
     res.setHeader('ETag', etag);

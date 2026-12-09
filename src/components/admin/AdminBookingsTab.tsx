@@ -807,7 +807,7 @@ export const AdminBookingsTab: React.FC<AdminBookingsTabProps> = ({
                 <img
                   src={dayFloorCfg?.image}
                   alt={`Lịch bàn Tầng ${dayFloor}`}
-                  className="w-full h-full object-contain pointer-events-none"
+                  className="block w-full h-full object-fill pointer-events-none"
                 />
                 {dayFloorCfg?.tables
                   .filter((t) => t.active)

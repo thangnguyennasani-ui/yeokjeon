@@ -49,6 +49,7 @@ export const FloorPlanPicker: React.FC<FloorPlanPickerProps> = ({
   const [rippleId, setRippleId] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [noSuggestionHint, setNoSuggestionHint] = useState(false);
+  const [naturalRatios, setNaturalRatios] = useState<Record<string, string>>({});
 
   const dragStateRef = useRef<{
     active: boolean;
@@ -302,8 +303,11 @@ export const FloorPlanPicker: React.FC<FloorPlanPickerProps> = ({
     return t.zone || '';
   };
 
+  const ratioKey = currentFloor ? `${currentFloor.id}:${currentFloor.image}` : '';
   const aspectRatio =
-    currentFloor?.aspectRatio || (currentFloor?.id === 1 ? '1984 / 1252' : '2300 / 1408');
+    (ratioKey && naturalRatios[ratioKey]) ||
+    currentFloor?.aspectRatio ||
+    (currentFloor?.id === 1 ? '1984 / 1252' : '2300 / 1408');
 
   return (
     <div className="space-y-3.5 select-none">
@@ -394,15 +398,26 @@ export const FloorPlanPicker: React.FC<FloorPlanPickerProps> = ({
         <div
           className="relative w-full h-full origin-center transition-transform duration-150 ease-out"
           style={{
+            aspectRatio,
             transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
           }}
         >
           {/* Cross-fading Floor Plan Image with Clip-Path Reveal */}
           <AnimatePresence mode="wait">
             <motion.img
-              key={currentFloor?.id}
+              key={`${currentFloor?.id}-${currentFloor?.image}`}
               src={currentFloor?.image}
               alt={`${currentFloor?.label[language] || 'Floor Plan'} - Yeokjeon Halmaek`}
+              onLoad={(e) => {
+                const img = e.currentTarget;
+                if (img.naturalWidth > 0 && img.naturalHeight > 0 && currentFloor) {
+                  const key = `${currentFloor.id}:${currentFloor.image}`;
+                  const ratio = `${img.naturalWidth} / ${img.naturalHeight}`;
+                  setNaturalRatios((prev) =>
+                    prev[key] === ratio ? prev : { ...prev, [key]: ratio }
+                  );
+                }
+              }}
               initial={{ opacity: 0 }}
               animate={{
                 opacity: 1,
@@ -411,7 +426,7 @@ export const FloorPlanPicker: React.FC<FloorPlanPickerProps> = ({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
               draggable={false}
-              className="w-full h-full object-contain pointer-events-none select-none"
+              className="block w-full h-full object-fill pointer-events-none select-none"
             />
           </AnimatePresence>
 
@@ -423,117 +438,129 @@ export const FloorPlanPicker: React.FC<FloorPlanPickerProps> = ({
             />
           )}
 
-          {/* Table Spot Overlay Buttons */}
-          {activeTables.map((t, idx) => {
-            const isBooked = bookedSet.has(t.id);
-            const isSelected = selectedSet.has(t.id);
-            const isTooSmall = !isBooked && !isSelected && t.seats < guests;
-            const isSuggested = !isBooked && !isSelected && highlightSet.has(t.id);
-            const isHovered = hoveredId === t.id;
-            const zoneText = getZoneDisplay(t);
-            const labelText = `Bàn ${t.number} · ${t.seats} ${copy.seatsUnit}${
-              zoneText ? ` · ${zoneText}` : ''
-            }`;
+          {/* Table Spot Overlay Container */}
+          <div className="absolute inset-0">
+            {activeTables.map((t, idx) => {
+              const isBooked = bookedSet.has(t.id);
+              const isSelected = selectedSet.has(t.id);
+              const isTooSmall = !isBooked && !isSelected && t.seats < guests;
+              const isSuggested = !isBooked && !isSelected && highlightSet.has(t.id);
+              const isHovered = hoveredId === t.id;
+              const zoneText = getZoneDisplay(t);
+              const labelText = `Bàn ${t.number} · ${t.seats} ${copy.seatsUnit}${
+                zoneText ? ` · ${zoneText}` : ''
+              }`;
 
-            const statusNote = isBooked
-              ? copy.map.bookedTooltip
-              : isTooSmall
-              ? `${labelText} (${copy.map.tooSmallTooltip})`
-              : labelText;
+              const statusNote = isBooked
+                ? copy.map.bookedTooltip
+                : isTooSmall
+                ? `${labelText} (${copy.map.tooSmallTooltip})`
+                : labelText;
 
-            return (
-              <div
-                key={t.id}
-                style={{
-                  left: `${t.cx}%`,
-                  top: `${t.cy}%`,
-                  width: `${t.w}%`,
-                  height: `${t.h}%`,
-                }}
-                className="absolute -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center"
-              >
-                {/* Suggested pulsing dashed ring */}
-                {isSuggested && (
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -inset-1 rounded-[7px] border border-dashed border-[#E60012] animate-pulse"
-                  />
-                )}
-
-                {/* Selection expanding ripple */}
-                {rippleId === t.id && (
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -inset-1.5 rounded-[8px] border-2 border-[#E60012] animate-ping opacity-75"
-                  />
-                )}
-
-                <button
-                  ref={(el) => {
-                    if (el) tableBtnRefs.current.set(t.id, el);
-                    else tableBtnRefs.current.delete(t.id);
-                  }}
-                  type="button"
-                  disabled={isBooked || readOnly}
-                  data-cursor={isBooked || readOnly ? undefined : 'select'}
-                  aria-pressed={isSelected}
-                  aria-label={statusNote}
-                  onClick={() => handleTableClick(t)}
-                  onKeyDown={(e) => handleTableKeyDown(e, t)}
-                  onMouseEnter={() => setHoveredId(t.id)}
-                  onMouseLeave={() => setHoveredId((prev) => (prev === t.id ? null : prev))}
-                  onFocus={() => setHoveredId(t.id)}
-                  onBlur={() => setHoveredId((prev) => (prev === t.id ? null : prev))}
+              return (
+                <div
+                  key={t.id}
                   style={{
-                    transitionDelay: revealed ? `${Math.min(idx * 15, 450)}ms` : '0ms',
-                    backgroundImage: isBooked
-                      ? 'repeating-linear-gradient(135deg, rgba(255,255,255,0.14) 0px, rgba(255,255,255,0.14) 3px, rgba(20,20,20,0.65) 3px, rgba(20,20,20,0.65) 6px)'
-                      : undefined,
+                    left: `${t.cx}%`,
+                    top: `${t.cy}%`,
+                    width: `${t.w}%`,
+                    height: `${t.h}%`,
                   }}
-                  className={`group relative w-full h-full min-w-[26px] min-h-[26px] sm:min-w-[22px] sm:min-h-[22px] rounded-[5px] flex items-center justify-center font-display font-extrabold text-[10px] sm:text-[11px] tabular-nums transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                    revealed ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
-                  } ${
-                    isBooked
-                      ? 'border border-white/25 text-white/55 opacity-50 cursor-not-allowed'
-                      : isSelected
-                      ? 'bg-[#E60012]/40 border-2 border-[#E60012] text-white shadow-[0_0_18px_rgba(230,0,18,0.65)] scale-[1.03] cursor-pointer'
-                      : isTooSmall
-                      ? 'bg-amber-500/20 border border-amber-400/90 text-amber-100 hover:border-[#E60012] hover:shadow-[0_0_14px_rgba(230,0,18,0.5)] hover:scale-105 cursor-pointer'
-                      : 'bg-black/55 border border-white/80 text-white hover:bg-[#E60012]/25 hover:border-[#E60012] hover:shadow-[0_0_16px_rgba(230,0,18,0.6)] hover:scale-105 cursor-pointer'
-                  }`}
+                  className="absolute -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center"
                 >
-                  {/* Expand hit area cleanly on touch devices without changing box visual */}
-                  <span className="pointer-events-none drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
-                    {t.number}
-                  </span>
-
-                  {/* White Checkmark Corner Badge when Selected */}
-                  {isSelected && (
+                  {/* Suggested pulsing dashed ring */}
+                  {isSuggested && (
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute -top-1.5 -right-1.5 w-3.5 h-3.5 rounded-full bg-white text-[#E60012] flex items-center justify-center shadow"
-                    >
-                      <Check className="w-2.5 h-2.5 stroke-[3]" />
-                    </span>
+                      className="pointer-events-none absolute -inset-1 rounded-[7px] border border-dashed border-[#E60012] animate-pulse"
+                    />
                   )}
-                </button>
 
-                {/* Tooltip on Hover / Focus */}
-                {isHovered && (
-                  <div
-                    role="tooltip"
-                    className="pointer-events-none absolute bottom-full mb-2 left-1/2 -translate-x-1/2 z-40 whitespace-nowrap bg-[#111111]/95 border border-white/20 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-[6px] shadow-xl"
+                  {/* Selection expanding ripple */}
+                  {rippleId === t.id && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -inset-1.5 rounded-[8px] border-2 border-[#E60012] animate-ping opacity-75"
+                    />
+                  )}
+
+                  {/* Transparent >= 28x28px hit target centered on table without distorting visual badge */}
+                  <button
+                    ref={(el) => {
+                      if (el) tableBtnRefs.current.set(t.id, el);
+                      else tableBtnRefs.current.delete(t.id);
+                    }}
+                    type="button"
+                    disabled={isBooked || readOnly}
+                    data-table-id={t.id}
+                    data-table-number={t.number}
+                    data-cursor={isBooked || readOnly ? undefined : 'select'}
+                    aria-pressed={isSelected}
+                    aria-label={statusNote}
+                    onClick={() => handleTableClick(t)}
+                    onKeyDown={(e) => handleTableKeyDown(e, t)}
+                    onMouseEnter={() => setHoveredId(t.id)}
+                    onMouseLeave={() => setHoveredId((prev) => (prev === t.id ? null : prev))}
+                    onFocus={() => setHoveredId(t.id)}
+                    onBlur={() => setHoveredId((prev) => (prev === t.id ? null : prev))}
+                    className={`peer absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 min-w-[28px] min-h-[28px] w-full h-full rounded-[5px] bg-transparent border-0 p-0 z-10 focus:outline-none ${
+                      isBooked || readOnly ? 'cursor-not-allowed' : 'cursor-pointer'
+                    }`}
+                  />
+
+                  {/* Visual Badge Box matching exact table w% x h% */}
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      transitionDelay: revealed ? `${Math.min(idx * 15, 450)}ms` : '0ms',
+                      backgroundImage: isBooked
+                        ? 'repeating-linear-gradient(135deg, rgba(255,255,255,0.14) 0px, rgba(255,255,255,0.14) 3px, rgba(20,20,20,0.65) 3px, rgba(20,20,20,0.65) 6px)'
+                        : undefined,
+                    }}
+                    className={`pointer-events-none relative w-full h-full rounded-[5px] flex items-center justify-center font-display font-extrabold text-[8px] sm:text-[10px] md:text-[11px] leading-none tabular-nums transition-all duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-white ${
+                      revealed ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
+                    } ${
+                      isBooked
+                        ? 'border border-white/25 text-white/55 opacity-50'
+                        : isSelected
+                        ? 'bg-[#E60012]/40 border-2 border-[#E60012] text-white shadow-[0_0_18px_rgba(230,0,18,0.65)] scale-[1.03]'
+                        : isTooSmall
+                        ? 'bg-amber-500/20 border border-amber-400/90 text-amber-100 peer-hover:border-[#E60012] peer-hover:shadow-[0_0_14px_rgba(230,0,18,0.5)] peer-hover:scale-105'
+                        : 'bg-black/55 border border-white/80 text-white peer-hover:bg-[#E60012]/25 peer-hover:border-[#E60012] peer-hover:shadow-[0_0_16px_rgba(230,0,18,0.6)] peer-hover:scale-105'
+                    }`}
                   >
-                    <p className="font-bold text-white">{labelText}</p>
-                    {isBooked && <p className="text-[10px] text-[#FF8A93]">{copy.map.bookedTooltip}</p>}
-                    {isTooSmall && (
-                      <p className="text-[10px] text-amber-300">{copy.map.tooSmallTooltip}</p>
+                    <span className="pointer-events-none drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
+                      {t.number}
+                    </span>
+
+                    {/* White Checkmark Corner Badge when Selected */}
+                    {isSelected && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -top-1.5 -right-1.5 w-3.5 h-3.5 rounded-full bg-white text-[#E60012] flex items-center justify-center shadow"
+                      >
+                        <Check className="w-2.5 h-2.5 stroke-[3]" />
+                      </span>
                     )}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+                  </span>
+
+                  {/* Tooltip on Hover / Focus */}
+                  {isHovered && (
+                    <div
+                      role="tooltip"
+                      className="pointer-events-none absolute bottom-full mb-2 left-1/2 -translate-x-1/2 z-40 whitespace-nowrap bg-[#111111]/95 border border-white/20 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-[6px] shadow-xl"
+                    >
+                      <p className="font-bold text-white">{labelText}</p>
+                      {isBooked && <p className="text-[10px] text-[#FF8A93]">{copy.map.bookedTooltip}</p>}
+                      {isTooSmall && (
+                        <p className="text-[10px] text-amber-300">{copy.map.tooSmallTooltip}</p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
 
         {/* Corner Zoom / Reset Controls */}

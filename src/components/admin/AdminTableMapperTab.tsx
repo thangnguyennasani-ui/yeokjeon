@@ -778,7 +778,7 @@ export const AdminTableMapperTab: React.FC<AdminTableMapperTabProps> = ({
                   }
                 }
               }}
-              className="w-full h-full object-contain pointer-events-none"
+              className="block w-full h-full object-fill pointer-events-none"
             />
 
             {/* Marquee Selection Box */}

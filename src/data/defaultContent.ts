@@ -120,6 +120,7 @@ export interface EmailTemplateCopy {
 
 export interface BookingConfig {
   enabled: boolean;
+  layoutVersion?: number;
   emailRequired: boolean;
   durationMinutes: number;
   minNoticeMinutes: number;
@@ -211,27 +212,40 @@ export function createDefaultBookingConfig(): BookingConfig {
     }),
   ];
 
-  // Floor 2: 28 placeholder tables in a tidy 7x4 grid at top-left flagged needsPlacement
-  const floor2Tables: TableSpot[] = Array.from({ length: 28 }, (_, i) => {
-    const col = i % 7;
-    const row = Math.floor(i / 7);
-    const num = i + 1;
-    return {
-      id: `f2-${String(num).padStart(2, '0')}`,
-      number: num,
-      cx: Number((8 + col * 5.8).toFixed(1)),
-      cy: Number((10 + row * 8.2).toFixed(1)),
-      w: 4.4,
-      h: 6.0,
-      seats: 4,
-      zone: '',
-      active: true,
-      needsPlacement: true,
-    };
-  });
+  const floor2Tables: TableSpot[] = [
+    { id: 'f2-01', number: 1, cx: 30.4, cy: 22.4, w: 10.8, h: 5.0, seats: 12, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-02', number: 2, cx: 42.2, cy: 22.4, w: 7.5, h: 5.8, seats: 8, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-03', number: 3, cx: 30.4, cy: 29.3, w: 10.9, h: 4.8, seats: 12, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-04', number: 4, cx: 42.2, cy: 29.0, w: 7.6, h: 5.7, seats: 8, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-05', number: 5, cx: 30.4, cy: 35.9, w: 11.0, h: 5.0, seats: 12, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-06', number: 6, cx: 42.2, cy: 36.1, w: 7.7, h: 5.7, seats: 8, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-07', number: 7, cx: 47.0, cy: 33.5, w: 3.4, h: 6.0, seats: 4, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-08', number: 8, cx: 51.8, cy: 33.0, w: 3.5, h: 5.0, seats: 4, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-09', number: 9, cx: 56.9, cy: 33.3, w: 3.3, h: 6.2, seats: 4, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-10', number: 10, cx: 62.3, cy: 32.9, w: 3.3, h: 5.1, seats: 4, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-11', number: 11, cx: 67.6, cy: 33.3, w: 3.3, h: 6.3, seats: 4, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-12', number: 12, cx: 49.8, cy: 44.8, w: 3.3, h: 12.6, seats: 8, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-13', number: 13, cx: 54.6, cy: 44.7, w: 3.6, h: 12.5, seats: 8, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-14', number: 14, cx: 60.0, cy: 44.7, w: 3.6, h: 12.6, seats: 8, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-15', number: 15, cx: 64.8, cy: 44.8, w: 3.4, h: 12.7, seats: 8, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-16', number: 16, cx: 69.4, cy: 44.8, w: 3.5, h: 12.6, seats: 8, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-17', number: 17, cx: 74.1, cy: 44.9, w: 3.4, h: 12.4, seats: 8, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-18', number: 18, cx: 74.7, cy: 20.9, w: 3.6, h: 5.5, seats: 4, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-19', number: 19, cx: 74.6, cy: 27.3, w: 3.8, h: 5.7, seats: 4, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-20', number: 20, cx: 74.7, cy: 34.5, w: 3.6, h: 5.6, seats: 4, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-21', number: 21, cx: 81.7, cy: 19.2, w: 3.7, h: 4.4, seats: 4, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-22', number: 22, cx: 81.7, cy: 27.0, w: 3.7, h: 4.6, seats: 4, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-23', number: 23, cx: 81.8, cy: 34.2, w: 3.7, h: 4.8, seats: 4, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-24', number: 24, cx: 81.7, cy: 41.4, w: 3.6, h: 4.7, seats: 4, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-25', number: 25, cx: 81.7, cy: 48.3, w: 3.7, h: 3.9, seats: 4, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-26', number: 26, cx: 89.6, cy: 23.3, w: 4.6, h: 5.5, seats: 6, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-27', number: 27, cx: 89.7, cy: 31.1, w: 4.4, h: 5.3, seats: 6, zone: '', active: true, needsPlacement: false },
+    { id: 'f2-28', number: 28, cx: 89.4, cy: 38.7, w: 4.8, h: 5.5, seats: 6, zone: '', active: true, needsPlacement: false },
+  ];
 
   return {
     enabled: true,
+    layoutVersion: 2,
     emailRequired: true,
     durationMinutes: 120,
     minNoticeMinutes: 180,
@@ -294,6 +308,65 @@ export function createDefaultBookingConfig(): BookingConfig {
       telegramChatId: '',
       webhookUrl: '',
     },
+  };
+}
+
+export function migrateBookingLayout(
+  booking: BookingConfig,
+  defaultBooking: BookingConfig = createDefaultBookingConfig()
+): { booking: BookingConfig; migrated: boolean } {
+  if ((booking.layoutVersion ?? 1) >= 2) {
+    return { booking, migrated: false };
+  }
+
+  const defaultFloors = defaultBooking.floors;
+  const existingFloor2 = booking.floors?.[1];
+  const existingByNumber = new Map<number, TableSpot>();
+  const existingById = new Map<string, TableSpot>();
+
+  for (const tbl of existingFloor2?.tables || []) {
+    existingByNumber.set(tbl.number, tbl);
+    existingById.set(tbl.id, tbl);
+  }
+
+  const migratedFloor2Tables = defaultFloors[1].tables.map((defTbl) => {
+    const prev = existingById.get(defTbl.id) || existingByNumber.get(defTbl.number);
+    const keepAdminMeta = prev && prev.needsPlacement === false;
+    if (!keepAdminMeta) {
+      return { ...defTbl, needsPlacement: false };
+    }
+    return {
+      ...defTbl,
+      seats: prev.seats ?? defTbl.seats,
+      zone: prev.zone ?? defTbl.zone,
+      ...(prev.zoneLabel ? { zoneLabel: prev.zoneLabel } : {}),
+      needsPlacement: false,
+    };
+  });
+
+  const nextFloors = [...(booking.floors && booking.floors.length > 0 ? booking.floors : defaultFloors)];
+  if (!nextFloors[0]) {
+    nextFloors[0] = defaultFloors[0];
+  } else {
+    nextFloors[0] = {
+      ...nextFloors[0],
+      aspectRatio: nextFloors[0].aspectRatio || defaultFloors[0].aspectRatio,
+    };
+  }
+  nextFloors[1] = {
+    ...(existingFloor2 || defaultFloors[1]),
+    id: 2,
+    aspectRatio: existingFloor2?.aspectRatio || defaultFloors[1].aspectRatio,
+    tables: migratedFloor2Tables,
+  };
+
+  return {
+    booking: {
+      ...booking,
+      layoutVersion: 2,
+      floors: nextFloors,
+    },
+    migrated: true,
   };
 }
 

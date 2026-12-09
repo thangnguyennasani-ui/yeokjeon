@@ -1,8 +1,9 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { createDefaultContent, SiteContent } from '../data/defaultContent';
+import { createDefaultContent, migrateBookingLayout, SiteContent } from '../data/defaultContent';
 import bundledContent from '../../data/content.json';
 
-export const LOCAL_CONTENT_FALLBACK_KEY = 'halmaek_local_content_v1';
+export const LOCAL_CONTENT_FALLBACK_KEY = 'halmaek_local_content_v2';
+const LEGACY_LOCAL_CONTENT_KEY = 'halmaek_local_content_v1';
 
 interface ContentContextValue {
   content: SiteContent;
@@ -87,35 +88,39 @@ function mergeWithDefaults(partial: Partial<SiteContent> | null | undefined): Si
         CN: { ...defaults.settings.seo.CN, ...(clean.settings?.seo?.CN || {}) },
       },
     },
-    booking: {
-      ...defaults.booking,
-      ...(clean.booking || {}),
-      openingHours: {
-        ...defaults.booking.openingHours,
-        ...(clean.booking?.openingHours || {}),
+    booking: migrateBookingLayout(
+      {
+        ...defaults.booking,
+        ...(clean.booking || {}),
+        layoutVersion: clean.booking ? (clean.booking.layoutVersion ?? 1) : defaults.booking.layoutVersion,
+        openingHours: {
+          ...defaults.booking.openingHours,
+          ...(clean.booking?.openingHours || {}),
+        },
+        floors:
+          clean.booking?.floors && clean.booking.floors.length > 0
+            ? clean.booking.floors
+            : defaults.booking.floors,
+        successMessage: {
+          ...defaults.booking.successMessage,
+          ...(clean.booking?.successMessage || {}),
+        },
+        disabledMessage: {
+          ...defaults.booking.disabledMessage,
+          ...(clean.booking?.disabledMessage || {}),
+        },
+        emailTemplates: {
+          VN: { ...defaults.booking.emailTemplates.VN, ...(clean.booking?.emailTemplates?.VN || {}) },
+          EN: { ...defaults.booking.emailTemplates.EN, ...(clean.booking?.emailTemplates?.EN || {}) },
+          CN: { ...defaults.booking.emailTemplates.CN, ...(clean.booking?.emailTemplates?.CN || {}) },
+        },
+        notifications: {
+          ...defaults.booking.notifications,
+          ...(clean.booking?.notifications || {}),
+        },
       },
-      floors:
-        clean.booking?.floors && clean.booking.floors.length > 0
-          ? clean.booking.floors
-          : defaults.booking.floors,
-      successMessage: {
-        ...defaults.booking.successMessage,
-        ...(clean.booking?.successMessage || {}),
-      },
-      disabledMessage: {
-        ...defaults.booking.disabledMessage,
-        ...(clean.booking?.disabledMessage || {}),
-      },
-      emailTemplates: {
-        VN: { ...defaults.booking.emailTemplates.VN, ...(clean.booking?.emailTemplates?.VN || {}) },
-        EN: { ...defaults.booking.emailTemplates.EN, ...(clean.booking?.emailTemplates?.EN || {}) },
-        CN: { ...defaults.booking.emailTemplates.CN, ...(clean.booking?.emailTemplates?.CN || {}) },
-      },
-      notifications: {
-        ...defaults.booking.notifications,
-        ...(clean.booking?.notifications || {}),
-      },
-    },
+      defaults.booking
+    ).booking,
     meta: {
       ...defaults.meta,
       ...(clean.meta || {}),
@@ -126,6 +131,7 @@ function mergeWithDefaults(partial: Partial<SiteContent> | null | undefined): Si
 export const ContentProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [content, setContent] = useState<SiteContent>(() => {
     try {
+      localStorage.removeItem(LEGACY_LOCAL_CONTENT_KEY);
       const localRaw = localStorage.getItem(LOCAL_CONTENT_FALLBACK_KEY);
       if (localRaw) {
         return mergeWithDefaults(JSON.parse(localRaw) as Partial<SiteContent>);
