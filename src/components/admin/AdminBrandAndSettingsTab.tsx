@@ -463,7 +463,7 @@ export const AdminSettingsTab: React.FC<TabProps> = ({
               }
               className="w-full bg-[#1C1C1C] border border-white/15 rounded-[6px] px-3 py-2 text-xs text-white"
             >
-              <option value="modal">Mở Form Đặt bàn tại chỗ (Mặc định)</option>
+              <option value="modal">Mở Trang Đặt bàn (/dat-ban) (Mặc định)</option>
               <option value="tel">Gọi Hotline (tel:)</option>
               <option value="zalo">Mở Zalo</option>
               <option value="link">Mở liên kết tuỳ chỉnh</option>
@@ -675,6 +675,340 @@ export const AdminSettingsTab: React.FC<TabProps> = ({
             />
           </div>
         ))}
+      </CollapsibleCard>
+
+      <CollapsibleCard title="5. Cài đặt Đặt bàn (/dat-ban) & Thông báo" defaultOpen>
+        <label className="inline-flex items-center gap-2 text-xs font-bold text-white cursor-pointer">
+          <input
+            type="checkbox"
+            checked={draft.booking.enabled}
+            onChange={(e) =>
+              updateDraft((prev) => ({
+                ...prev,
+                booking: { ...prev.booking, enabled: e.target.checked },
+              }))
+            }
+            className="accent-[#E60012]"
+          />
+          <span>Bật đặt bàn trực tuyến trên trang /dat-ban</span>
+        </label>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <div>
+            <label className="block text-[10px] font-bold text-[#9A9A9A] mb-1">
+              Thời lượng giữ bàn (phút)
+            </label>
+            <input
+              type="number"
+              min={30}
+              max={480}
+              value={draft.booking.durationMinutes}
+              onChange={(e) =>
+                updateDraft((prev) => ({
+                  ...prev,
+                  booking: {
+                    ...prev.booking,
+                    durationMinutes: Math.max(30, Math.min(480, Number(e.target.value) || 120)),
+                  },
+                }))
+              }
+              className="w-full bg-[#1C1C1C] border border-white/15 rounded-[6px] px-3 py-2 text-xs text-white tabular-nums"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[10px] font-bold text-[#9A9A9A] mb-1">
+              Đặt trước tối thiểu (phút)
+            </label>
+            <input
+              type="number"
+              min={0}
+              max={1440}
+              value={draft.booking.minNoticeMinutes}
+              onChange={(e) =>
+                updateDraft((prev) => ({
+                  ...prev,
+                  booking: {
+                    ...prev.booking,
+                    minNoticeMinutes: Math.max(0, Math.min(1440, Number(e.target.value) || 0)),
+                  },
+                }))
+              }
+              className="w-full bg-[#1C1C1C] border border-white/15 rounded-[6px] px-3 py-2 text-xs text-white tabular-nums"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[10px] font-bold text-[#9A9A9A] mb-1">
+              Tối đa số bàn / đơn
+            </label>
+            <input
+              type="number"
+              min={1}
+              max={20}
+              value={draft.booking.maxTablesPerBooking}
+              onChange={(e) =>
+                updateDraft((prev) => ({
+                  ...prev,
+                  booking: {
+                    ...prev.booking,
+                    maxTablesPerBooking: Math.max(1, Math.min(20, Number(e.target.value) || 6)),
+                  },
+                }))
+              }
+              className="w-full bg-[#1C1C1C] border border-white/15 rounded-[6px] px-3 py-2 text-xs text-white tabular-nums"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[10px] font-bold text-[#9A9A9A] mb-1">Giờ mở cửa</label>
+            <input
+              type="time"
+              value={draft.booking.openingHours.open}
+              onChange={(e) =>
+                updateDraft((prev) => ({
+                  ...prev,
+                  booking: {
+                    ...prev.booking,
+                    openingHours: { ...prev.booking.openingHours, open: e.target.value },
+                  },
+                }))
+              }
+              className="w-full bg-[#1C1C1C] border border-white/15 rounded-[6px] px-3 py-2 text-xs text-white [color-scheme:dark]"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[10px] font-bold text-[#9A9A9A] mb-1">Giờ đóng cửa</label>
+            <input
+              type="time"
+              value={draft.booking.openingHours.close}
+              onChange={(e) =>
+                updateDraft((prev) => ({
+                  ...prev,
+                  booking: {
+                    ...prev.booking,
+                    openingHours: { ...prev.booking.openingHours, close: e.target.value },
+                  },
+                }))
+              }
+              className="w-full bg-[#1C1C1C] border border-white/15 rounded-[6px] px-3 py-2 text-xs text-white [color-scheme:dark]"
+            />
+          </div>
+        </div>
+
+        <TriLangField
+          label="Thông báo khi đặt bàn thành công"
+          values={draft.booking.successMessage}
+          onChange={(l, v) =>
+            updateDraft((prev) => ({
+              ...prev,
+              booking: {
+                ...prev.booking,
+                successMessage: { ...prev.booking.successMessage, [l]: v },
+              },
+            }))
+          }
+        />
+
+        <TriLangField
+          label="Thông báo khi tạm khóa đặt bàn trực tuyến"
+          values={draft.booking.disabledMessage}
+          onChange={(l, v) =>
+            updateDraft((prev) => ({
+              ...prev,
+              booking: {
+                ...prev.booking,
+                disabledMessage: { ...prev.booking.disabledMessage, [l]: v },
+              },
+            }))
+          }
+        />
+
+        <div className="pt-2 border-t border-white/10 space-y-3">
+          <p className="text-xs font-bold text-white">Kênh nhận thông báo khi có khách đặt bàn mới</p>
+          <p className="text-[11px] text-[#8E8E8E]">
+            Các khóa bí mật không bao giờ hiển thị ra trang công khai. Có thể cấu hình thêm bằng biến môi trường <code className="text-white">SMTP_*</code>, <code className="text-white">TELEGRAM_BOT_TOKEN</code> trên máy chủ.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[10px] font-bold text-[#9A9A9A] mb-1">
+                Email nhận thông báo (SMTP)
+              </label>
+              <input
+                type="email"
+                value={draft.booking.notifications.emailTo}
+                onChange={(e) =>
+                  updateDraft((prev) => ({
+                    ...prev,
+                    booking: {
+                      ...prev.booking,
+                      notifications: { ...prev.booking.notifications, emailTo: e.target.value },
+                    },
+                  }))
+                }
+                placeholder="admin@yeokjeonvn.com"
+                className="w-full bg-[#1C1C1C] border border-white/15 rounded-[6px] px-3 py-2 text-xs text-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[10px] font-bold text-[#9A9A9A] mb-1">
+                Webhook URL (tùy chọn)
+              </label>
+              <input
+                type="url"
+                value={draft.booking.notifications.webhookUrl}
+                onChange={(e) =>
+                  updateDraft((prev) => ({
+                    ...prev,
+                    booking: {
+                      ...prev.booking,
+                      notifications: { ...prev.booking.notifications, webhookUrl: e.target.value },
+                    },
+                  }))
+                }
+                placeholder="https://..."
+                className="w-full bg-[#1C1C1C] border border-white/15 rounded-[6px] px-3 py-2 text-xs text-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[10px] font-bold text-[#9A9A9A] mb-1">
+                Telegram Bot Token (tùy chọn)
+              </label>
+              <input
+                type="password"
+                value={draft.booking.notifications.telegramBotToken}
+                onChange={(e) =>
+                  updateDraft((prev) => ({
+                    ...prev,
+                    booking: {
+                      ...prev.booking,
+                      notifications: {
+                        ...prev.booking.notifications,
+                        telegramBotToken: e.target.value,
+                      },
+                    },
+                  }))
+                }
+                placeholder="123456:ABC-..."
+                className="w-full bg-[#1C1C1C] border border-white/15 rounded-[6px] px-3 py-2 text-xs text-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[10px] font-bold text-[#9A9A9A] mb-1">
+                Telegram Chat ID (tùy chọn)
+              </label>
+              <input
+                type="text"
+                value={draft.booking.notifications.telegramChatId}
+                onChange={(e) =>
+                  updateDraft((prev) => ({
+                    ...prev,
+                    booking: {
+                      ...prev.booking,
+                      notifications: {
+                        ...prev.booking.notifications,
+                        telegramChatId: e.target.value,
+                      },
+                    },
+                  }))
+                }
+                placeholder="-100..."
+                className="w-full bg-[#1C1C1C] border border-white/15 rounded-[6px] px-3 py-2 text-xs text-white"
+              />
+            </div>
+          </div>
+        </div>
+      </CollapsibleCard>
+
+      <CollapsibleCard title="6. Chữ hiển thị Trang Đặt bàn (/dat-ban) — VN / EN / CN">
+        <TriLangField
+          label="Eyebrow phía trên tiêu đề"
+          values={{
+            VN: draft.i18n.VN.bookingPage.eyebrow,
+            EN: draft.i18n.EN.bookingPage.eyebrow,
+            CN: draft.i18n.CN.bookingPage.eyebrow,
+          }}
+          onChange={(l, v) =>
+            updateDraft((prev) => ({
+              ...prev,
+              i18n: {
+                ...prev.i18n,
+                [l]: {
+                  ...prev.i18n[l],
+                  bookingPage: { ...prev.i18n[l].bookingPage, eyebrow: v },
+                },
+              },
+            }))
+          }
+        />
+        <TriLangField
+          label="Tiêu đề lớn (Hero Title)"
+          values={{
+            VN: draft.i18n.VN.bookingPage.heroTitle,
+            EN: draft.i18n.EN.bookingPage.heroTitle,
+            CN: draft.i18n.CN.bookingPage.heroTitle,
+          }}
+          onChange={(l, v) =>
+            updateDraft((prev) => ({
+              ...prev,
+              i18n: {
+                ...prev.i18n,
+                [l]: {
+                  ...prev.i18n[l],
+                  bookingPage: { ...prev.i18n[l].bookingPage, heroTitle: v },
+                },
+              },
+            }))
+          }
+        />
+        <TriLangField
+          label="Mô tả ngắn dưới tiêu đề"
+          multiline
+          values={{
+            VN: draft.i18n.VN.bookingPage.heroSubtitle,
+            EN: draft.i18n.EN.bookingPage.heroSubtitle,
+            CN: draft.i18n.CN.bookingPage.heroSubtitle,
+          }}
+          onChange={(l, v) =>
+            updateDraft((prev) => ({
+              ...prev,
+              i18n: {
+                ...prev.i18n,
+                [l]: {
+                  ...prev.i18n[l],
+                  bookingPage: { ...prev.i18n[l].bookingPage, heroSubtitle: v },
+                },
+              },
+            }))
+          }
+        />
+        <TriLangField
+          label="Nút Gửi đặt bàn"
+          values={{
+            VN: draft.i18n.VN.bookingPage.form.submitBtn,
+            EN: draft.i18n.EN.bookingPage.form.submitBtn,
+            CN: draft.i18n.CN.bookingPage.form.submitBtn,
+          }}
+          onChange={(l, v) =>
+            updateDraft((prev) => ({
+              ...prev,
+              i18n: {
+                ...prev.i18n,
+                [l]: {
+                  ...prev.i18n[l],
+                  bookingPage: {
+                    ...prev.i18n[l].bookingPage,
+                    form: { ...prev.i18n[l].bookingPage.form, submitBtn: v },
+                  },
+                },
+              },
+            }))
+          }
+        />
       </CollapsibleCard>
     </div>
   );

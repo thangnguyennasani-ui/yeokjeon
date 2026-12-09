@@ -6,7 +6,7 @@ export const CustomCursor: React.FC = () => {
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = useState(false);
-  const [cursorMode, setCursorMode] = useState<'default' | 'pointer' | 'view' | 'drag'>('default');
+  const [cursorMode, setCursorMode] = useState<'default' | 'pointer' | 'view' | 'drag' | 'select'>('default');
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -35,7 +35,9 @@ export const CustomCursor: React.FC = () => {
 
       const target = e.target as HTMLElement | null;
       if (target) {
-        if (target.closest('[data-cursor="drag"]')) {
+        if (target.closest('[data-cursor="select"]')) {
+          setCursorMode('select');
+        } else if (target.closest('[data-cursor="drag"]')) {
           setCursorMode('drag');
         } else if (target.closest('[data-cursor="view"]')) {
           setCursorMode('view');
@@ -89,6 +91,10 @@ export const CustomCursor: React.FC = () => {
 
     return () => {
       document.body.classList.remove('has-custom-cursor');
+      if (activeMagneticEl) {
+        activeMagneticEl.style.transform = '';
+        activeMagneticEl = null;
+      }
       window.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseleave', handleMouseLeave);
       cancelAnimationFrame(rafId);
@@ -99,19 +105,21 @@ export const CustomCursor: React.FC = () => {
 
   const viewLabel = language === 'VN' ? 'XEM' : language === 'CN' ? '查看' : 'VIEW';
   const dragLabel = language === 'VN' ? 'KÉO' : language === 'CN' ? '拖动' : 'DRAG';
+  const selectLabel = language === 'VN' ? 'CHỌN' : language === 'CN' ? '选择' : 'SELECT';
+  const badgeActive = cursorMode === 'view' || cursorMode === 'drag' || cursorMode === 'select';
 
   return (
     <div className="pointer-events-none fixed inset-0 z-[90] overflow-hidden" aria-hidden="true">
       <div
         ref={dotRef}
         className={`fixed top-0 left-0 -ml-1.5 -mt-1.5 w-3 h-3 rounded-full bg-[#E60012] transition-opacity duration-150 ${
-          cursorMode === 'view' || cursorMode === 'drag' ? 'opacity-0' : 'opacity-100'
+          badgeActive ? 'opacity-0' : 'opacity-100'
         }`}
       />
       <div
         ref={ringRef}
         className={`fixed top-0 left-0 flex items-center justify-center rounded-full border transition-[width,height,margin,background-color,border-color] duration-200 ${
-          cursorMode === 'view' || cursorMode === 'drag'
+          badgeActive
             ? '-ml-8 -mt-8 w-16 h-16 bg-[#E60012]/90 border-[#E60012] text-white shadow-lg'
             : cursorMode === 'pointer'
             ? '-ml-5 -mt-5 w-10 h-10 border-[#E60012] bg-[#E60012]/15'
@@ -126,6 +134,11 @@ export const CustomCursor: React.FC = () => {
         {cursorMode === 'drag' && (
           <span className="font-display font-black text-[10px] tracking-[0.14em] uppercase">
             {dragLabel}
+          </span>
+        )}
+        {cursorMode === 'select' && (
+          <span className="font-display font-black text-[10px] tracking-[0.14em] uppercase">
+            {selectLabel}
           </span>
         )}
       </div>

@@ -10,11 +10,11 @@ import { Preloader } from './components/Preloader';
 import { CustomCursor } from './components/CustomCursor';
 import { PageTransition } from './components/PageTransition';
 import { FloatingUI } from './components/FloatingUI';
-import { BookingModal } from './components/BookingModal';
 import { EntrancePopup } from './components/EntrancePopup';
 import { HomePage } from './pages/HomePage';
 import { MenuPage } from './pages/MenuPage';
 import { BrandStoryPage } from './pages/BrandStoryPage';
+import { BookingPage } from './pages/BookingPage';
 import { AdminPage } from './pages/AdminPage';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -22,14 +22,12 @@ gsap.registerPlugin(ScrollTrigger);
 const PublicSiteShell: React.FC = () => {
   const location = useLocation();
   const routerNavigate = useNavigate();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const { content } = useContent();
   const lenisRef = useRef<Lenis | null>(null);
 
   const [preloaderDone, setPreloaderDone] = useState(false);
   const [transitionPhase, setTransitionPhase] = useState<'idle' | 'entering' | 'exiting'>('idle');
-  const [bookingOpen, setBookingOpen] = useState(false);
-  const [bookingNote, setBookingNote] = useState('');
 
   // Check Metropolis font availability once; log console warning if missing
   useEffect(() => {
@@ -59,12 +57,16 @@ const PublicSiteShell: React.FC = () => {
         ? seo.menuTitle
         : path === '/thuong-hieu'
         ? seo.brandTitle
+        : path === '/dat-ban'
+        ? `${t.bookingPage.heroTitle} – Halmaek Bia Bà Ngoại`
         : seo.homeTitle;
     const desc =
       path === '/menu'
         ? seo.menuDesc
         : path === '/thuong-hieu'
         ? seo.brandDesc
+        : path === '/dat-ban'
+        ? t.bookingPage.heroSubtitle
         : seo.homeDesc;
 
     document.title = title;
@@ -95,7 +97,14 @@ const PublicSiteShell: React.FC = () => {
       }
       fav.href = content.media.favicon;
     }
-  }, [content.settings.seo, content.media.favicon, language, location.pathname]);
+  }, [
+    content.settings.seo,
+    content.media.favicon,
+    language,
+    location.pathname,
+    t.bookingPage.heroSubtitle,
+    t.bookingPage.heroTitle,
+  ]);
 
   // Initialize Lenis smooth scrolling synced with GSAP ScrollTrigger
   useEffect(() => {
@@ -161,8 +170,9 @@ const PublicSiteShell: React.FC = () => {
   }, [location.pathname, location.hash]);
 
   const handleNavigate = (to: string) => {
-    const [targetPath, targetHash] = to.split('#');
-    const cleanPath = targetPath || '/';
+    const [targetPathAndQuery, targetHash] = to.split('#');
+    const rawTarget = targetPathAndQuery || '/';
+    const cleanPath = rawTarget.split('?')[0] || '/';
 
     if (cleanPath === location.pathname && targetHash) {
       const el = document.getElementById(targetHash);
@@ -176,7 +186,7 @@ const PublicSiteShell: React.FC = () => {
       return;
     }
 
-    if (cleanPath === location.pathname && !targetHash) {
+    if (cleanPath === location.pathname && !targetHash && !rawTarget.includes('?')) {
       if (lenisRef.current) {
         lenisRef.current.scrollTo(0);
       } else {
@@ -216,8 +226,8 @@ const PublicSiteShell: React.FC = () => {
       window.open(content.settings.bookingCustomUrl, '_blank', 'noopener,noreferrer');
       return;
     }
-    setBookingNote(note);
-    setBookingOpen(true);
+    const dest = note ? `/dat-ban?note=${encodeURIComponent(note)}` : '/dat-ban';
+    handleNavigate(dest);
   };
 
   const handleScrollToTop = () => {
@@ -235,7 +245,7 @@ const PublicSiteShell: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-white selection:bg-[#E60012] selection:text-white">
       <Preloader onComplete={() => setPreloaderDone(true)} />
-      <CustomCursor />
+      {location.pathname !== '/dat-ban' && <CustomCursor />}
       <PageTransition phase={transitionPhase} />
 
       <Header
@@ -277,6 +287,16 @@ const PublicSiteShell: React.FC = () => {
             }
           />
           <Route
+            path="/dat-ban"
+            element={
+              <BookingPage
+                onNavigate={handleNavigate}
+                onOpenBooking={handleOpenBooking}
+                preloaderDone={preloaderDone}
+              />
+            }
+          />
+          <Route
             path="*"
             element={
               <HomePage
@@ -292,12 +312,6 @@ const PublicSiteShell: React.FC = () => {
       <FloatingUI
         onOpenBooking={() => handleOpenBooking()}
         onScrollToTop={handleScrollToTop}
-      />
-
-      <BookingModal
-        open={bookingOpen}
-        onClose={() => setBookingOpen(false)}
-        defaultNote={bookingNote}
       />
 
       <EntrancePopup onOpenBooking={() => handleOpenBooking()} />

@@ -219,7 +219,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
               <li>
                 <button
                   type="button"
-                  onClick={onOpenBooking}
+                  onClick={() => onNavigate('/dat-ban')}
                   className="hover:text-white transition-colors text-left cursor-pointer"
                 >
                   {t.footer.serviceLinks.booking}

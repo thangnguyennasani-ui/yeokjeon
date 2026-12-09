@@ -16,6 +16,25 @@ import {
   readGitHubFileBuffer,
   readGitHubFileText,
 } from './githubSync';
+import {
+  computeUnavailableTables,
+  generateBookingCode,
+  getHoChiMinhNow,
+  isValidBookingStatus,
+  isValidDateYMD,
+  isValidVnPhone,
+  loadBlockedTables,
+  loadBookings,
+  normalizeVnPhone,
+  parseTimeToMinutes,
+  sanitizeCsvCell,
+  saveBlockedTables,
+  saveBookings,
+  validateBookingTiming,
+} from './bookingsStore';
+import { dispatchBookingNotifications } from './notifications';
+import { BlockedTableRecord, BookingRecord } from '../src/types/booking';
+import { Language } from '../src/i18n/translations';
 
 const ROOT_DIR = process.cwd();
 const DATA_DIR = path.resolve(ROOT_DIR, 'data');
@@ -71,9 +90,54 @@ function mergeContentWithDefaults(parsed: Partial<SiteContent> | null | undefine
     media: { ...defaults.media, ...(parsed.media || {}) },
     mediaAlts: { ...defaults.mediaAlts, ...(parsed.mediaAlts || {}) },
     i18n: {
-      VN: { ...defaults.i18n.VN, ...(parsed.i18n?.VN || {}) },
-      EN: { ...defaults.i18n.EN, ...(parsed.i18n?.EN || {}) },
-      CN: { ...defaults.i18n.CN, ...(parsed.i18n?.CN || {}) },
+      VN: {
+        ...defaults.i18n.VN,
+        ...(parsed.i18n?.VN || {}),
+        bookingPage: {
+          ...defaults.i18n.VN.bookingPage,
+          ...(parsed.i18n?.VN?.bookingPage || {}),
+          form: { ...defaults.i18n.VN.bookingPage.form, ...(parsed.i18n?.VN?.bookingPage?.form || {}) },
+          map: { ...defaults.i18n.VN.bookingPage.map, ...(parsed.i18n?.VN?.bookingPage?.map || {}) },
+          errors: { ...defaults.i18n.VN.bookingPage.errors, ...(parsed.i18n?.VN?.bookingPage?.errors || {}) },
+          success: { ...defaults.i18n.VN.bookingPage.success, ...(parsed.i18n?.VN?.bookingPage?.success || {}) },
+          disabledNotice: {
+            ...defaults.i18n.VN.bookingPage.disabledNotice,
+            ...(parsed.i18n?.VN?.bookingPage?.disabledNotice || {}),
+          },
+        },
+      },
+      EN: {
+        ...defaults.i18n.EN,
+        ...(parsed.i18n?.EN || {}),
+        bookingPage: {
+          ...defaults.i18n.EN.bookingPage,
+          ...(parsed.i18n?.EN?.bookingPage || {}),
+          form: { ...defaults.i18n.EN.bookingPage.form, ...(parsed.i18n?.EN?.bookingPage?.form || {}) },
+          map: { ...defaults.i18n.EN.bookingPage.map, ...(parsed.i18n?.EN?.bookingPage?.map || {}) },
+          errors: { ...defaults.i18n.EN.bookingPage.errors, ...(parsed.i18n?.EN?.bookingPage?.errors || {}) },
+          success: { ...defaults.i18n.EN.bookingPage.success, ...(parsed.i18n?.EN?.bookingPage?.success || {}) },
+          disabledNotice: {
+            ...defaults.i18n.EN.bookingPage.disabledNotice,
+            ...(parsed.i18n?.EN?.bookingPage?.disabledNotice || {}),
+          },
+        },
+      },
+      CN: {
+        ...defaults.i18n.CN,
+        ...(parsed.i18n?.CN || {}),
+        bookingPage: {
+          ...defaults.i18n.CN.bookingPage,
+          ...(parsed.i18n?.CN?.bookingPage || {}),
+          form: { ...defaults.i18n.CN.bookingPage.form, ...(parsed.i18n?.CN?.bookingPage?.form || {}) },
+          map: { ...defaults.i18n.CN.bookingPage.map, ...(parsed.i18n?.CN?.bookingPage?.map || {}) },
+          errors: { ...defaults.i18n.CN.bookingPage.errors, ...(parsed.i18n?.CN?.bookingPage?.errors || {}) },
+          success: { ...defaults.i18n.CN.bookingPage.success, ...(parsed.i18n?.CN?.bookingPage?.success || {}) },
+          disabledNotice: {
+            ...defaults.i18n.CN.bookingPage.disabledNotice,
+            ...(parsed.i18n?.CN?.bookingPage?.disabledNotice || {}),
+          },
+        },
+      },
     },
     menuConfig: {
       ...defaults.menuConfig,
@@ -88,9 +152,48 @@ function mergeContentWithDefaults(parsed: Partial<SiteContent> | null | undefine
         CN: { ...defaults.settings.seo.CN, ...(parsed.settings?.seo?.CN || {}) },
       },
     },
+    booking: {
+      ...defaults.booking,
+      ...(parsed.booking || {}),
+      openingHours: {
+        ...defaults.booking.openingHours,
+        ...(parsed.booking?.openingHours || {}),
+      },
+      floors:
+        parsed.booking?.floors && parsed.booking.floors.length > 0
+          ? parsed.booking.floors
+          : defaults.booking.floors,
+      successMessage: {
+        ...defaults.booking.successMessage,
+        ...(parsed.booking?.successMessage || {}),
+      },
+      disabledMessage: {
+        ...defaults.booking.disabledMessage,
+        ...(parsed.booking?.disabledMessage || {}),
+      },
+      notifications: {
+        ...defaults.booking.notifications,
+        ...(parsed.booking?.notifications || {}),
+      },
+    },
     meta: {
       ...defaults.meta,
       ...(parsed.meta || {}),
+    },
+  };
+}
+
+function redactPublicContent(content: SiteContent): SiteContent {
+  return {
+    ...content,
+    booking: {
+      ...content.booking,
+      notifications: {
+        emailTo: '',
+        telegramBotToken: '',
+        telegramChatId: '',
+        webhookUrl: '',
+      },
     },
   };
 }
@@ -293,6 +396,11 @@ const loginAttempts = new Map<string, RateEntry>();
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const MAX_ATTEMPTS = 5;
 
+// Rate limiter for public booking submissions: max 5 bookings per hour per IP
+const bookingAttempts = new Map<string, RateEntry>();
+const BOOKING_RATE_WINDOW_MS = 60 * 60 * 1000;
+const MAX_BOOKINGS_PER_HOUR = 5;
+
 function getClientIp(req: Request): string {
   const fwd = req.headers['x-forwarded-for'];
   if (typeof fwd === 'string' && fwd.length > 0) {
@@ -452,21 +560,28 @@ export function createApiApp(): Express {
     next();
   });
 
-  // Public content endpoint with ETag
+  // Public content endpoint with ETag (redacts notification secrets when unauthenticated)
   app.get('/api/content', async (req, res) => {
-    const content = await loadLatestContent();
-    const jsonStr = JSON.stringify(content);
+    const cookies = parseCookies(req);
+    const isAdmin = Boolean(verifyToken(cookies[COOKIE_NAME]));
+    const fullContent = await loadLatestContent();
+    const responseContent = isAdmin ? fullContent : redactPublicContent(fullContent);
+    const jsonStr = JSON.stringify(responseContent);
     const etag = `W/"${crypto.createHash('sha1').update(jsonStr).digest('hex')}"`;
 
+    res.setHeader('Vary', 'Cookie');
     res.setHeader('ETag', etag);
-    res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+    res.setHeader(
+      'Cache-Control',
+      isAdmin ? 'private, no-store' : 'public, max-age=0, must-revalidate'
+    );
 
     if (req.headers['if-none-match'] === etag) {
       res.status(304).end();
       return;
     }
 
-    res.json(content);
+    res.json(responseContent);
   });
 
   // Auth & system capability status
@@ -818,6 +933,575 @@ export function createApiApp(): Express {
       res.json({ ok: true });
     } catch {
       res.status(500).json({ error: 'Không thể xóa tệp.' });
+    }
+  });
+
+  // ==========================================================
+  // BOOKINGS & TABLE AVAILABILITY API
+  // ==========================================================
+
+  // Public: Get booked/blocked table IDs for a given date & time window
+  app.get('/api/bookings/availability', async (req, res) => {
+    const nowHcm = getHoChiMinhNow();
+    const date = typeof req.query.date === 'string' && isValidDateYMD(req.query.date)
+      ? req.query.date
+      : nowHcm.date;
+    const time =
+      typeof req.query.time === 'string' && parseTimeToMinutes(req.query.time) !== null
+        ? req.query.time
+        : nowHcm.time;
+    const excludeBookingId =
+      typeof req.query.excludeBookingId === 'string' ? req.query.excludeBookingId : undefined;
+
+    const content = await loadLatestContent();
+    const duration = Math.max(30, Math.min(480, Number(content.booking?.durationMinutes) || 120));
+    const [bookings, blockedTables] = await Promise.all([
+      loadBookings(storageWritable),
+      loadBlockedTables(storageWritable),
+    ]);
+
+    const { bookedTableIds, blockedTableIds } = computeUnavailableTables(
+      bookings,
+      blockedTables,
+      date,
+      time,
+      duration,
+      excludeBookingId
+    );
+
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      date,
+      time,
+      durationMinutes: duration,
+      bookedTableIds: Array.from(bookedTableIds),
+      blockedTableIds: Array.from(blockedTableIds),
+    });
+  });
+
+  // Public: Submit a new table reservation
+  app.post('/api/bookings', async (req, res) => {
+    const body = (req.body || {}) as Record<string, unknown>;
+
+    // Honeypot anti-spam trap
+    if (typeof body.website === 'string' && body.website.trim().length > 0) {
+      res.status(400).json({ error: 'INVALID_REQUEST' });
+      return;
+    }
+
+    // Rate limit: max 5 bookings per hour per IP
+    const ip = getClientIp(req);
+    const nowMs = Date.now();
+    const rate = bookingAttempts.get(ip);
+    if (rate && nowMs < rate.resetAt && rate.count >= MAX_BOOKINGS_PER_HOUR) {
+      const waitMin = Math.max(1, Math.ceil((rate.resetAt - nowMs) / 60000));
+      res.status(429).json({
+        error: 'RATE_LIMITED',
+        message: `Bạn đã gửi quá nhiều yêu cầu đặt bàn. Vui lòng thử lại sau ${waitMin} phút hoặc gọi hotline.`,
+      });
+      return;
+    }
+
+    const content = await loadLatestContent();
+    const bookingCfg = content.booking;
+    if (!bookingCfg.enabled) {
+      res.status(403).json({
+        error: 'BOOKING_DISABLED',
+        message: bookingCfg.disabledMessage.VN,
+      });
+      return;
+    }
+
+    const floorNum = Number(body.floor);
+    const floor: 1 | 2 = floorNum === 2 ? 2 : 1;
+    const floorDef = bookingCfg.floors.find((f) => f.id === floor);
+    if (!floorDef) {
+      res.status(400).json({ error: 'INVALID_FLOOR', message: 'Tầng không hợp lệ.' });
+      return;
+    }
+
+    const name = typeof body.name === 'string' ? body.name.trim() : '';
+    if (name.length < 2 || name.length > 100) {
+      res.status(400).json({
+        error: 'INVALID_NAME',
+        message: 'Họ tên phải có ít nhất 2 ký tự.',
+      });
+      return;
+    }
+
+    const rawPhone = typeof body.phone === 'string' ? body.phone : '';
+    if (!isValidVnPhone(rawPhone)) {
+      res.status(400).json({
+        error: 'INVALID_PHONE',
+        message: 'Số điện thoại chưa đúng.',
+      });
+      return;
+    }
+    const phone = normalizeVnPhone(rawPhone);
+
+    const guests = Math.floor(Number(body.guests));
+    if (!Number.isFinite(guests) || guests < 1 || guests > 100) {
+      res.status(400).json({
+        error: 'INVALID_GUESTS',
+        message: 'Số người đi phải từ 1 đến 100.',
+      });
+      return;
+    }
+
+    const date = typeof body.date === 'string' ? body.date.trim() : '';
+    const time = typeof body.time === 'string' ? body.time.trim() : '';
+    const timeCheck = validateBookingTiming(date, time, bookingCfg);
+    if (!timeCheck.ok) {
+      const msgMap = {
+        invalid: 'Ngày hoặc giờ đến không hợp lệ.',
+        timePast: 'Thời gian đến không thể ở trong quá khứ.',
+        timeNotice: `Vui lòng đặt trước tối thiểu ${bookingCfg.minNoticeMinutes} phút.`,
+        timeHours: `Giờ mở cửa từ ${bookingCfg.openingHours.open} đến ${bookingCfg.openingHours.close}.`,
+      };
+      res.status(400).json({
+        error: timeCheck.code.toUpperCase(),
+        message: msgMap[timeCheck.code],
+      });
+      return;
+    }
+
+    const activeTables = floorDef.tables.filter((t) => t.active);
+    const byId = new Map(activeTables.map((t) => [t.id, t]));
+    const byNum = new Map(activeTables.map((t) => [t.number, t]));
+
+    const resolvedTables: typeof activeTables = [];
+    const seenIds = new Set<string>();
+
+    if (Array.isArray(body.tableIds)) {
+      for (const tid of body.tableIds) {
+        if (typeof tid === 'string' && byId.has(tid) && !seenIds.has(tid)) {
+          seenIds.add(tid);
+          resolvedTables.push(byId.get(tid)!);
+        } else if (typeof tid === 'string' && tid.trim().length > 0 && !byId.has(tid)) {
+          res.status(400).json({
+            error: 'INVALID_TABLE',
+            message: 'Bàn được chọn không hợp lệ hoặc đã tạm ngưng.',
+          });
+          return;
+        }
+      }
+    } else if (Array.isArray(body.tableNumbers)) {
+      for (const numVal of body.tableNumbers) {
+        const num = Number(numVal);
+        const found = byNum.get(num);
+        if (found && !seenIds.has(found.id)) {
+          seenIds.add(found.id);
+          resolvedTables.push(found);
+        }
+      }
+    }
+
+    if (resolvedTables.length > bookingCfg.maxTablesPerBooking) {
+      res.status(400).json({
+        error: 'MAX_TABLES_EXCEEDED',
+        message: `Chỉ có thể chọn tối đa ${bookingCfg.maxTablesPerBooking} bàn mỗi lần đặt.`,
+      });
+      return;
+    }
+
+    if (!storageWritable && !isGitHubConfigured()) {
+      res.status(503).json({
+        error: 'READ_ONLY_STORAGE',
+        message: 'Hệ thống đặt bàn trực tuyến tạm thời không thể ghi dữ liệu. Vui lòng gọi hotline.',
+      });
+      return;
+    }
+
+    const duration = Math.max(30, Math.min(480, Number(bookingCfg.durationMinutes) || 120));
+    const [existingBookings, blockedTables] = await Promise.all([
+      loadBookings(storageWritable),
+      loadBlockedTables(storageWritable),
+    ]);
+
+    const { bookedTableIds } = computeUnavailableTables(
+      existingBookings,
+      blockedTables,
+      date,
+      time,
+      duration
+    );
+
+    const conflicting = resolvedTables.filter((t) => bookedTableIds.has(t.id));
+    if (conflicting.length > 0) {
+      res.status(409).json({
+        error: 'TABLE_CONFLICT',
+        message: `Bàn ${conflicting.map((t) => t.number).join(', ')} vừa có người đặt trong khung giờ này.`,
+        conflictingTableIds: conflicting.map((t) => t.id),
+        conflictingTableNumbers: conflicting.map((t) => t.number),
+      });
+      return;
+    }
+
+    const preference =
+      typeof body.preference === 'string' ? body.preference.trim().slice(0, 120) : '';
+    const note = typeof body.note === 'string' ? body.note.trim().slice(0, 300) : '';
+    const langRaw = typeof body.language === 'string' ? body.language : 'VN';
+    const language: Language = langRaw === 'EN' || langRaw === 'CN' ? langRaw : 'VN';
+
+    const existingCodes = new Set(existingBookings.map((b) => b.code));
+    let code = generateBookingCode(date);
+    for (let i = 0; i < 6 && existingCodes.has(code); i++) {
+      code = generateBookingCode(date);
+    }
+
+    const nowIso = new Date().toISOString();
+    const record: BookingRecord = {
+      id: `bk-${crypto.randomUUID()}`,
+      code,
+      floor,
+      tableIds: resolvedTables.map((t) => t.id),
+      tableNumbers: resolvedTables.map((t) => t.number).sort((a, b) => a - b),
+      name,
+      phone,
+      guests,
+      date,
+      time,
+      preference,
+      note,
+      internalNote: '',
+      status: 'new',
+      language,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+
+    try {
+      const nextBookings = [record, ...existingBookings];
+      await saveBookings(
+        nextBookings,
+        storageWritable,
+        `chore(booking): dat ban moi ${record.code} - Tang ${record.floor}`
+      );
+
+      // Record rate limit hit after successful validation & persistence
+      const nextCount = rate && nowMs < rate.resetAt ? rate.count + 1 : 1;
+      const nextReset =
+        rate && nowMs < rate.resetAt ? rate.resetAt : nowMs + BOOKING_RATE_WINDOW_MS;
+      bookingAttempts.set(ip, { count: nextCount, resetAt: nextReset });
+
+      // Async notifications (email / Telegram / webhook) - never blocks response
+      dispatchBookingNotifications(record, bookingCfg);
+
+      res.status(201).json({ booking: record });
+    } catch (err) {
+      res.status(500).json({
+        error: 'BOOKING_SAVE_FAILED',
+        message:
+          err instanceof Error
+            ? `Không thể lưu đặt bàn: ${err.message}`
+            : 'Không thể lưu đặt bàn lúc này.',
+      });
+    }
+  });
+
+  // Admin: List bookings with filters
+  app.get('/api/bookings', requireAuth, async (req, res) => {
+    const all = await loadBookings(storageWritable);
+    const dateFrom = typeof req.query.dateFrom === 'string' ? req.query.dateFrom.trim() : '';
+    const dateTo = typeof req.query.dateTo === 'string' ? req.query.dateTo.trim() : '';
+    const exactDate = typeof req.query.date === 'string' ? req.query.date.trim() : '';
+    const floorFilter = typeof req.query.floor === 'string' ? req.query.floor.trim() : '';
+    const statusFilter = typeof req.query.status === 'string' ? req.query.status.trim() : '';
+    const search = typeof req.query.search === 'string' ? req.query.search.trim().toLowerCase() : '';
+
+    const filtered = all
+      .filter((b) => {
+        if (exactDate && b.date !== exactDate) return false;
+        if (dateFrom && b.date < dateFrom) return false;
+        if (dateTo && b.date > dateTo) return false;
+        if (floorFilter === '1' && b.floor !== 1) return false;
+        if (floorFilter === '2' && b.floor !== 2) return false;
+        if (statusFilter && statusFilter !== 'all' && b.status !== statusFilter) return false;
+        if (search) {
+          const hay = `${b.code} ${b.name} ${b.phone} ${b.tableNumbers.join(',')} ${b.note}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+    const counts = {
+      total: all.length,
+      new: all.filter((b) => b.status === 'new').length,
+      confirmed: all.filter((b) => b.status === 'confirmed').length,
+      seated: all.filter((b) => b.status === 'seated').length,
+      done: all.filter((b) => b.status === 'done').length,
+      cancelled: all.filter((b) => b.status === 'cancelled').length,
+    };
+
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.json({ bookings: filtered, counts });
+  });
+
+  // Admin: Export bookings CSV (formula-injection protected)
+  app.get('/api/bookings/export.csv', requireAuth, async (req, res) => {
+    const all = await loadBookings(storageWritable);
+    const dateFrom = typeof req.query.dateFrom === 'string' ? req.query.dateFrom.trim() : '';
+    const dateTo = typeof req.query.dateTo === 'string' ? req.query.dateTo.trim() : '';
+    const floorFilter = typeof req.query.floor === 'string' ? req.query.floor.trim() : '';
+    const statusFilter = typeof req.query.status === 'string' ? req.query.status.trim() : '';
+
+    const rows = all
+      .filter((b) => {
+        if (dateFrom && b.date < dateFrom) return false;
+        if (dateTo && b.date > dateTo) return false;
+        if (floorFilter === '1' && b.floor !== 1) return false;
+        if (floorFilter === '2' && b.floor !== 2) return false;
+        if (statusFilter && statusFilter !== 'all' && b.status !== statusFilter) return false;
+        return true;
+      })
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+    const header = [
+      'Mã đặt bàn',
+      'Trạng thái',
+      'Ngày đến',
+      'Giờ đến',
+      'Tầng',
+      'Số bàn',
+      'Số khách',
+      'Họ tên',
+      'Số điện thoại',
+      'Ưu tiên vị trí',
+      'Ghi chú khách',
+      'Ghi chú nội bộ',
+      'Thời điểm tạo',
+    ];
+
+    const lines = [
+      header.map(sanitizeCsvCell).join(','),
+      ...rows.map((b) =>
+        [
+          b.code,
+          b.status,
+          b.date,
+          b.time,
+          `Tầng ${b.floor}`,
+          b.tableNumbers.join(', '),
+          b.guests,
+          b.name,
+          b.phone,
+          b.preference,
+          b.note,
+          b.internalNote,
+          b.createdAt,
+        ]
+          .map(sanitizeCsvCell)
+          .join(',')
+      ),
+    ];
+
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="halmaek-bookings-${getHoChiMinhNow().date}.csv"`
+    );
+    res.send('\uFEFF' + lines.join('\r\n'));
+  });
+
+  // Admin: Update booking status / assigned tables / internal note
+  app.patch('/api/bookings/:id', requireAuth, async (req, res) => {
+    if (!storageWritable && !isGitHubConfigured()) {
+      res.status(503).json({ error: 'READ_ONLY_STORAGE' });
+      return;
+    }
+    const id = String(req.params.id || '');
+    const body = (req.body || {}) as Record<string, unknown>;
+    const bookings = await loadBookings(storageWritable);
+    const idx = bookings.findIndex((b) => b.id === id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Không tìm thấy đơn đặt bàn.' });
+      return;
+    }
+
+    const current = bookings[idx];
+    const next = { ...current };
+
+    if (typeof body.status === 'string') {
+      if (!isValidBookingStatus(body.status)) {
+        res.status(400).json({ error: 'Trạng thái đặt bàn không hợp lệ.' });
+        return;
+      }
+      next.status = body.status;
+    }
+
+    if (typeof body.internalNote === 'string') {
+      next.internalNote = body.internalNote.trim().slice(0, 500);
+    }
+
+    if (typeof body.note === 'string') {
+      next.note = body.note.trim().slice(0, 300);
+    }
+
+    if (body.floor === 1 || body.floor === 2) {
+      next.floor = body.floor;
+    }
+
+    if (Array.isArray(body.tableIds)) {
+      const content = await loadLatestContent();
+      const floorDef = content.booking.floors.find((f) => f.id === next.floor);
+      if (floorDef) {
+        const byId = new Map(floorDef.tables.map((t) => [t.id, t]));
+        const selected = body.tableIds
+          .filter((tid): tid is string => typeof tid === 'string' && byId.has(tid))
+          .map((tid) => byId.get(tid)!);
+        next.tableIds = selected.map((t) => t.id);
+        next.tableNumbers = selected.map((t) => t.number).sort((a, b) => a - b);
+      }
+    }
+
+    if (typeof body.date === 'string' && isValidDateYMD(body.date)) {
+      next.date = body.date;
+    }
+    if (typeof body.time === 'string' && parseTimeToMinutes(body.time) !== null) {
+      next.time = body.time;
+    }
+    if (body.guests !== undefined) {
+      const g = Math.floor(Number(body.guests));
+      if (Number.isFinite(g) && g >= 1 && g <= 100) next.guests = g;
+    }
+
+    next.updatedAt = new Date().toISOString();
+    const updated = [...bookings];
+    updated[idx] = next;
+
+    try {
+      await saveBookings(
+        updated,
+        storageWritable,
+        `chore(booking): cap nhat don ${next.code} (${next.status})`
+      );
+      res.json({ booking: next });
+    } catch (err) {
+      res.status(500).json({
+        error: err instanceof Error ? err.message : 'Không thể cập nhật đơn đặt bàn.',
+      });
+    }
+  });
+
+  // Admin: Delete a booking
+  app.delete('/api/bookings/:id', requireAuth, async (req, res) => {
+    if (!storageWritable && !isGitHubConfigured()) {
+      res.status(503).json({ error: 'READ_ONLY_STORAGE' });
+      return;
+    }
+    const id = String(req.params.id || '');
+    const bookings = await loadBookings(storageWritable);
+    const target = bookings.find((b) => b.id === id);
+    if (!target) {
+      res.status(404).json({ error: 'Không tìm thấy đơn đặt bàn.' });
+      return;
+    }
+    try {
+      const remaining = bookings.filter((b) => b.id !== id);
+      await saveBookings(
+        remaining,
+        storageWritable,
+        `chore(booking): xoa don ${target.code}`
+      );
+      res.json({ ok: true });
+    } catch (err) {
+      res.status(500).json({
+        error: err instanceof Error ? err.message : 'Không thể xóa đơn đặt bàn.',
+      });
+    }
+  });
+
+  // Admin: Blocked tables list
+  app.get('/api/blocked-tables', requireAuth, async (_req, res) => {
+    const items = await loadBlockedTables(storageWritable);
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.json({ blockedTables: items.sort((a, b) => b.date.localeCompare(a.date)) });
+  });
+
+  // Admin: Block a table for maintenance/private event
+  app.post('/api/blocked-tables', requireAuth, async (req, res) => {
+    if (!storageWritable && !isGitHubConfigured()) {
+      res.status(503).json({ error: 'READ_ONLY_STORAGE' });
+      return;
+    }
+    const body = (req.body || {}) as Record<string, unknown>;
+    const floor: 1 | 2 = Number(body.floor) === 2 ? 2 : 1;
+    const tableId = typeof body.tableId === 'string' ? body.tableId.trim() : '';
+    const date = typeof body.date === 'string' ? body.date.trim() : '';
+    const fromTime = typeof body.fromTime === 'string' ? body.fromTime.trim() : '';
+    const toTime = typeof body.toTime === 'string' ? body.toTime.trim() : '';
+    const reason = typeof body.reason === 'string' ? body.reason.trim().slice(0, 200) : '';
+
+    if (!isValidDateYMD(date)) {
+      res.status(400).json({ error: 'Ngày khóa bàn không hợp lệ.' });
+      return;
+    }
+    const fromMin = parseTimeToMinutes(fromTime);
+    const toMin = parseTimeToMinutes(toTime);
+    if (fromMin === null || toMin === null || fromMin >= toMin) {
+      res.status(400).json({ error: 'Khoảng giờ khóa bàn không hợp lệ (giờ bắt đầu < giờ kết thúc).' });
+      return;
+    }
+
+    const content = await loadLatestContent();
+    const floorDef = content.booking.floors.find((f) => f.id === floor);
+    const table = floorDef?.tables.find((t) => t.id === tableId);
+    if (!table) {
+      res.status(400).json({ error: 'Không tìm thấy bàn được chọn.' });
+      return;
+    }
+
+    const item: BlockedTableRecord = {
+      id: `blk-${crypto.randomUUID()}`,
+      floor,
+      tableId: table.id,
+      tableNumber: table.number,
+      date,
+      fromTime,
+      toTime,
+      reason,
+      createdAt: new Date().toISOString(),
+    };
+
+    try {
+      const existing = await loadBlockedTables(storageWritable);
+      await saveBlockedTables(
+        [item, ...existing],
+        storageWritable,
+        `chore(booking): khoa ban ${table.number} (Tang ${floor}) ngay ${date}`
+      );
+      res.status(201).json({ blockedTable: item });
+    } catch (err) {
+      res.status(500).json({
+        error: err instanceof Error ? err.message : 'Không thể lưu khóa bàn.',
+      });
+    }
+  });
+
+  // Admin: Unblock a table
+  app.delete('/api/blocked-tables/:id', requireAuth, async (req, res) => {
+    if (!storageWritable && !isGitHubConfigured()) {
+      res.status(503).json({ error: 'READ_ONLY_STORAGE' });
+      return;
+    }
+    const id = String(req.params.id || '');
+    const existing = await loadBlockedTables(storageWritable);
+    if (!existing.some((b) => b.id === id)) {
+      res.status(404).json({ error: 'Không tìm thấy mục khóa bàn.' });
+      return;
+    }
+    try {
+      await saveBlockedTables(
+        existing.filter((b) => b.id !== id),
+        storageWritable,
+        `chore(booking): mo khoa ban (${id})`
+      );
+      res.json({ ok: true });
+    } catch (err) {
+      res.status(500).json({
+        error: err instanceof Error ? err.message : 'Không thể mở khóa bàn.',
+      });
     }
   });
 

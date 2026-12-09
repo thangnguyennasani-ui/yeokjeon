@@ -217,6 +217,70 @@ export interface TranslationSchema {
       desc: string;
     }[];
   };
+  bookingPage: {
+    eyebrow: string;
+    heroTitle: string;
+    heroSubtitle: string;
+    floorLabel: string;
+    tablesCountUnit: string;
+    seatsUnit: string;
+    form: {
+      floorLabel: string;
+      nameLabel: string;
+      namePlaceholder: string;
+      phoneLabel: string;
+      phonePlaceholder: string;
+      guestsLabel: string;
+      dateTimeLabel: string;
+      preferenceLabel: string;
+      preferenceHint: string;
+      prefNone: string;
+      prefNearBar: string;
+      prefOutdoor: string;
+      tableNumbersLabel: string;
+      tableNumbersPlaceholder: string;
+      notesLabel: string;
+      notesPlaceholder: string;
+      submitBtn: string;
+      submittingBtn: string;
+      resetBtn: string;
+    };
+    map: {
+      legendAvailable: string;
+      legendSelected: string;
+      legendBooked: string;
+      legendTooSmall: string;
+      suggestBtn: string;
+      mobileContinue: string;
+      bookedTooltip: string;
+      tooSmallTooltip: string;
+      capacityWarning: string;
+    };
+    errors: {
+      nameInvalid: string;
+      phoneInvalid: string;
+      timePast: string;
+      timeNotice: string;
+      timeHours: string;
+      maxTables: string;
+      tableInvalid: string;
+      tableBooked: string;
+      deselectedNotice: string;
+      noSuggestion: string;
+    };
+    success: {
+      title: string;
+      codeLabel: string;
+      hotlineNote: string;
+      bookAnotherBtn: string;
+      homeBtn: string;
+      addCalendarBtn: string;
+    };
+    disabledNotice: {
+      title: string;
+      desc: string;
+    };
+  };
 }
 
 export const TRANSLATIONS: Record<Language, TranslationSchema> = {
@@ -477,6 +541,70 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
         },
       ],
     },
+    bookingPage: {
+      eyebrow: 'HALMAEK · KOREAN TABLE',
+      heroTitle: 'ĐẶT BÀN',
+      heroSubtitle: 'Chọn tầng, chọn bàn bạn thích và để Halmaek giữ chỗ cho bạn.',
+      floorLabel: 'Tầng',
+      tablesCountUnit: 'bàn',
+      seatsUnit: 'chỗ',
+      form: {
+        floorLabel: 'Tầng',
+        nameLabel: 'Họ tên',
+        namePlaceholder: 'Nhập họ tên của bạn',
+        phoneLabel: 'Số điện thoại',
+        phonePlaceholder: 'VD: 0985 898 965',
+        guestsLabel: 'Số người đi',
+        dateTimeLabel: 'Thời gian đến',
+        preferenceLabel: 'Vị trí muốn',
+        preferenceHint: 'Chọn bàn trực tiếp trên sơ đồ bên trái',
+        prefNone: 'Không yêu cầu',
+        prefNearBar: 'Gần quầy bia',
+        prefOutdoor: 'Không gian ngoài trời',
+        tableNumbersLabel: 'Số bàn',
+        tableNumbersPlaceholder: 'VD: 6, 7',
+        notesLabel: 'Ghi chú',
+        notesPlaceholder: 'Sinh nhật, ghế trẻ em, yêu cầu đặc biệt...',
+        submitBtn: 'Gửi đặt bàn',
+        submittingBtn: 'Đang gửi...',
+        resetBtn: 'Nhập lại',
+      },
+      map: {
+        legendAvailable: 'Còn trống',
+        legendSelected: 'Bạn đã chọn',
+        legendBooked: 'Đã đặt',
+        legendTooSmall: 'Ít chỗ',
+        suggestBtn: 'Gợi ý bàn phù hợp',
+        mobileContinue: 'Tiếp tục',
+        bookedTooltip: 'Đã có người đặt',
+        tooSmallTooltip: 'Bàn này ít chỗ hơn số người bạn nhập',
+        capacityWarning: 'Tổng chỗ ngồi ({seats}) chưa đủ cho {guests} người, hãy chọn thêm bàn',
+      },
+      errors: {
+        nameInvalid: 'Vui lòng nhập họ tên tối thiểu 2 ký tự.',
+        phoneInvalid: 'Số điện thoại chưa đúng',
+        timePast: 'Thời gian đến không thể ở trong quá khứ.',
+        timeNotice: 'Vui lòng đặt trước tối thiểu {min} phút.',
+        timeHours: 'Giờ mở cửa của Halmaek là {open} – {close}.',
+        maxTables: 'Mỗi lượt chỉ chọn tối đa {max} bàn.',
+        tableInvalid: 'Bàn số {nums} không có trên tầng đang chọn.',
+        tableBooked: 'Bàn số {nums} đã có người đặt trong khung giờ này.',
+        deselectedNotice: 'Bàn {nums} vừa được đặt ở khung giờ này nên đã bỏ chọn.',
+        noSuggestion: 'Chưa có bàn trống phù hợp trên tầng này.',
+      },
+      success: {
+        title: 'Đặt bàn thành công!',
+        codeLabel: 'Mã đặt bàn',
+        hotlineNote: 'Cần gấp? Gọi hotline 0985 898 965 / 0969 559 951',
+        bookAnotherBtn: 'Đặt thêm',
+        homeBtn: 'Về trang chủ',
+        addCalendarBtn: 'Thêm vào lịch',
+      },
+      disabledNotice: {
+        title: 'Đặt bàn trực tuyến đang tạm ngưng',
+        desc: 'Vui lòng gọi hotline 0985 898 965 / 0969 559 951 để được giữ bàn trực tiếp.',
+      },
+    },
   },
   EN: {
     nav: {
@@ -735,6 +863,70 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
         },
       ],
     },
+    bookingPage: {
+      eyebrow: 'HALMAEK · KOREAN TABLE',
+      heroTitle: 'BOOK A TABLE',
+      heroSubtitle: 'Choose a floor, pick the tables you prefer, and let Halmaek hold your spot.',
+      floorLabel: 'Floor',
+      tablesCountUnit: 'tables',
+      seatsUnit: 'seats',
+      form: {
+        floorLabel: 'Floor',
+        nameLabel: 'Full name',
+        namePlaceholder: 'Your full name',
+        phoneLabel: 'Phone number',
+        phonePlaceholder: 'e.g. 0985 898 965',
+        guestsLabel: 'Guests',
+        dateTimeLabel: 'Arrival time',
+        preferenceLabel: 'Preferred seats',
+        preferenceHint: 'Select tables directly on the floor map on the left',
+        prefNone: 'No preference',
+        prefNearBar: 'Near ice-beer tap',
+        prefOutdoor: 'Outdoor area',
+        tableNumbersLabel: 'Table no.',
+        tableNumbersPlaceholder: 'e.g. 6, 7',
+        notesLabel: 'Notes',
+        notesPlaceholder: 'Birthday, baby chair, special requests...',
+        submitBtn: 'Submit',
+        submittingBtn: 'Submitting...',
+        resetBtn: 'Reset',
+      },
+      map: {
+        legendAvailable: 'Available',
+        legendSelected: 'Selected',
+        legendBooked: 'Booked',
+        legendTooSmall: 'Small capacity',
+        suggestBtn: 'Suggest best table',
+        mobileContinue: 'Continue',
+        bookedTooltip: 'Already reserved',
+        tooSmallTooltip: 'This table has fewer seats than your guest count',
+        capacityWarning: 'Total capacity ({seats}) is less than {guests} guests — please add a table',
+      },
+      errors: {
+        nameInvalid: 'Please enter at least 2 characters for your name.',
+        phoneInvalid: 'Invalid Vietnamese phone number',
+        timePast: 'Arrival time cannot be in the past.',
+        timeNotice: 'Please book at least {min} minutes in advance.',
+        timeHours: 'Opening hours are {open} – {close}.',
+        maxTables: 'You can select at most {max} tables per booking.',
+        tableInvalid: 'Table(s) {nums} do not exist on this floor.',
+        tableBooked: 'Table(s) {nums} are already booked at this time.',
+        deselectedNotice: 'Table(s) {nums} became reserved and were deselected.',
+        noSuggestion: 'No available table matches on this floor.',
+      },
+      success: {
+        title: 'Booking Confirmed!',
+        codeLabel: 'Booking code',
+        hotlineNote: 'Urgent? Call hotline 0985 898 965 / 0969 559 951',
+        bookAnotherBtn: 'Book another',
+        homeBtn: 'Back to home',
+        addCalendarBtn: 'Add to calendar',
+      },
+      disabledNotice: {
+        title: 'Online booking is temporarily paused',
+        desc: 'Please call hotline 0985 898 965 / 0969 559 951 so our staff can reserve your table.',
+      },
+    },
   },
   CN: {
     nav: {
@@ -986,6 +1178,70 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
           desc: '在印尼成功开设 4 家门店，并正式登陆越南胡志明市。',
         },
       ],
+    },
+    bookingPage: {
+      eyebrow: 'HALMAEK · KOREAN TABLE',
+      heroTitle: '订座',
+      heroSubtitle: '选择楼层与心仪餐桌，让 Halmaek 为您预留欢聚席位。',
+      floorLabel: '楼层',
+      tablesCountUnit: '桌',
+      seatsUnit: '座',
+      form: {
+        floorLabel: '楼层',
+        nameLabel: '姓名',
+        namePlaceholder: '请输入您的姓名',
+        phoneLabel: '电话',
+        phonePlaceholder: '例如：0985 898 965',
+        guestsLabel: '人数',
+        dateTimeLabel: '到店时间',
+        preferenceLabel: '座位偏好',
+        preferenceHint: '请在左侧平面图上直接点击选座',
+        prefNone: '无特别要求',
+        prefNearBar: '靠近冰啤吧台',
+        prefOutdoor: '户外露台区',
+        tableNumbersLabel: '桌号',
+        tableNumbersPlaceholder: '例如：6, 7',
+        notesLabel: '备注',
+        notesPlaceholder: '生日聚会、儿童座椅、特殊需求...',
+        submitBtn: '提交',
+        submittingBtn: '提交中...',
+        resetBtn: '重置',
+      },
+      map: {
+        legendAvailable: '空闲',
+        legendSelected: '已选',
+        legendBooked: '已订',
+        legendTooSmall: '座位数较少',
+        suggestBtn: '推荐合适餐桌',
+        mobileContinue: '继续',
+        bookedTooltip: '已被预订',
+        tooSmallTooltip: '此桌座位数少于您填写的人数',
+        capacityWarning: '总座位数（{seats}）少于 {guests} 位宾客，请加选餐桌',
+      },
+      errors: {
+        nameInvalid: '请输入至少 2 个字的姓名。',
+        phoneInvalid: '手机号码格式不正确',
+        timePast: '到店时间不能早于当前时间。',
+        timeNotice: '请至少提前 {min} 分钟预订。',
+        timeHours: '营业时间为 {open} – {close}。',
+        maxTables: '每次最多选择 {max} 张餐桌。',
+        tableInvalid: '当前楼层不存在桌号 {nums}。',
+        tableBooked: '桌号 {nums} 在该时段已被预订。',
+        deselectedNotice: '桌号 {nums} 已被其他顾客预订，系统已取消选择。',
+        noSuggestion: '当前楼层暂无合适空桌。',
+      },
+      success: {
+        title: '订座成功！',
+        codeLabel: '预订编号',
+        hotlineNote: '如需加急？请致电热线 0985 898 965 / 0969 559 951',
+        bookAnotherBtn: '继续预订',
+        homeBtn: '返回首页',
+        addCalendarBtn: '添加到日历',
+      },
+      disabledNotice: {
+        title: '线上订座暂未开放',
+        desc: '请致电热线 0985 898 965 / 0969 559 951 由门店工作人员为您留座。',
+      },
     },
   },
 };

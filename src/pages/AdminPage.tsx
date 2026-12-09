@@ -17,6 +17,8 @@ import {
   Lock,
   Menu as MenuIcon,
   X,
+  CalendarCheck,
+  Map as MapIcon,
 } from 'lucide-react';
 import { LOCAL_CONTENT_FALLBACK_KEY, useContent } from '../context/ContentContext';
 import { createDefaultContent, SiteContent } from '../data/defaultContent';
@@ -25,8 +27,10 @@ import { AdminHomeTab } from '../components/admin/AdminHomeTab';
 import { AdminMenuTab } from '../components/admin/AdminMenuTab';
 import { AdminBrandTab, AdminSettingsTab } from '../components/admin/AdminBrandAndSettingsTab';
 import { AdminMediaLibrary } from '../components/admin/AdminMediaLibrary';
+import { AdminTableMapperTab } from '../components/admin/AdminTableMapperTab';
+import { AdminBookingsTab } from '../components/admin/AdminBookingsTab';
 
-type AdminTab = 'dashboard' | 'home' | 'menu' | 'brand' | 'settings' | 'media';
+type AdminTab = 'dashboard' | 'bookings' | 'floorplan' | 'home' | 'menu' | 'brand' | 'settings' | 'media';
 
 interface ToastState {
   id: number;
@@ -57,6 +61,7 @@ export const AdminPage: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastState[]>([]);
+  const [newBookingsCount, setNewBookingsCount] = useState(0);
   const importInputRef = useRef<HTMLInputElement>(null);
 
   // Inject robots noindex,nofollow meta tag for /admin
@@ -137,6 +142,33 @@ export const AdminPage: React.FC = () => {
       cancelled = true;
     };
   }, []);
+
+  // Poll new bookings count silently every 30s while authenticated
+  useEffect(() => {
+    if (!authenticated || !serverReachable) return;
+    let cancelled = false;
+    const fetchNewCount = async () => {
+      try {
+        const res = await fetch('/api/bookings?status=new', {
+          credentials: 'include',
+          cache: 'no-store',
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!cancelled && data?.counts) {
+          setNewBookingsCount(Number(data.counts.new) || 0);
+        }
+      } catch {
+        // silent poll
+      }
+    };
+    fetchNewCount();
+    const interval = setInterval(fetchNewCount, 30_000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [authenticated, serverReachable]);
 
   const updateDraft = useCallback((updater: (prev: SiteContent) => SiteContent) => {
     setDraft((prev) => updater(prev));
@@ -425,8 +457,15 @@ export const AdminPage: React.FC = () => {
     );
   }
 
-  const navTabs: { key: AdminTab; label: string; icon: React.ReactNode }[] = [
+  const navTabs: { key: AdminTab; label: string; icon: React.ReactNode; badge?: number }[] = [
     { key: 'dashboard', label: 'Tổng quan', icon: <LayoutDashboard className="w-4 h-4" /> },
+    {
+      key: 'bookings',
+      label: 'Đặt bàn',
+      icon: <CalendarCheck className="w-4 h-4" />,
+      badge: newBookingsCount > 0 ? newBookingsCount : undefined,
+    },
+    { key: 'floorplan', label: 'Sơ đồ bàn', icon: <MapIcon className="w-4 h-4" /> },
     { key: 'home', label: 'Trang chủ', icon: <Home className="w-4 h-4" /> },
     { key: 'menu', label: 'Trang Menu', icon: <UtensilsCrossed className="w-4 h-4" /> },
     { key: 'brand', label: 'Trang Thương hiệu', icon: <BookOpen className="w-4 h-4" /> },
@@ -474,14 +513,25 @@ export const AdminPage: React.FC = () => {
                     setActiveTab(tab.key);
                     setSidebarOpen(false);
                   }}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-[7px] text-xs font-bold transition-colors cursor-pointer ${
+                  className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-[7px] text-xs font-bold transition-colors cursor-pointer ${
                     active
                       ? 'bg-[#E60012] text-white'
                       : 'text-[#B8B8B8] hover:bg-white/5 hover:text-white'
                   }`}
                 >
-                  {tab.icon}
-                  <span>{tab.label}</span>
+                  <span className="flex items-center gap-3">
+                    {tab.icon}
+                    <span>{tab.label}</span>
+                  </span>
+                  {tab.badge !== undefined && (
+                    <span
+                      className={`px-1.5 py-0.5 rounded-[4px] text-[10px] font-black tabular-nums ${
+                        active ? 'bg-black/30 text-white' : 'bg-[#E60012] text-white'
+                      }`}
+                    >
+                      {tab.badge}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -664,6 +714,25 @@ export const AdminPage: React.FC = () => {
                 </div>
               </div>
             </div>
+          )}
+
+          {activeTab === 'bookings' && (
+            <AdminBookingsTab
+              draft={draft}
+              onNotify={notify}
+              onCountsChange={setNewBookingsCount}
+            />
+          )}
+
+          {activeTab === 'floorplan' && (
+            <AdminTableMapperTab
+              draft={draft}
+              updateDraft={updateDraft}
+              onNotify={notify}
+              serverStorageWritable={!isLocalOnly}
+              onSaveAll={handleSave}
+              saving={saving}
+            />
           )}
 
           {activeTab === 'home' && (

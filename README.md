@@ -38,3 +38,15 @@ Dự án đã có sẵn `vercel.json` và Serverless API `/api/index.ts`. Khi de
 
 Khi đã cấu hình đủ, mọi hình ảnh tải lên (`public/uploads/`) và nội dung nhấn **Lưu thay đổi** (`data/content.json`) trong `/admin` sẽ được commit trực tiếp lên GitHub và tự động đồng bộ qua Vercel.
 
+## 7. Hệ thống Đặt bàn (`/dat-ban`), Sơ đồ bàn & Thông báo
+- **Trang đặt bàn (`/dat-ban`)**: Khách chọn tầng (`Tầng 1` / `Tầng 2`), bấm chọn bàn trực tiếp trên sơ đồ (hỗ trợ zoom/pan, gợi ý bàn phù hợp) hoặc nhập số bàn, đồng thời kiểm tra tình trạng trống theo thời gian thực.
+- **Định vị bàn trên sơ đồ (`/admin` → Sơ đồ bàn)**:
+  - `Tầng 1` đã được căn sẵn 21 bàn trên `/public/assets/floorplans/floor1.png`.
+  - `Tầng 2` khởi tạo 28 bàn mẫu có dấu chấm đỏ trên `/public/assets/floorplans/floor2.png`: kéo từng bàn vào đúng vị trí, kéo 4 góc để chỉnh kích thước, dùng phím mũi tên để nhích tinh chỉnh (`0.1%`), rồi bấm **Lưu thay đổi**.
+- **Quản lý đặt bàn (`/admin` → Đặt bàn)**:
+  - Xem danh sách đơn (tự cập nhật số đơn mới mỗi 30 giây), lọc theo ngày/tầng/trạng thái, xuất CSV, đổi trạng thái, xếp lại bàn trên sơ đồ mini, xem lịch theo ngày (Day View), và khóa bàn bảo trì/tiệc riêng.
+  - Dữ liệu đơn đặt bàn và bàn khóa được lưu tại `data/bookings.json` và `data/blocked-tables.json` (tự đồng bộ GitHub nếu đã cấu hình `GITHUB_TOKEN`).
+- **Thông báo đơn mới (Email / Telegram / Webhook)**:
+  - Email SMTP: cấu hình `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `BOOKING_NOTIFY_EMAIL` (hoặc nhập email nhận trong `/admin` → Cài đặt & SEO).
+  - Telegram / Webhook: cấu hình `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `BOOKING_WEBHOOK_URL` trong biến môi trường hoặc trong `/admin` → Cài đặt & SEO.
+

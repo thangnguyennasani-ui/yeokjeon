@@ -146,6 +146,8 @@ export async function commitFileToGitHub(
   const normalizedPath = repoPath.replace(/^\/+/, '');
   const allowed =
     normalizedPath === 'data/content.json' ||
+    normalizedPath === 'data/bookings.json' ||
+    normalizedPath === 'data/blocked-tables.json' ||
     (normalizedPath.startsWith('public/uploads/') &&
       isValidUploadFilename(path.posix.basename(normalizedPath)));
 

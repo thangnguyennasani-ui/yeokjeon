@@ -82,6 +82,50 @@ export interface SiteSettings {
   seo: Record<Language, SeoPageConfig>;
 }
 
+export interface TableSpot {
+  id: string;
+  number: number;
+  cx: number;
+  cy: number;
+  w: number;
+  h: number;
+  seats: number;
+  zone: string;
+  zoneLabel?: Record<Language, string>;
+  active: boolean;
+  needsPlacement?: boolean;
+}
+
+export interface FloorConfig {
+  id: 1 | 2;
+  label: Record<Language, string>;
+  image: string;
+  aspectRatio?: string;
+  tables: TableSpot[];
+}
+
+export interface BookingNotificationConfig {
+  emailTo: string;
+  telegramBotToken: string;
+  telegramChatId: string;
+  webhookUrl: string;
+}
+
+export interface BookingConfig {
+  enabled: boolean;
+  durationMinutes: number;
+  minNoticeMinutes: number;
+  maxTablesPerBooking: number;
+  openingHours: {
+    open: string;
+    close: string;
+  };
+  floors: FloorConfig[];
+  successMessage: Record<Language, string>;
+  disabledMessage: Record<Language, string>;
+  notifications: BookingNotificationConfig;
+}
+
 export interface SiteContent {
   media: {
     logo: string;
@@ -112,9 +156,110 @@ export interface SiteContent {
     patentFeatures: PatentFeatureItem[];
   };
   settings: SiteSettings;
+  booking: BookingConfig;
   meta: {
     lastSaved: string | null;
     version: number;
+  };
+}
+
+export function createDefaultBookingConfig(): BookingConfig {
+  const floor1Tables: TableSpot[] = [
+    { id: 'f1-01', number: 1, cx: 35.2, cy: 19.0, w: 8.0, h: 5.6, seats: 4, zone: '', active: true },
+    { id: 'f1-02', number: 2, cx: 72.3, cy: 23.8, w: 5.0, h: 6.4, seats: 4, zone: '', active: true },
+    { id: 'f1-03', number: 3, cx: 88.1, cy: 20.4, w: 5.8, h: 6.8, seats: 4, zone: '', active: true },
+    { id: 'f1-04', number: 4, cx: 88.1, cy: 28.4, w: 5.8, h: 6.8, seats: 4, zone: '', active: true },
+    { id: 'f1-05', number: 5, cx: 88.1, cy: 36.3, w: 5.8, h: 6.8, seats: 4, zone: '', active: true },
+    ...[36.9, 42.3, 47.8, 53.4, 59.3, 64.7, 70.3, 75.8].map((cx, idx) => {
+      const num = 6 + idx;
+      return {
+        id: `f1-${String(num).padStart(2, '0')}`,
+        number: num,
+        cx,
+        cy: 37.1,
+        w: 3.6,
+        h: 19.2,
+        seats: 8,
+        zone: '',
+        active: true,
+      };
+    }),
+    ...[45.1, 50.0, 54.8, 59.6, 64.5, 69.4, 74.1, 79.0].map((cx, idx) => {
+      const num = 14 + idx;
+      return {
+        id: `f1-${String(num).padStart(2, '0')}`,
+        number: num,
+        cx,
+        cy: 58.9,
+        w: 3.6,
+        h: 6.2,
+        seats: 4,
+        zone: '',
+        active: true,
+      };
+    }),
+  ];
+
+  // Floor 2: 28 placeholder tables in a tidy 7x4 grid at top-left flagged needsPlacement
+  const floor2Tables: TableSpot[] = Array.from({ length: 28 }, (_, i) => {
+    const col = i % 7;
+    const row = Math.floor(i / 7);
+    const num = i + 1;
+    return {
+      id: `f2-${String(num).padStart(2, '0')}`,
+      number: num,
+      cx: Number((8 + col * 5.8).toFixed(1)),
+      cy: Number((10 + row * 8.2).toFixed(1)),
+      w: 4.4,
+      h: 6.0,
+      seats: 4,
+      zone: '',
+      active: true,
+      needsPlacement: true,
+    };
+  });
+
+  return {
+    enabled: true,
+    durationMinutes: 120,
+    minNoticeMinutes: 30,
+    maxTablesPerBooking: 6,
+    openingHours: {
+      open: '10:00',
+      close: '23:30',
+    },
+    floors: [
+      {
+        id: 1,
+        label: { VN: 'Tầng 1', EN: '1st floor', CN: '一楼' },
+        image: '/assets/floorplans/floor1.png',
+        aspectRatio: '1984 / 1252',
+        tables: floor1Tables,
+      },
+      {
+        id: 2,
+        label: { VN: 'Tầng 2', EN: '2nd floor', CN: '二楼' },
+        image: '/assets/floorplans/floor2.png',
+        aspectRatio: '2300 / 1408',
+        tables: floor2Tables,
+      },
+    ],
+    successMessage: {
+      VN: 'Halmaek sẽ gọi xác nhận trong thời gian sớm nhất.',
+      EN: 'Halmaek will call shortly to confirm your reservation.',
+      CN: 'Halmaek 将尽快致电为您确认订座信息。',
+    },
+    disabledMessage: {
+      VN: 'Vui lòng gọi hotline 0985 898 965 / 0969 559 951 để được giữ bàn trực tiếp.',
+      EN: 'Please call hotline 0985 898 965 / 0969 559 951 to reserve a table.',
+      CN: '请致电热线 0985 898 965 / 0969 559 951 联系门店订座。',
+    },
+    notifications: {
+      emailTo: 'admin@yeokjeonvn.com',
+      telegramBotToken: '',
+      telegramChatId: '',
+      webhookUrl: '',
+    },
   };
 }
 
@@ -317,6 +462,7 @@ export function createDefaultContent(): SiteContent {
         },
       },
     },
+    booking: createDefaultBookingConfig(),
     meta: {
       lastSaved: null,
       version: 1,

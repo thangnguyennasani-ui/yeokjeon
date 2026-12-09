@@ -25,9 +25,54 @@ function mergeWithDefaults(partial: Partial<SiteContent> | null | undefined): Si
     media: { ...defaults.media, ...(clean.media || {}) },
     mediaAlts: { ...defaults.mediaAlts, ...(clean.mediaAlts || {}) },
     i18n: {
-      VN: { ...defaults.i18n.VN, ...(clean.i18n?.VN || {}) },
-      EN: { ...defaults.i18n.EN, ...(clean.i18n?.EN || {}) },
-      CN: { ...defaults.i18n.CN, ...(clean.i18n?.CN || {}) },
+      VN: {
+        ...defaults.i18n.VN,
+        ...(clean.i18n?.VN || {}),
+        bookingPage: {
+          ...defaults.i18n.VN.bookingPage,
+          ...(clean.i18n?.VN?.bookingPage || {}),
+          form: { ...defaults.i18n.VN.bookingPage.form, ...(clean.i18n?.VN?.bookingPage?.form || {}) },
+          map: { ...defaults.i18n.VN.bookingPage.map, ...(clean.i18n?.VN?.bookingPage?.map || {}) },
+          errors: { ...defaults.i18n.VN.bookingPage.errors, ...(clean.i18n?.VN?.bookingPage?.errors || {}) },
+          success: { ...defaults.i18n.VN.bookingPage.success, ...(clean.i18n?.VN?.bookingPage?.success || {}) },
+          disabledNotice: {
+            ...defaults.i18n.VN.bookingPage.disabledNotice,
+            ...(clean.i18n?.VN?.bookingPage?.disabledNotice || {}),
+          },
+        },
+      },
+      EN: {
+        ...defaults.i18n.EN,
+        ...(clean.i18n?.EN || {}),
+        bookingPage: {
+          ...defaults.i18n.EN.bookingPage,
+          ...(clean.i18n?.EN?.bookingPage || {}),
+          form: { ...defaults.i18n.EN.bookingPage.form, ...(clean.i18n?.EN?.bookingPage?.form || {}) },
+          map: { ...defaults.i18n.EN.bookingPage.map, ...(clean.i18n?.EN?.bookingPage?.map || {}) },
+          errors: { ...defaults.i18n.EN.bookingPage.errors, ...(clean.i18n?.EN?.bookingPage?.errors || {}) },
+          success: { ...defaults.i18n.EN.bookingPage.success, ...(clean.i18n?.EN?.bookingPage?.success || {}) },
+          disabledNotice: {
+            ...defaults.i18n.EN.bookingPage.disabledNotice,
+            ...(clean.i18n?.EN?.bookingPage?.disabledNotice || {}),
+          },
+        },
+      },
+      CN: {
+        ...defaults.i18n.CN,
+        ...(clean.i18n?.CN || {}),
+        bookingPage: {
+          ...defaults.i18n.CN.bookingPage,
+          ...(clean.i18n?.CN?.bookingPage || {}),
+          form: { ...defaults.i18n.CN.bookingPage.form, ...(clean.i18n?.CN?.bookingPage?.form || {}) },
+          map: { ...defaults.i18n.CN.bookingPage.map, ...(clean.i18n?.CN?.bookingPage?.map || {}) },
+          errors: { ...defaults.i18n.CN.bookingPage.errors, ...(clean.i18n?.CN?.bookingPage?.errors || {}) },
+          success: { ...defaults.i18n.CN.bookingPage.success, ...(clean.i18n?.CN?.bookingPage?.success || {}) },
+          disabledNotice: {
+            ...defaults.i18n.CN.bookingPage.disabledNotice,
+            ...(clean.i18n?.CN?.bookingPage?.disabledNotice || {}),
+          },
+        },
+      },
     },
     menuConfig: {
       ...defaults.menuConfig,
@@ -40,6 +85,30 @@ function mergeWithDefaults(partial: Partial<SiteContent> | null | undefined): Si
         VN: { ...defaults.settings.seo.VN, ...(clean.settings?.seo?.VN || {}) },
         EN: { ...defaults.settings.seo.EN, ...(clean.settings?.seo?.EN || {}) },
         CN: { ...defaults.settings.seo.CN, ...(clean.settings?.seo?.CN || {}) },
+      },
+    },
+    booking: {
+      ...defaults.booking,
+      ...(clean.booking || {}),
+      openingHours: {
+        ...defaults.booking.openingHours,
+        ...(clean.booking?.openingHours || {}),
+      },
+      floors:
+        clean.booking?.floors && clean.booking.floors.length > 0
+          ? clean.booking.floors
+          : defaults.booking.floors,
+      successMessage: {
+        ...defaults.booking.successMessage,
+        ...(clean.booking?.successMessage || {}),
+      },
+      disabledMessage: {
+        ...defaults.booking.disabledMessage,
+        ...(clean.booking?.disabledMessage || {}),
+      },
+      notifications: {
+        ...defaults.booking.notifications,
+        ...(clean.booking?.notifications || {}),
       },
     },
     meta: {
