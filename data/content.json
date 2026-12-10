@@ -3,7 +3,7 @@
   "media": {
     "logo": "/assets/brand/logo-header.png",
     "logoFooter": "/assets/brand/logo-footer.png",
-    "favicon": "/assets/brand/logo-header.png",
+    "favicon": "/uploads/1796902893182-favicon.png",
     "heroBg": "/src/assets/images/hero_clinking_beer_1796719669750.jpg",
     "storyCard1": "/src/assets/images/dish_spicy_noodles_beer_1796719671447.jpg",
     "storyCard2": "/src/assets/images/dish_braised_seafood_1796719670184.jpg",
@@ -2618,7 +2618,7 @@
     }
   },
   "meta": {
-    "lastSaved": "2026-12-10T09:49:14.808Z",
-    "version": 1
+    "lastSaved": "2026-12-10T11:41:40.224Z",
+    "version": 2
   }
 }
