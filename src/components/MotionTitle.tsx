@@ -95,7 +95,7 @@ export const MotionTitle: React.FC<MotionTitleProps> = ({
         <span
           key={lIdx}
           aria-hidden="true"
-          className={`block overflow-hidden ${line.className || ''}`}
+          className={`motion-title-line block overflow-hidden ${line.className || ''}`}
         >
           {line.segments.map((seg, sIdx) => {
             const chars = Array.from(seg.text);
@@ -120,26 +120,6 @@ export const MotionTitle: React.FC<MotionTitleProps> = ({
                   className={`relative inline-block ${emClassName} ${seg.className || ''}`}
                 >
                   {content}
-                  {seg.handUnderline && (
-                    <svg
-                      viewBox="0 0 200 14"
-                      fill="none"
-                      preserveAspectRatio="none"
-                      className="pointer-events-none absolute left-0 -bottom-1 w-full h-2.5 overflow-visible"
-                    >
-                      <path
-                        d="M3 10 C45 3, 120 12, 197 5"
-                        stroke="#E60012"
-                        strokeWidth="3.5"
-                        strokeLinecap="round"
-                        style={{
-                          strokeDasharray: 220,
-                          strokeDashoffset: played ? 0 : 220,
-                          transition: 'stroke-dashoffset 0.9s cubic-bezier(0.22,1,0.36,1) 0.45s',
-                        }}
-                      />
-                    </svg>
-                  )}
                 </em>
               );
             }

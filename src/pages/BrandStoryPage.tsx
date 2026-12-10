@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Snowflake } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useContent } from '../context/ContentContext';
 import { MEDIA_ASSETS } from '../data/brandData';
@@ -29,8 +30,6 @@ const SIGNATURE_STROKES = [
   { d: 'M234 64 C244 46, 262 48, 264 66 C266 82, 240 92, 234 72 C232 58, 258 52, 270 86', len: 155 },
   { d: 'M284 68 C298 64, 306 52, 296 48 C284 46, 278 68, 286 82 C294 92, 310 86, 320 74', len: 120 },
   { d: 'M336 22 C334 54, 332 76, 332 88 M360 48 C348 58, 338 66, 334 68 C346 72, 356 80, 368 88', len: 145 },
-  // Flourish underline stroke
-  { d: 'M20 104 C120 96, 260 98, 378 94', len: 365 },
 ];
 
 export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
@@ -38,7 +37,7 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
   onOpenBooking,
   preloaderDone = true,
 }) => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const { content } = useContent();
   const rootRef = useRef<HTMLDivElement>(null);
   const [svgDrawn, setSvgDrawn] = useState(false);
@@ -50,7 +49,8 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
       return;
     }
 
-    const timer = setTimeout(() => setSvgDrawn(true), preloaderDone ? 180 : 1600);
+    // Play cursive "Halmaek" drawing ~0.3s after Line 1 finishes revealing
+    const timer = setTimeout(() => setSvgDrawn(true), preloaderDone ? 780 : 2150);
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
@@ -68,23 +68,28 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
         }
       );
 
-      gsap.from('.timeline-milestone-item', {
-        y: 35,
-        opacity: 0,
-        duration: 0.7,
-        stagger: 0.14,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: '.timeline-container',
-          start: 'top 75%',
-          once: true,
-        },
+      document.querySelectorAll<HTMLElement>('.timeline-milestone-item').forEach((card, idx) => {
+        const rect = card.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.92) return;
+        gsap.from(card, {
+          y: 30,
+          opacity: 0,
+          duration: 0.65,
+          delay: Math.min(idx * 0.06, 0.24),
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: card,
+            start: 'top 92%',
+            once: true,
+          },
+        });
       });
 
       document.querySelectorAll<HTMLElement>('.count-up-num').forEach((el) => {
         const target = Number(el.dataset.target || '0');
         const suffix = el.dataset.suffix || '';
         const prefix = el.dataset.prefix || '';
+        const noComma = el.dataset.nocomma === 'true';
         const obj = { val: 0 };
         gsap.to(obj, {
           val: target,
@@ -97,10 +102,25 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
           },
           onUpdate: () => {
             const rounded = Math.round(obj.val);
-            const formatted = target >= 1000 ? rounded.toLocaleString('en-US') : String(rounded);
+            const formatted =
+              target >= 1000 && !noComma ? rounded.toLocaleString('en-US') : String(rounded);
             el.textContent = `${prefix}${formatted}${suffix}`;
           },
         });
+      });
+
+      // Patent 4 cards staggered clip-path reveal (moved from MenuPage)
+      gsap.from('.patent-reveal-card', {
+        clipPath: 'inset(100% 0% 0% 0%)',
+        scale: 1.15,
+        duration: 0.9,
+        stagger: 0.12,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: '.patent-cards-row',
+          start: 'top 82%',
+          once: true,
+        },
       });
     }, rootRef);
 
@@ -109,6 +129,30 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
       ctx.revert();
     };
   }, [preloaderDone]);
+
+  const patentFeatures =
+    content.brandConfig?.patentFeatures || content.menuConfig?.patentFeatures || [];
+
+  const renderMilestoneDesc = (text: string, isFinal: boolean) => {
+    if (!isFinal) return <RichText text={text} />;
+    const match = text.match(/(1[,.\s]?056)/);
+    if (!match) return <RichText text={text} />;
+    const token = match[1];
+    const idx = text.indexOf(token);
+    return (
+      <>
+        <RichText text={text.slice(0, idx)} />
+        <span
+          className="count-up-num font-display font-black text-white tabular-nums"
+          data-target="1056"
+          data-nocomma="true"
+        >
+          1056
+        </span>
+        <RichText text={text.slice(idx + token.length)} />
+      </>
+    );
+  };
 
   return (
     <div ref={rootRef} className="bg-[#0A0A0A] text-white pt-24">
@@ -120,18 +164,27 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
         />
 
         <div className="relative z-10 max-w-[1200px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-7 space-y-5">
+          <div className="lg:col-span-7 space-y-4">
             <p className="text-[11px] font-bold tracking-[0.22em] uppercase text-[#E60012]">
               {t.aboutPage.eyebrow}
             </p>
 
-            {/* SVG Mask Handwriting Reveal */}
-            <div className="w-full max-w-[340px]">
+            {/* Line 1: CÂU CHUYỆN (uppercase white) */}
+            <MotionTitle
+              as="h1"
+              immediate={preloaderDone}
+              delayMs={120}
+              className="font-black text-[clamp(2.2rem,4.5vw,3.8rem)] uppercase leading-[1.03] tracking-tight text-balance"
+              lines={[{ segments: [{ text: t.aboutPage.headingWhite, className: 'text-white' }] }]}
+            />
+
+            {/* Line 2: SVG Mask Handwriting Reveal for "Halmaek" */}
+            <div className="w-full max-w-[360px] pt-1">
               <svg
-                viewBox="0 0 400 120"
+                viewBox="0 0 400 105"
                 className="w-full h-auto overflow-visible"
                 role="img"
-                aria-label="Halmaek Signature Script"
+                aria-label="Halmaek"
               >
                 <defs>
                   <linearGradient id="halmaekScriptGrad" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -140,7 +193,7 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
                     <stop offset="100%" stopColor="#FF6B77" />
                   </linearGradient>
                   <mask id="halmaekDrawMask">
-                    <rect width="400" height="120" fill="black" />
+                    <rect width="400" height="105" fill="black" />
                     {SIGNATURE_STROKES.map((s, idx) => (
                       <path
                         key={idx}
@@ -153,7 +206,7 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
                         style={{
                           strokeDasharray: s.len,
                           strokeDashoffset: svgDrawn ? 0 : s.len,
-                          transition: `stroke-dashoffset 0.75s cubic-bezier(0.22,1,0.36,1) ${idx * 0.15}s`,
+                          transition: `stroke-dashoffset 0.72s cubic-bezier(0.22,1,0.36,1) ${idx * 0.14}s`,
                         }}
                       />
                     ))}
@@ -161,27 +214,13 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
                 </defs>
                 <rect
                   width="400"
-                  height="120"
+                  height="105"
                   fill="url(#halmaekScriptGrad)"
                   mask="url(#halmaekDrawMask)"
                 />
               </svg>
             </div>
 
-            <MotionTitle
-              as="h1"
-              immediate={preloaderDone}
-              delayMs={150}
-              className="font-black text-[clamp(2.2rem,4.5vw,3.8rem)] uppercase leading-[1.03] tracking-tight text-balance"
-              lines={[
-                { segments: [{ text: t.aboutPage.headingWhite, className: 'text-white' }] },
-                {
-                  segments: [
-                    { text: t.aboutPage.headingRed, emphasis: true, handUnderline: true },
-                  ],
-                },
-              ]}
-            />
             <p className="text-[14px] sm:text-[15.5px] text-[#CCCCCC] leading-relaxed max-w-[600px]">
               <RichText text={t.aboutPage.lead} />
             </p>
@@ -312,22 +351,108 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
               className="timeline-progress-line origin-top absolute left-3 sm:left-4 top-2 bottom-2 w-[2px] bg-[#E60012]"
             />
 
-            {t.aboutPage.milestones.map((item, idx) => (
-              <div
-                key={`${item.year}-${idx}`}
-                className="timeline-milestone-item relative bg-[#151515] border border-white/10 rounded-[10px] p-6 shadow-lg"
-              >
-                <span
-                  aria-hidden="true"
-                  className="absolute -left-[27px] sm:-left-[39px] top-6 w-4 h-4 rounded-full bg-[#E60012] border-4 border-[#0A0A0A]"
-                />
-                <div className="font-display font-black text-2xl text-[#E60012] tabular-nums">
-                  {item.year}
+            {t.aboutPage.milestones.map((item, idx) => {
+              const isFinalMilestone =
+                item.year === '2026' || idx === t.aboutPage.milestones.length - 1;
+              return (
+                <div
+                  key={`${item.year}-${idx}`}
+                  className={`timeline-milestone-item relative rounded-[10px] shadow-lg ${
+                    isFinalMilestone
+                      ? 'bg-gradient-to-br from-[#1C0A0D] to-[#141414] border border-[#E60012]/65 p-7 shadow-[0_18px_46px_rgba(230,0,18,0.18)]'
+                      : 'bg-[#151515] border border-white/10 p-6'
+                  }`}
+                >
+                  {isFinalMilestone ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -left-[29px] sm:-left-[41px] top-7 w-5 h-5 flex items-center justify-center"
+                    >
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#E60012]/60 opacity-75" />
+                      <span className="relative inline-flex w-4 h-4 rounded-full bg-[#E60012] border-2 border-white shadow-[0_0_14px_rgba(230,0,18,0.85)]" />
+                    </span>
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -left-[27px] sm:-left-[39px] top-6 w-4 h-4 rounded-full bg-[#E60012] border-4 border-[#0A0A0A]"
+                    />
+                  )}
+
+                  {isFinalMilestone ? (
+                    <div className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#E60012] text-white font-display font-black text-xl sm:text-2xl tabular-nums shadow-[0_6px_18px_rgba(230,0,18,0.45)]">
+                      {item.year}
+                    </div>
+                  ) : (
+                    <div className="font-display font-black text-2xl text-[#E60012] tabular-nums">
+                      {item.year}
+                    </div>
+                  )}
+
+                  <h3
+                    className={`font-display font-bold text-white ${
+                      isFinalMilestone ? 'text-xl sm:text-[22px] mt-2.5' : 'text-lg mt-1'
+                    }`}
+                  >
+                    {item.title}
+                  </h3>
+                  <p
+                    className={`leading-relaxed mt-2 ${
+                      isFinalMilestone
+                        ? 'text-[14.5px] sm:text-[15.5px] text-white/90'
+                        : 'text-[13.5px] text-[#B8B8B8]'
+                    }`}
+                  >
+                    {renderMilestoneDesc(item.desc, isFinalMilestone)}
+                  </p>
                 </div>
-                <h3 className="font-display font-bold text-lg text-white mt-1">{item.title}</h3>
-                <p className="text-[13.5px] text-[#B8B8B8] leading-relaxed mt-2">
-                  <RichText text={item.desc} />
-                </p>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* BIA TUYẾT – KHÁC BIỆT TỪ TỪNG GIỌT (Moved from MenuPage per C3) */}
+      <section className="py-16 md:py-24 bg-[#0A0A0A] border-t border-white/10 overflow-hidden">
+        <div className="max-w-[1200px] mx-auto px-4">
+          <div className="text-center mb-10">
+            <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#E60012] inline-flex items-center gap-1.5">
+              <Snowflake className="w-3.5 h-3.5" />
+              <span>{t.aboutPage.patentEyebrow}</span>
+            </p>
+            <MotionTitle
+              as="h2"
+              className="mt-2 font-black text-[clamp(1.75rem,3.4vw,2.75rem)] uppercase tracking-tight text-white"
+              lines={[{ segments: [{ text: t.aboutPage.patentHeading }] }]}
+            />
+            <p className="mt-1 text-[13px] font-bold uppercase tracking-wider text-[#E60012]">
+              {t.aboutPage.patentSub}
+            </p>
+            <p className="mt-3 text-[13px] sm:text-[14px] text-[#B8B8B8] max-w-[620px] mx-auto leading-relaxed">
+              <RichText text={t.aboutPage.patentDesc} />
+            </p>
+          </div>
+
+          <div className="patent-cards-row flex md:grid md:grid-cols-4 gap-4 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-2">
+            {patentFeatures.map((card) => (
+              <div
+                key={card.id}
+                className="patent-reveal-card snap-center shrink-0 w-[260px] md:w-auto relative h-[220px] rounded-[10px] overflow-hidden border border-white/10 bg-[#141414]"
+              >
+                <ResilientImage
+                  src={card.image}
+                  fallbackSrc={MEDIA_ASSETS.signatureMugs}
+                  alt={card.title[language]}
+                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
+                <div className="absolute bottom-4 left-4 right-4">
+                  <span className="text-[10px] font-bold text-[#E60012] tracking-widest">
+                    {card.code}. {card.kr}
+                  </span>
+                  <p className="font-display font-black text-[13px] text-white uppercase mt-0.5">
+                    {card.title[language]}
+                  </p>
+                </div>
               </div>
             ))}
           </div>

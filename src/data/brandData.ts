@@ -1,7 +1,8 @@
 import { Language } from '../i18n/translations';
 
 export const MEDIA_ASSETS = {
-  logo: '/assets/aistudio/logo-biabangoai_c3b0c9cd.png',
+  logo: '/assets/brand/logo-header.png',
+  logoFooter: '/assets/brand/logo-footer.png',
   heroBg: '/src/assets/images/hero_clinking_beer_1796719669750.jpg',
   spicyNoodles: '/src/assets/images/dish_spicy_noodles_beer_1796719671447.jpg',
   braisedSeafood: '/src/assets/images/dish_braised_seafood_1796719670184.jpg',
@@ -393,29 +394,83 @@ export const NEWS_STORIES: NewsStory[] = [
   },
 ];
 
-export const BRAND_AWARDS = [
+export interface BrandAwardSeed {
+  year: string;
+  sub: string;
+  label: string;
+  tone: 'crimson' | 'gold' | 'amber' | 'slate';
+  image: string;
+  title: Record<Language, string>;
+  caption: Record<Language, string>;
+}
+
+export const BRAND_AWARDS: BrandAwardSeed[] = [
   {
-    year: '2020-2026',
+    year: '2020–2026',
     sub: '7년 연속',
     label: '대한민국 프랜차이즈 대상',
     tone: 'crimson',
+    image: '/assets/certificates/cert-1.jpg',
+    title: {
+      VN: 'Thương hiệu Nhượng quyền Xuất sắc 7 năm liên tiếp',
+      EN: 'Korea Franchise Brand Award (7 Consecutive Years)',
+      CN: '韩国特许经营大奖（连续 7 年）',
+    },
+    caption: {
+      VN: 'Chứng nhận Thương hiệu Nhượng quyền tiêu biểu tại Hàn Quốc 7 năm liền (2020–2026).',
+      EN: 'Awarded Korea Franchise Brand of Excellence for 7 consecutive years from 2020 to 2026.',
+      CN: '连续七年（2020–2026）荣获大韩民国特许经营品牌大奖。',
+    },
   },
   {
     year: '2020',
     sub: 'BEST BRAND',
-    label: '올해의 우수 브랜드 대상',
+    label: '대한민국 우수 브랜드 대상',
     tone: 'gold',
+    image: '/assets/certificates/cert-2.jpg',
+    title: {
+      VN: 'Thương hiệu Xuất sắc của Năm 2020',
+      EN: 'Korea Best Brand Award 2020',
+      CN: '2020 韩国优秀品牌大奖',
+    },
+    caption: {
+      VN: 'Vinh danh Thương hiệu Xuất sắc hàng đầu ngành ẩm thực & đồ uống Hàn Quốc.',
+      EN: 'Recognized among Korea’s Best Brands in the food and beverage franchise sector.',
+      CN: '获评韩国餐饮连锁行业年度优秀品牌大奖。',
+    },
   },
   {
     year: '2020',
     sub: 'CUSTOMER SATISFACTION',
-    label: '소비자 만족 브랜드 1위',
+    label: '대한민국 소비자 만족 1위',
     tone: 'amber',
+    image: '/assets/certificates/cert-3.jpg',
+    title: {
+      VN: 'Thương hiệu Khách hàng Hài lòng Số 1',
+      EN: 'No.1 Customer Satisfaction Brand 2020',
+      CN: '2020 韩国消费者满意度第一品牌',
+    },
+    caption: {
+      VN: 'Xếp hạng Số 1 về mức độ hài lòng của thực khách trong hệ thống quán bia Hàn Quốc.',
+      EN: 'Ranked #1 in Korean Consumer Satisfaction across the casual beer-pub category.',
+      CN: '在韩式休闲啤酒屋类别中荣获消费者满意度第一名。',
+    },
   },
   {
     year: '2019',
     sub: 'KOREA FRANCHISE',
-    label: '한국프랜차이즈 산업발전',
+    label: '한국프랜차이즈 산업발전 공로상',
     tone: 'slate',
+    image: '/assets/certificates/cert-4.jpg',
+    title: {
+      VN: 'Giải thưởng Phát triển Ngành Nhượng quyền',
+      EN: 'Korea Franchise Industry Development Award',
+      CN: '韩国特许经营产业发展贡献奖',
+    },
+    caption: {
+      VN: 'Bằng khen đóng góp phát triển bền vững ngành nhượng quyền thương hiệu Hàn Quốc.',
+      EN: 'Official commendation for advancing Korea’s domestic and global franchise industry.',
+      CN: '表彰在推动韩国特许经营产业发展方面作出的杰出贡献。',
+    },
   },
 ];

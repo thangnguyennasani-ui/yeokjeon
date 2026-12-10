@@ -1,8 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MapPin, Phone, Mail, ExternalLink } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useContent } from '../context/ContentContext';
 import { MEDIA_ASSETS } from '../data/brandData';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface FooterProps {
   onNavigate: (to: string) => void;
@@ -12,6 +16,8 @@ interface FooterProps {
 export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => {
   const { t } = useLanguage();
   const { content } = useContent();
+  const footerRef = useRef<HTMLElement>(null);
+  const watermarkRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLButtonElement>(null);
   const [winked, setWinked] = useState(false);
 
@@ -31,6 +37,28 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
     return () => io.disconnect();
   }, []);
 
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || !footerRef.current || !watermarkRef.current) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        watermarkRef.current,
+        { y: 18 },
+        {
+          y: -18,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: footerRef.current,
+            start: 'top bottom',
+            end: 'bottom bottom',
+            scrub: true,
+          },
+        }
+      );
+    }, footerRef);
+    return () => ctx.revert();
+  }, []);
+
   const bubbles = [
     { left: '8%', size: 6, dur: '4.2s', delay: '0s' },
     { left: '19%', size: 9, dur: '5.1s', delay: '0.8s' },
@@ -45,7 +73,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
   const tel2 = content.settings.hotline2.replace(/\s+/g, '');
 
   return (
-    <footer className="relative bg-[#070707] text-white pt-14 pb-8 border-t border-white/10 overflow-hidden">
+    <footer
+      ref={footerRef}
+      className="relative bg-[#070707] text-white pt-14 pb-8 border-t border-white/10 overflow-hidden"
+    >
       {/* Beer-foam rising bubbles near top edge */}
       <div
         aria-hidden="true"
@@ -68,14 +99,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
         ))}
       </div>
 
-      {/* Subtle decorative glasses watermark texture */}
+      {/* Subtle decorative SINCE 1982 watermark texture */}
       <div
+        ref={watermarkRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-14 flex justify-center opacity-[0.04] select-none"
+        className="pointer-events-none absolute inset-x-0 bottom-10 sm:bottom-12 flex justify-center px-3 opacity-[0.045] select-none will-change-transform"
       >
-        <div className="flex gap-16 font-display font-black text-[120px] tracking-widest uppercase">
-          <span>HALMAEK</span>
-          <span>1982</span>
+        <div className="font-display font-black text-[clamp(3rem,11.5vw,8.5rem)] tracking-[0.14em] uppercase whitespace-nowrap leading-none text-center">
+          {t.footer.watermark || 'SINCE 1982'}
         </div>
       </div>
 
@@ -87,14 +118,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
               ref={logoRef}
               type="button"
               onClick={() => onNavigate('/')}
-              className={`inline-flex bg-white rounded-[8px] px-3.5 py-2 shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E60012] cursor-pointer ${
+              className={`inline-flex focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E60012] cursor-pointer ${
                 winked ? 'animate-grandma-wink' : ''
               }`}
             >
               <img
-                src={content.media.logo || MEDIA_ASSETS.logo}
-                alt={content.mediaAlts.logo || 'Yeokjeon Halmaek Bia Bà Ngoại Logo'}
-                className="h-11 w-auto object-contain"
+                src={content.media.logoFooter || MEDIA_ASSETS.logoFooter}
+                alt={content.mediaAlts.logoFooter || 'Yeokjeon Halmaek Bia Bà Ngoại Logo'}
+                className="h-16 w-auto object-contain"
                 referrerPolicy="no-referrer"
               />
             </button>

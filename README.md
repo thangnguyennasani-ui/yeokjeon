@@ -9,7 +9,7 @@
 - Truy cập trình quản trị tại đường dẫn ẩn `/admin` (không gắn liên kết ở giao diện công khai và đã chặn lập chỉ mục `noindex,nofollow`).
 
 ## 2. Lưu trữ dữ liệu (`data/content.json` & `/uploads`)
-- **`data/content.json`**: Nguồn dữ liệu duy nhất cho toàn bộ nội dung đa ngôn ngữ (VN/EN/CN), món ăn, câu chuyện, đối tác, cài đặt SEO và liên kết mạng xã hội. Tự động khởi tạo ở lần chạy đầu tiên.
+- **`data/content.json`**: Nguồn dữ liệu duy nhất cho toàn bộ nội dung đa ngôn ngữ (VN/EN/CN), món ăn, câu chuyện, thành tựu, cài đặt SEO và liên kết mạng xã hội. Tự động khởi tạo ở lần chạy đầu tiên.
 - **`/uploads`**: Lưu trữ toàn bộ hình ảnh/video do quản trị viên tải lên qua trình quản lý Media.
 - Nếu máy chủ ở chế độ chỉ đọc hoặc không kết nối được API, ứng dụng tự động dùng dữ liệu mặc định và cho phép lưu tạm trên trình duyệt (`localStorage`) kèm tính năng Export/Import JSON.
 

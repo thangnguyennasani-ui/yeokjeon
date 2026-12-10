@@ -21,6 +21,7 @@ export interface TranslationSchema {
     headingWhite: string;
     headingRed: string;
     description: string;
+    storeHighlight: string;
     menuCardEyebrow: string;
     menuCardTitle: string;
     menuCardDesc: string;
@@ -36,9 +37,9 @@ export interface TranslationSchema {
     cta: string;
     badgeTitle: string;
     badgeSub: string;
-    ratioLabel: string;
-    ratioKorean: string;
-    ratioVietnamese: string;
+    ratioLabel?: string;
+    ratioKorean?: string;
+    ratioVietnamese?: string;
     watchVideo: string;
     bestMenuTitle: string;
   };
@@ -46,18 +47,20 @@ export interface TranslationSchema {
     eyebrow: string;
     headingDark: string;
     headingWhite: string;
-    card1Title: string;
-    card1Desc: string;
-    card2Title: string;
-    card3Title: string;
-    card4Title: string;
-    card4Desc: string;
+    videoPlaceholder: string;
+    card1Title?: string;
+    card1Desc?: string;
+    card2Title?: string;
+    card3Title?: string;
+    card4Title?: string;
+    card4Desc?: string;
   };
   testimonials: {
     eyebrow: string;
     headingStart: string;
     headingRed: string;
     headingEnd: string;
+    ratingCaption: string;
     description: string;
     authorName: string;
     authorRole: string;
@@ -86,10 +89,15 @@ export interface TranslationSchema {
     readMore: string;
     closeModal: string;
   };
-  partners: {
+  achievements: {
     headingWhite: string;
     headingRed: string;
     description: string;
+    stat1Value: string;
+    stat1Label: string;
+    stat2Value: string;
+    stat2Label: string;
+    stat2Sub: string;
   };
   newsletter: {
     headingWhite: string;
@@ -102,6 +110,7 @@ export interface TranslationSchema {
   };
   footer: {
     tagline: string;
+    watermark: string;
     aboutTitle: string;
     aboutLinks: {
       story: string;
@@ -185,10 +194,10 @@ export interface TranslationSchema {
       rice: string;
       drinks: string;
     };
-    patentEyebrow: string;
-    patentHeading: string;
-    patentSub: string;
-    patentDesc: string;
+    patentEyebrow?: string;
+    patentHeading?: string;
+    patentSub?: string;
+    patentDesc?: string;
     dishOrderBtn: string;
     dishCloseBtn: string;
     priceNote: string;
@@ -216,6 +225,10 @@ export interface TranslationSchema {
       title: string;
       desc: string;
     }[];
+    patentEyebrow: string;
+    patentHeading: string;
+    patentSub: string;
+    patentDesc: string;
   };
   bookingPage: {
     eyebrow: string;
@@ -336,7 +349,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
     nav: {
       brand: 'THƯƠNG HIỆU',
       menu: 'MENU',
-      media: 'TRUYỀN THÔNG',
+      media: 'CẢM NHẬN',
       blog: 'BLOG',
       bookNow: 'Đặt bàn ngay',
     },
@@ -359,9 +372,10 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       headingWhite: 'CÂU CHUYỆN THƯƠNG HIỆU',
       headingRed: 'YEOKJEON HALMAEK',
       description:
-        'Một gian bếp ngay trước nhà ga đã tồn tại suốt 40 năm. Yeok Jeon bắt đầu ở Iksan, Hàn Quốc. Ngày nay, chuỗi nhà hàng này có hơn 1.000 cửa hàng, trong đó có 4 cửa hàng ở Indonesia.',
+        'Từ một gian bếp ngay trước nhà ga Iksan, Hàn Quốc tồn tại suốt 40 năm. Hiện nay, chuỗi nhà hàng Halmaek đã phát triển tới hơn 1000 cửa hàng trên toàn cầu, cửa hàng đầu tiên tại 138 Lê Lai, TP. Hồ Chí Minh, Việt Nam là cơ sở số 1056.',
+      storeHighlight: 'Đây là cửa hàng thứ 1056 trên toàn cầu và là cửa hàng đầu tiên tại Việt Nam.',
       menuCardEyebrow: 'MENU HALMAEK',
-      menuCardTitle: 'MÓN NHẮM ĐẬM VỊ HÀN',
+      menuCardTitle: 'MUST\nHAVE\nMUST\nTRY',
       menuCardDesc: 'Gọi vài món để cả bàn cùng chia sẻ, thêm một ly bia tuyết.',
       menuCardBtn: 'Xem thực đơn',
     },
@@ -370,34 +384,27 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       headingBottomWhite: 'KHÁC BIỆT TỪ',
       headingBottomRed: 'TỪNG GIỌT BIA',
       eyebrow: 'ORIGINAL ICE BEER',
-      title: 'LY LẠNH,\nBỌT MỊN',
+      title: 'BIA TUYẾT,\nĐỘC BẢN',
       description:
-        'Bia tươi được ủ dưới 0°C trong 48 giờ, rồi rót vào ly đã làm đông. Khi bia chạm thành ly, một lớp tinh thể đá mỏng hiện lên trên mặt bia.',
+        'Sở hữu nhiều bằng sáng chế liên quan đến bia tươi, Bia tươi được ủ trong 48 giờ, với nhiệt độ bia đạt -2°C với một lớp tinh thể đá mỏng hiện lên trên mặt bia. Cảm giác tươi mát mãnh liệt hòa quyện cùng đồ ấm nóng không thể tuyệt vời hơn.',
       cta: 'Khám phá bia tuyết',
       badgeTitle: 'BIA TUYẾT\n-2°C',
       badgeSub: 'Ủ LẠNH 48 GIỜ • LY ƯỚP LẠNH',
-      ratioLabel: 'THỰC ĐƠN HÀN · VIỆT',
-      ratioKorean: '60% MÓN HÀN',
-      ratioVietnamese: '40% MÓN VIỆT',
-      watchVideo: 'Xem video bia tuyết',
+      watchVideo: 'Xem Video Bia Tuyết',
       bestMenuTitle: 'BEST MENU CÙNG BIA TUYẾT',
     },
     experience: {
       eyebrow: 'BIA TUYẾT, MÓN NHẮM VÀ BẠN BÈ',
       headingDark: 'TRẢI NGHIỆM',
       headingWhite: 'HALMAEK',
-      card1Title: 'Thương hiệu Halmaek',
-      card1Desc: 'Câu chuyện bắt đầu trước ga Iksan.',
-      card2Title: 'Menu Halmaek',
-      card3Title: 'Nguyên liệu',
-      card4Title: 'Không gian Halmaek',
-      card4Desc: 'Ánh đèn ấm, bàn gỗ và chỗ ngồi cho cả nhóm.',
+      videoPlaceholder: 'Video đang cập nhật',
     },
     testimonials: {
       eyebrow: 'HALMAEK',
       headingStart: 'KHÁCH HÀNG CỦA',
       headingRed: 'HALMAEK',
       headingEnd: 'NÓI GÌ?',
+      ratingCaption: 'Dịch vụ 5 sao',
       description:
         'Chia sẻ cảm nhận của bạn về món ăn, không gian và những khoảnh khắc tại Halmaek Bia Bà Ngoại.',
       authorName: 'Thực khách tại Halmaek',
@@ -432,16 +439,21 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       readMore: 'Đọc câu chuyện',
       closeModal: 'Đóng bài viết',
     },
-    partners: {
-      headingWhite: 'ĐỐI TÁC',
+    achievements: {
+      headingWhite: 'THÀNH TỰU',
       headingRed: 'THƯƠNG HIỆU',
       description:
         'Yeokjeon Halmaek – Bia Bà Ngoại. Thương hiệu quán bia Hàn Quốc khởi nguồn từ Iksan năm 1982.',
+      stat1Value: '1000+',
+      stat1Label: 'CƠ SỞ TRÊN TOÀN CẦU',
+      stat2Value: '1056',
+      stat2Label: 'CƠ SỞ SỐ 1056',
+      stat2Sub: '138 Lê Lai, Tp. HCM Vietnam',
     },
     newsletter: {
       headingWhite: 'CHÚNG TÔI',
       headingRed: 'LẮNG NGHE BẠN',
-      subtitle: 'Lưu email quan tâm để nhận thông tin khai trương trong thời gian tới.',
+      subtitle: 'Hãy để lại email của bạn, để được cập nhật các chương trình ưu đãi hấp dẫn từ Halmaek!',
       placeholder: 'Email của bạn',
       submit: 'Gửi',
       success: 'Đã đăng ký nhận tin ưu đãi từ Halmaek Bia Bà Ngoại!',
@@ -450,6 +462,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
     footer: {
       tagline:
         'Một chút vị Hàn, một trời tình nhà ngoại. Nơi bia luôn lạnh, món luôn ngon và những cuộc vui luôn đáng nhớ.',
+      watermark: 'SINCE 1982',
       aboutTitle: 'Về chúng tôi',
       aboutLinks: {
         story: 'Câu chuyện Halmaek',
@@ -517,15 +530,15 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
     menuPage: {
       titleTop: 'HALMAEK, MÓN NGON',
       titleBottom: 'CHO',
-      titleHighlight: 'BỮA BIA',
+      titleHighlight: 'TIỆC BIA',
       bestEyebrow: 'TUYỂN CHỌN ĐẶC BIỆT',
-      bestTitle: 'BEST OF THE BEST',
+      bestTitle: 'MUST TRY MUST HAVE',
       bestDesc:
         'Những món được yêu thích nhất, được tuyển chọn từ thực đơn hàng tháng của Halmaek.',
-      pairingTitle1: 'Bữa ăn và ly bia',
-      pairingTitle2: 'hòa quyện cùng nhau',
+      pairingTitle1: 'BIA TUYẾT ĐỈNH CAO,',
+      pairingTitle2: 'MÓN NGON SIÊU CẤP',
       pairingDesc:
-        'Từ bữa chính đến những tăng sau, thực đơn nối tiếp tự nhiên để cả bàn ngồi lâu hơn và vui hơn.',
+        'Mang bản sắc nhậu chuẩn Hàn vào từng món ăn với hương vị đặc trưng riêng, dư vị khó cưỡng, không gian trải nghiệm đặc biệt kết nối mọi người gần nhau hơn.',
       menuEyebrow: 'THỰC ĐƠN ĐA DẠNG',
       menuHeadingWhite: 'THỰC ĐƠN',
       menuHeadingRed: 'HALMAEK',
@@ -538,11 +551,6 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
         rice: 'Cơm & món phụ',
         drinks: 'Bia Tuyết & Đồ uống',
       },
-      patentEyebrow: 'BIA TUYẾT – KHÁC BIỆT TỪ TỪNG GIỌT',
-      patentHeading: 'Bia lạnh, trước hết là Halmaek',
-      patentSub: 'Nhiều công nghệ ủ lạnh độc quyền',
-      patentDesc:
-        'Khoảnh khắc ngụm đầu tiên chạm môi, lớp bọt tuyết mát lạnh ở -2°C giữ trọn vị lúa mạch tươi ngon đến giọt cuối cùng, làm bừng sáng mọi cuộc vui bên bàn nhậu Hàn Quốc.',
       dishOrderBtn: 'Đặt bàn thưởng thức món này',
       dishCloseBtn: 'Đóng',
       priceNote: 'Giá tham khảo tại quán (chưa bao gồm VAT)',
@@ -550,7 +558,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
     aboutPage: {
       eyebrow: 'DI SẢN TỪ NĂM 1982 · IKSAN, HÀN QUỐC',
       headingWhite: 'CÂU CHUYỆN',
-      headingRed: 'YEOKJEON HALMAEK',
+      headingRed: '',
       lead: 'Bắt đầu từ một gian bếp nhỏ ấm áp ngay trước ga tàu Iksan suốt hơn 40 năm qua, Yeokjeon Halmaek mang tinh thần mến khách như nhà bà ngoại — nơi mỗi món nhắm đều đầy đặn để cả bàn cùng chia sẻ và mỗi ly bia đều lạnh buốt -2°C.',
       stats: {
         foundedYear: '1982',
@@ -587,7 +595,17 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
           title: 'Vươn tầm Đông Nam Á',
           desc: 'Khai trương thành công 4 cửa hàng tại Indonesia và mang trải nghiệm Korean Beer Pub chính thống đến TP. Hồ Chí Minh, Việt Nam.',
         },
+        {
+          year: '2026',
+          title: 'Cửa hàng thứ 1056 toàn cầu & đầu tiên tại Việt Nam',
+          desc: 'Lần đầu tiên có mặt tại Việt Nam, tiệm bia thứ 1056 toàn cầu.',
+        },
       ],
+      patentEyebrow: 'BIA TUYẾT – KHÁC BIỆT TỪ TỪNG GIỌT',
+      patentHeading: 'BIA TUYẾT -2°C, BÙNG NỔ CẢM XÚC',
+      patentSub: 'NHỜ CÔNG NGHỆ Ủ LẠNH BIA ĐỘC QUYỀN',
+      patentDesc:
+        'Khoảnh khắc ngụm đầu tiên chạm môi, lớp bọt tuyết mát lạnh ở -2°C giữ trọn vị lúa mạch tươi ngon đến giọt cuối cùng, làm bừng sáng mọi cuộc vui bên bàn nhậu Hàn Quốc.',
     },
     bookingPage: {
       eyebrow: 'HALMAEK · KOREAN TABLE',
@@ -738,7 +756,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
     nav: {
       brand: 'BRAND',
       menu: 'MENU',
-      media: 'MEDIA',
+      media: 'REVIEW',
       blog: 'BLOG',
       bookNow: 'Book a table',
     },
@@ -761,9 +779,10 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       headingWhite: 'THE BRAND STORY OF',
       headingRed: 'YEOKJEON HALMAEK',
       description:
-        'A kitchen right in front of the train station that has thrived for over 40 years. Yeokjeon began in Iksan, South Korea. Today, the brand operates more than 1,000 stores globally, including 4 locations in Indonesia.',
+        'From a small kitchen right in front of Iksan Station in South Korea, it has thrived for over 40 years. Today, the Halmaek chain has grown to more than 1,000 stores worldwide, and our first store in Vietnam at 138 Le Lai, Ho Chi Minh City is store No. 1056.',
+      storeHighlight: 'This is the 1,056th store worldwide and the very first one in Vietnam.',
       menuCardEyebrow: 'HALMAEK MENU',
-      menuCardTitle: 'BOLD KOREAN PUB PLATES',
+      menuCardTitle: 'MUST\nHAVE\nMUST\nTRY',
       menuCardDesc: 'Order a few plates to share with the table, paired with an icy mug of slush beer.',
       menuCardBtn: 'View menu',
     },
@@ -772,34 +791,27 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       headingBottomWhite: 'CRAFTED IN',
       headingBottomRed: 'EVERY SINGLE DROP',
       eyebrow: 'ORIGINAL ICE BEER',
-      title: 'FROSTED MUG,\nSNOWY FOAM',
+      title: 'ICE BEER,\nONE OF A KIND',
       description:
-        'Draft beer is aged below 0°C for 48 hours and poured into flash-frosted mugs. Upon contact, delicate ice crystals form a crisp snowy crown.',
+        'Holding multiple patents related to draft beer, our beer is aged for 48 hours and served at -2°C, with a thin layer of ice crystals forming on top. The intense freshness paired with hot, hearty dishes is simply unbeatable.',
       cta: 'Discover Ice Beer',
       badgeTitle: 'ICE BEER\n-2°C',
       badgeSub: '48H COLD AGED • FROSTED GLASS',
-      ratioLabel: 'KOREAN · VIETNAMESE MENU',
-      ratioKorean: '60% KOREAN',
-      ratioVietnamese: '40% VIETNAMESE',
-      watchVideo: 'Watch ice beer ritual',
+      watchVideo: 'Watch Ice Beer Video',
       bestMenuTitle: 'BEST PAIRINGS WITH ICE BEER',
     },
     experience: {
       eyebrow: 'ICE BEER, ANJU & GOOD COMPANY',
       headingDark: 'EXPERIENCE',
       headingWhite: 'HALMAEK',
-      card1Title: 'Halmaek Heritage',
-      card1Desc: 'The story that began in front of Iksan Station.',
-      card2Title: 'Halmaek Menu',
-      card3Title: 'Fresh Ingredients',
-      card4Title: 'Halmaek Space',
-      card4Desc: 'Warm amber lighting, oak tables, and cozy group booths.',
+      videoPlaceholder: 'Video coming soon',
     },
     testimonials: {
       eyebrow: 'HALMAEK',
       headingStart: 'WHAT OUR',
       headingRed: 'GUESTS',
       headingEnd: 'SAY?',
+      ratingCaption: '5-star service',
       description:
         'Share your thoughts on our dishes, pub atmosphere, and memorable evenings at Halmaek Bia Bà Ngoại.',
       authorName: 'Guest at Halmaek',
@@ -834,16 +846,21 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       readMore: 'Read story',
       closeModal: 'Close story',
     },
-    partners: {
+    achievements: {
       headingWhite: 'BRAND',
-      headingRed: 'PARTNERS & AWARDS',
+      headingRed: 'ACHIEVEMENTS',
       description:
         'Yeokjeon Halmaek – Grandma Beer. The iconic Korean beer pub born in Iksan in 1982.',
+      stat1Value: '1000+',
+      stat1Label: 'STORES WORLDWIDE',
+      stat2Value: '1056',
+      stat2Label: 'STORE NO. 1056',
+      stat2Sub: '138 Le Lai, Ho Chi Minh City, Vietnam',
     },
     newsletter: {
       headingWhite: 'WE ARE',
       headingRed: 'LISTENING',
-      subtitle: 'Leave your email to receive grand opening perks and seasonal updates.',
+      subtitle: 'Leave your email to get the latest special offers from Halmaek!',
       placeholder: 'Your email address',
       submit: 'Send',
       success: 'Thank you for subscribing to Halmaek Bia Bà Ngoại updates!',
@@ -852,6 +869,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
     footer: {
       tagline:
         'A touch of Korean soul, a table full of grandma’s warmth. Where the beer stays icy, the food stays bold, and every night feels unforgettable.',
+      watermark: 'SINCE 1982',
       aboutTitle: 'About Us',
       aboutLinks: {
         story: 'Halmaek Story',
@@ -919,15 +937,15 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
     menuPage: {
       titleTop: 'HALMAEK, GREAT FOOD',
       titleBottom: 'FOR',
-      titleHighlight: 'ICE BEER',
+      titleHighlight: 'BEER PARTIES',
       bestEyebrow: 'CHEF’S SELECTION',
-      bestTitle: 'BEST OF THE BEST',
+      bestTitle: 'MUST TRY MUST HAVE',
       bestDesc:
         'Our highest-rated crowd favorites curated from Halmaek’s monthly pub menu.',
-      pairingTitle1: 'Great plates and cold mugs',
-      pairingTitle2: 'crafted in harmony',
+      pairingTitle1: 'PREMIUM ICE BEER,',
+      pairingTitle2: 'SUPER DELICIOUS DISHES',
       pairingDesc:
-        'From hearty mains to late-night bites, the menu flows naturally so your table stays lively longer.',
+        'Bringing authentic Korean drinking culture into every dish, with distinctive flavors, an irresistible aftertaste and a special space that brings people closer together.',
       menuEyebrow: 'FULL SELECTION',
       menuHeadingWhite: 'HALMAEK',
       menuHeadingRed: 'MENU',
@@ -940,19 +958,14 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
         rice: 'Rice & Extras',
         drinks: 'Ice Beer & Drinks',
       },
-      patentEyebrow: 'ICE BEER – DIFFERENCE IN EVERY DROP',
-      patentHeading: 'When it comes to cold beer, it is Halmaek',
-      patentSub: 'Exclusive cold-aging brewing patents',
-      patentDesc:
-        'From the very first sip, our -2°C slush foam locks in crisp malt freshness down to the final drop, elevating every toast.',
       dishOrderBtn: 'Book table for this dish',
       dishCloseBtn: 'Close',
       priceNote: 'Reference pub price (excl. VAT)',
     },
     aboutPage: {
       eyebrow: 'HERITAGE SINCE 1982 · IKSAN, KOREA',
-      headingWhite: 'THE STORY OF',
-      headingRed: 'YEOKJEON HALMAEK',
+      headingWhite: 'THE STORY',
+      headingRed: '',
       lead: 'Born in a warm humble kitchen right outside Iksan Train Station over 40 years ago, Yeokjeon Halmaek embodies grandma’s generous table—abundant shared plates paired with signature -2°C Ice Beer.',
       stats: {
         foundedYear: '1982',
@@ -989,7 +1002,17 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
           title: 'Expanding Across Southeast Asia',
           desc: 'Launched 4 thriving locations in Indonesia and arrived in Ho Chi Minh City, Vietnam.',
         },
+        {
+          year: '2026',
+          title: '1,056th Global Store & First in Vietnam',
+          desc: 'Arrives in Vietnam for the first time: the 1,056th Yeokjeon store worldwide.',
+        },
       ],
+      patentEyebrow: 'ICE BEER – DIFFERENCE IN EVERY DROP',
+      patentHeading: 'ICE BEER -2°C, BURSTING WITH EMOTION',
+      patentSub: 'THANKS TO OUR EXCLUSIVE COLD-AGING TECHNOLOGY',
+      patentDesc:
+        'From the very first sip, our -2°C slush foam locks in crisp malt freshness down to the final drop, elevating every toast.',
     },
     bookingPage: {
       eyebrow: 'HALMAEK · KOREAN TABLE',
@@ -1140,7 +1163,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
     nav: {
       brand: '品牌故事',
       menu: '精选菜单',
-      media: '品牌动态',
+      media: '评价',
       blog: '故事专栏',
       bookNow: '立即订座',
     },
@@ -1163,9 +1186,10 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       headingWhite: '品牌故事',
       headingRed: 'YEOKJEON HALMAEK',
       description:
-        '始于火车站前历经四十载的小厨房。驿前外婆啤酒（Yeokjeon Halmaek）创立于韩国益山，如今已在全球拥有超过 1,000 家门店，其中包括印尼 4 家门店。',
+        '从韩国益山火车站前的一间小厨房起步，已走过四十余载。如今 Halmaek 在全球拥有超过 1000 家门店，位于胡志明市黎来街 138 号的越南首店，正是全球第 1056 家门店。',
+      storeHighlight: '这是全球第 1056 家门店，也是越南的第一家门店。',
       menuCardEyebrow: 'HALMAEK 菜单',
-      menuCardTitle: '地道韩式下酒菜',
+      menuCardTitle: 'MUST\nHAVE\nMUST\nTRY',
       menuCardDesc: '点上几道共享美食，搭配一杯冰沙生啤，尽享微醺时光。',
       menuCardBtn: '查看菜单',
     },
@@ -1174,34 +1198,27 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       headingBottomWhite: '匠心凝于',
       headingBottomRed: '每一滴酒液',
       eyebrow: 'ORIGINAL ICE BEER',
-      title: '冰镇酒杯，\n绵密雪沫',
+      title: '雪花冰啤，\n独一无二',
       description:
-        '鲜啤在 0°C 以下低温熟成 48 小时，倒入预先急冻的厚壁玻璃杯中，酒液触壁瞬间凝结出细腻冰晶雪沫。',
+        '拥有多项与鲜啤相关的专利，啤酒经 48 小时低温熟成，酒温达 -2°C，酒面浮现一层薄薄的冰晶。极致清爽的口感与热腾腾的美食相融，再美妙不过。',
       cta: '探索雪花冰啤',
       badgeTitle: '雪花冰啤\n-2°C',
       badgeSub: '48小时低温熟成 • 急冻酒杯',
-      ratioLabel: '韩式 · 越式风味菜单',
-      ratioKorean: '60% 韩式佳肴',
-      ratioVietnamese: '40% 越式风味',
-      watchVideo: '观看倒酒视频',
+      watchVideo: '观看雪花冰啤视频',
       bestMenuTitle: '冰啤绝配人气菜单',
     },
     experience: {
       eyebrow: '雪花冰啤、美食与好友相聚',
       headingDark: '探索体验',
       headingWhite: 'HALMAEK',
-      card1Title: 'Halmaek 品牌传承',
-      card1Desc: '始于益山火车站前的四十年故事。',
-      card2Title: 'Halmaek 菜单',
-      card3Title: '严选食材',
-      card4Title: 'Halmaek 空间',
-      card4Desc: '暖黄灯光、木质餐桌与舒适多人卡座。',
+      videoPlaceholder: '视频更新中',
     },
     testimonials: {
       eyebrow: 'HALMAEK',
       headingStart: '听听',
       headingRed: 'Halmaek 食客',
       headingEnd: '怎么说？',
+      ratingCaption: '五星服务',
       description:
         '分享您在 Halmaek 外婆啤酒馆的美食体验、氛围感受与欢乐瞬间。',
       authorName: 'Halmaek 食客',
@@ -1234,15 +1251,20 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       readMore: '阅读全文',
       closeModal: '关闭文章',
     },
-    partners: {
-      headingWhite: '品牌荣誉与',
-      headingRed: '合作伙伴',
+    achievements: {
+      headingWhite: '品牌',
+      headingRed: '成就',
       description: 'Yeokjeon Halmaek – 源自 1982 年韩国益山的知名韩式啤酒屋品牌。',
+      stat1Value: '1000+',
+      stat1Label: '全球门店',
+      stat2Value: '1056',
+      stat2Label: '第 1056 家门店',
+      stat2Sub: '越南胡志明市黎来街 138 号',
     },
     newsletter: {
       headingWhite: '我们',
       headingRed: '倾听您的声音',
-      subtitle: '留下您的邮箱，第一时间获取新店开业与专属礼遇资讯。',
+      subtitle: '留下您的邮箱，及时获取 Halmaek 的精彩优惠活动！',
       placeholder: '您的电子邮箱',
       submit: '发送',
       success: '订阅成功！感谢关注 Halmaek 外婆啤酒馆。',
@@ -1251,6 +1273,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
     footer: {
       tagline:
         '一缕韩式风味，满桌外婆温情。在这里，啤酒永远冰爽，美食永远地道，欢聚永远难忘。',
+      watermark: 'SINCE 1982',
       aboutTitle: '关于我们',
       aboutLinks: {
         story: 'Halmaek 品牌故事',
@@ -1317,13 +1340,13 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
     menuPage: {
       titleTop: 'HALMAEK 严选美味',
       titleBottom: '敬',
-      titleHighlight: '冰爽举杯',
+      titleHighlight: '啤酒聚会',
       bestEyebrow: '主厨推荐',
-      bestTitle: 'BEST OF THE BEST',
+      bestTitle: 'MUST TRY MUST HAVE',
       bestDesc: '精选 Halmaek 每月人气最高、最受食客喜爱的招牌美味。',
-      pairingTitle1: '地道美食与冰镇啤酒',
-      pairingTitle2: '完美相融',
-      pairingDesc: '从丰盛主菜到深夜小食，菜品节奏自然衔接，让整桌欢聚更尽兴。',
+      pairingTitle1: '顶级雪花冰啤，',
+      pairingTitle2: '超赞美味佳肴',
+      pairingDesc: '将地道韩式酒馆文化融入每一道菜，独特风味、令人难忘的回味，以及拉近彼此距离的特别空间。',
       menuEyebrow: '丰富选择',
       menuHeadingWhite: 'HALMAEK',
       menuHeadingRed: '招牌菜单',
@@ -1336,11 +1359,6 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
         rice: '米饭主食',
         drinks: '冰啤与饮品',
       },
-      patentEyebrow: '雪花冰啤 – 每一滴都与众不同',
-      patentHeading: '冰爽啤酒，首选 Halmaek',
-      patentSub: '多项独家低温熟成专利技术',
-      patentDesc:
-        '第一口轻触双唇，-2°C 绵密雪沫将鲜麦香气锁至最后一口，点亮每一次韩式欢聚时刻。',
       dishOrderBtn: '订座品尝此菜品',
       dishCloseBtn: '关闭',
       priceNote: '门店参考价（未含增值税）',
@@ -1348,7 +1366,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
     aboutPage: {
       eyebrow: '1982 年传承至今 · 韩国益山',
       headingWhite: '品牌故事',
-      headingRed: 'YEOKJEON HALMAEK',
+      headingRed: '',
       lead: '四十余年前始于韩国益山火车站前的温暖小厨，Yeokjeon Halmaek 秉持外婆般的待客之道——分量十足的共享佳肴与招牌 -2°C 雪花冰啤。',
       stats: {
         foundedYear: '1982',
@@ -1385,7 +1403,17 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
           title: '迈向东南亚版图',
           desc: '在印尼成功开设 4 家门店，并正式登陆越南胡志明市。',
         },
+        {
+          year: '2026',
+          title: '全球第 1056 家门店 · 越南首店',
+          desc: '首次登陆越南，全球第 1056 家门店。',
+        },
       ],
+      patentEyebrow: '雪花冰啤 – 每一滴都与众不同',
+      patentHeading: '雪花冰啤 -2°C，点燃情绪',
+      patentSub: '源自独家低温熟成技术',
+      patentDesc:
+        '第一口轻触双唇，-2°C 绵密雪沫将鲜麦香气锁至最后一口，点亮每一次韩式欢聚时刻。',
     },
     bookingPage: {
       eyebrow: 'HALMAEK · KOREAN TABLE',

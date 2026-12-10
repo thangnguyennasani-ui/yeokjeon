@@ -1,3 +1,4 @@
+import { HangulWordmark } from './HangulWordmark';
 import React, { useRef, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { MotionTitle } from './MotionTitle';
@@ -59,9 +60,10 @@ export const CtaBanner: React.FC<CtaBannerProps> = ({ onNavigate, onOpenBooking 
         aria-hidden="true"
         className="cta-bg-korean pointer-events-none absolute inset-x-0 -bottom-4 flex justify-center items-end select-none overflow-hidden"
       >
-        <span className="font-kr font-black text-[clamp(3.5rem,10vw,9.5rem)] leading-none text-white/[0.11] whitespace-nowrap tracking-tight">
-          할마크 할머니 맥주
-        </span>
+        <HangulWordmark
+          variant="solid"
+          className="w-[min(94vw,1240px)] h-auto text-white/[0.11] translate-y-[6%]"
+        />
       </div>
 
       <div

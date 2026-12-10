@@ -159,9 +159,9 @@ export const AdminMenuTab: React.FC<AdminMenuTabProps> = ({
         </div>
       </CollapsibleCard>
 
-      {/* 2. Best of the Best 3D Carousel (5-12 images) */}
+      {/* 2. MUST TRY MUST HAVE 3D Carousel (5-12 images) */}
       <CollapsibleCard
-        title="2. Carousel 3D 'Best of the Best' (5–12 mục)"
+        title="2. Carousel 3D 'MUST TRY MUST HAVE' (5–12 mục)"
         subtitle="Hiển thị dạng trụ xoay 3D trên desktop và trượt ngang trên di động"
       >
         <div className="space-y-3">
@@ -372,56 +372,9 @@ export const AdminMenuTab: React.FC<AdminMenuTabProps> = ({
         />
       </CollapsibleCard>
 
-      {/* 4. Patent / Ice-beer feature cards (4 items) */}
-      <CollapsibleCard title="4. Công nghệ ủ lạnh độc quyền (4 thẻ tính năng)">
-        <div className="space-y-3">
-          {draft.menuConfig.patentFeatures.map((pat, idx) => (
-            <div
-              key={pat.id}
-              className="bg-[#1A1A1A] border border-white/10 rounded-[8px] p-3.5 space-y-3"
-            >
-              <span className="text-xs font-bold text-[#E60012]">Tính năng #{idx + 1}</span>
-              <ImageSlot
-                label="Ảnh minh họa"
-                url={pat.image}
-                defaultUrl={MEDIA_ASSETS.signatureMugs}
-                onChangeUrl={(u) =>
-                  updateDraft((prev) => ({
-                    ...prev,
-                    menuConfig: {
-                      ...prev.menuConfig,
-                      patentFeatures: prev.menuConfig.patentFeatures.map((p) =>
-                        p.id === pat.id ? { ...p, image: u } : p
-                      ),
-                    },
-                  }))
-                }
-                onNotify={onNotify}
-                serverStorageWritable={serverStorageWritable}
-              />
-              <TriLangField
-                label="Tiêu đề"
-                values={pat.title}
-                onChange={(l, v) =>
-                  updateDraft((prev) => ({
-                    ...prev,
-                    menuConfig: {
-                      ...prev.menuConfig,
-                      patentFeatures: prev.menuConfig.patentFeatures.map((p) =>
-                        p.id === pat.id ? { ...p, title: { ...p.title, [l]: v } } : p
-                      ),
-                    },
-                  }))
-                }
-              />
-            </div>
-          ))}
-        </div>
-      </CollapsibleCard>
-
-      {/* 5. DISHES CRUD */}
+      {/* 4. DISHES CRUD */}
       <CollapsibleCard
-        title={`5. Danh sách Món ăn & Đồ uống (${draft.dishes.length} món)`}
+        title={`4. Danh sách Món ăn & Đồ uống (${draft.dishes.length} món)`}
         subtitle="Kéo thả để sắp xếp thứ tự, bật/tắt Best Seller, ẩn món hoặc chỉnh sửa chi tiết"
         defaultOpen
       >

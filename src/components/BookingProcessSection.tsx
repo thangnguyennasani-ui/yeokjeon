@@ -195,33 +195,6 @@ export const BookingProcessSection: React.FC<BookingProcessSectionProps> = ({
                 lines={[{ segments: [{ text: processCopy.title }] }]}
                 className="font-black text-3xl sm:text-4xl md:text-[42px] tracking-tight text-white uppercase leading-[1.08]"
               />
-              <svg
-                viewBox="0 0 240 14"
-                fill="none"
-                aria-hidden="true"
-                className="w-40 sm:w-48 h-3 mt-1.5"
-              >
-                <motion.path
-                  d="M12 8 C70 5, 136 11, 184 7"
-                  stroke="#E60012"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                  initial={prefersReducedMotion ? { pathLength: 1 } : { pathLength: 0 }}
-                  whileInView={{ pathLength: 1 }}
-                  viewport={{ once: true, amount: 0.4 }}
-                  transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                />
-                <motion.circle
-                  cx="202"
-                  cy="8"
-                  r="2.5"
-                  fill="#E60012"
-                  initial={prefersReducedMotion ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }}
-                  whileInView={{ scale: 1, opacity: 1 }}
-                  viewport={{ once: true, amount: 0.4 }}
-                  transition={{ delay: 0.45 }}
-                />
-              </svg>
             </div>
             <p className="mt-3 text-sm text-[#B8B8B8] leading-relaxed">
               {processCopy.subtitle}
@@ -335,23 +308,6 @@ export const BookingProcessSection: React.FC<BookingProcessSectionProps> = ({
                 lines={[{ segments: [{ text: cancelCopy.title }] }]}
                 className="font-black text-3xl sm:text-4xl md:text-[42px] tracking-tight text-white uppercase leading-[1.08]"
               />
-              <svg
-                viewBox="0 0 240 14"
-                fill="none"
-                aria-hidden="true"
-                className="w-40 sm:w-48 h-3 mt-1.5"
-              >
-                <motion.path
-                  d="M12 8 C72 5, 138 11, 188 7"
-                  stroke="#E60012"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                  initial={prefersReducedMotion ? { pathLength: 1 } : { pathLength: 0 }}
-                  whileInView={{ pathLength: 1 }}
-                  viewport={{ once: true, amount: 0.4 }}
-                  transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                />
-              </svg>
             </div>
             <p className="mt-3 text-sm text-[#B8B8B8] leading-relaxed">
               {cancelCopy.subtitle}

@@ -249,7 +249,13 @@ export const AdminHomeTab: React.FC<AdminHomeTabProps> = ({
           onChange={(l, v) => setI18n('story', 'description', l, v)}
         />
         <TriLangField
+          label="Dải pill nổi bật (1056 cửa hàng toàn cầu)"
+          values={getTri('story', 'storeHighlight')}
+          onChange={(l, v) => setI18n('story', 'storeHighlight', l, v)}
+        />
+        <TriLangField
           label="Thẻ đỏ – Tiêu đề"
+          multiline
           showMarkupHint
           values={getTri('story', 'menuCardTitle')}
           onChange={(l, v) => setI18n('story', 'menuCardTitle', l, v)}
@@ -337,8 +343,8 @@ export const AdminHomeTab: React.FC<AdminHomeTabProps> = ({
         />
       </CollapsibleCard>
 
-      {/* 5. TRẢI NGHIỆM HALMAEK */}
-      <CollapsibleCard title="5. Trải nghiệm Halmaek (Bento 4 thẻ)">
+      {/* 5. TRẢI NGHIỆM HALMAEK (Video 16:9) */}
+      <CollapsibleCard title="5. Trải nghiệm Halmaek (Video 16:9)">
         <TriLangField
           label="Eyebrow"
           values={getTri('experience', 'eyebrow')}
@@ -354,80 +360,88 @@ export const AdminHomeTab: React.FC<AdminHomeTabProps> = ({
           values={getTri('experience', 'headingWhite')}
           onChange={(l, v) => setI18n('experience', 'headingWhite', l, v)}
         />
-        <TriLangField
-          label="Thẻ 1 – Tiêu đề"
-          values={getTri('experience', 'card1Title')}
-          onChange={(l, v) => setI18n('experience', 'card1Title', l, v)}
-        />
-        <TriLangField
-          label="Thẻ 1 – Mô tả"
-          values={getTri('experience', 'card1Desc')}
-          onChange={(l, v) => setI18n('experience', 'card1Desc', l, v)}
-        />
+
         <ImageSlot
-          label="Ảnh Thẻ 1 (Trái lớn)"
-          url={draft.media.expCard1}
-          alt={draft.mediaAlts.expCard1}
-          defaultUrl={MEDIA_ASSETS.heroBg}
-          onChangeUrl={(u) => setMedia('expCard1', u)}
-          onChangeAlt={(a) => setAlt('expCard1', a)}
+          mode="video"
+          label="Video Trải nghiệm (.mp4 / .webm hoặc link YouTube / Vimeo)"
+          hint="Nên dùng video dưới 50MB, hoặc dán link YouTube"
+          url={draft.experienceVideo?.videoUrl || ''}
+          defaultUrl=""
+          onChangeUrl={(u) =>
+            updateDraft((prev) => ({
+              ...prev,
+              experienceVideo: {
+                ...(prev.experienceVideo || {
+                  videoUrl: '',
+                  posterUrl: MEDIA_ASSETS.pubInterior,
+                  caption: { VN: '', EN: '', CN: '' },
+                }),
+                videoUrl: u,
+              },
+            }))
+          }
           onNotify={onNotify}
           serverStorageWritable={serverStorageWritable}
         />
-        <TriLangField
-          label="Thẻ 2 – Tiêu đề (Menu Halmaek)"
-          values={getTri('experience', 'card2Title')}
-          onChange={(l, v) => setI18n('experience', 'card2Title', l, v)}
-        />
+
         <ImageSlot
-          label="Ảnh Thẻ 2"
-          url={draft.media.expCard2}
-          alt={draft.mediaAlts.expCard2}
-          defaultUrl={MEDIA_ASSETS.spicyNoodles}
-          onChangeUrl={(u) => setMedia('expCard2', u)}
-          onChangeAlt={(a) => setAlt('expCard2', a)}
-          onNotify={onNotify}
-          serverStorageWritable={serverStorageWritable}
-        />
-        <TriLangField
-          label="Thẻ 3 – Tiêu đề (Nguyên liệu)"
-          values={getTri('experience', 'card3Title')}
-          onChange={(l, v) => setI18n('experience', 'card3Title', l, v)}
-        />
-        <ImageSlot
-          label="Ảnh Thẻ 3"
-          url={draft.media.expCard3}
-          alt={draft.mediaAlts.expCard3}
-          defaultUrl={MEDIA_ASSETS.crispyChicken}
-          onChangeUrl={(u) => setMedia('expCard3', u)}
-          onChangeAlt={(a) => setAlt('expCard3', a)}
-          onNotify={onNotify}
-          serverStorageWritable={serverStorageWritable}
-        />
-        <TriLangField
-          label="Thẻ 4 – Tiêu đề (Không gian)"
-          values={getTri('experience', 'card4Title')}
-          onChange={(l, v) => setI18n('experience', 'card4Title', l, v)}
-        />
-        <TriLangField
-          label="Thẻ 4 – Mô tả"
-          values={getTri('experience', 'card4Desc')}
-          onChange={(l, v) => setI18n('experience', 'card4Desc', l, v)}
-        />
-        <ImageSlot
-          label="Ảnh Thẻ 4 (Không gian rộng)"
-          url={draft.media.expCard4}
-          alt={draft.mediaAlts.expCard4}
+          label="Ảnh bìa Poster Video (hiện khi chưa phát hoặc làm thumbnail)"
+          url={draft.experienceVideo?.posterUrl || MEDIA_ASSETS.pubInterior}
           defaultUrl={MEDIA_ASSETS.pubInterior}
-          onChangeUrl={(u) => setMedia('expCard4', u)}
-          onChangeAlt={(a) => setAlt('expCard4', a)}
+          onChangeUrl={(u) =>
+            updateDraft((prev) => ({
+              ...prev,
+              experienceVideo: {
+                ...(prev.experienceVideo || {
+                  videoUrl: '',
+                  posterUrl: MEDIA_ASSETS.pubInterior,
+                  caption: { VN: '', EN: '', CN: '' },
+                }),
+                posterUrl: u,
+              },
+            }))
+          }
           onNotify={onNotify}
           serverStorageWritable={serverStorageWritable}
+        />
+
+        <TriLangField
+          label="Chú thích dưới video (tùy chọn)"
+          values={
+            draft.experienceVideo?.caption || { VN: '', EN: '', CN: '' }
+          }
+          onChange={(l, v) =>
+            updateDraft((prev) => ({
+              ...prev,
+              experienceVideo: {
+                ...(prev.experienceVideo || {
+                  videoUrl: '',
+                  posterUrl: MEDIA_ASSETS.pubInterior,
+                  caption: { VN: '', EN: '', CN: '' },
+                }),
+                caption: {
+                  ...(prev.experienceVideo?.caption || { VN: '', EN: '', CN: '' }),
+                  [l]: v,
+                },
+              },
+            }))
+          }
+        />
+
+        <TriLangField
+          label="Chữ hiển thị khi chưa gắn Video"
+          values={getTri('experience', 'videoPlaceholder')}
+          onChange={(l, v) => setI18n('experience', 'videoPlaceholder', l, v)}
         />
       </CollapsibleCard>
 
       {/* 6. TESTIMONIALS */}
       <CollapsibleCard title="6. Đánh giá khách hàng">
+        <TriLangField
+          label="Chú thích bên cạnh 5 sao vàng"
+          values={getTri('testimonials', 'ratingCaption')}
+          onChange={(l, v) => setI18n('testimonials', 'ratingCaption', l, v)}
+        />
         <TriLangField
           label="Mô tả mục đánh giá"
           multiline
@@ -692,14 +706,63 @@ export const AdminHomeTab: React.FC<AdminHomeTabProps> = ({
         </div>
       </CollapsibleCard>
 
-      {/* 9. PARTNERS / AWARDS */}
-      <CollapsibleCard title="9. Đối tác & Giải thưởng">
+      {/* 9. ACHIEVEMENTS / CERTIFICATES */}
+      <CollapsibleCard title="9. Thành tựu thương hiệu (Chứng nhận & Giải thưởng)">
         <TriLangField
-          label="Mô tả đối tác"
-          multiline
-          values={getTri('partners', 'description')}
-          onChange={(l, v) => setI18n('partners', 'description', l, v)}
+          label="Tiêu đề phần Trắng"
+          values={getTri('achievements', 'headingWhite')}
+          onChange={(l, v) => setI18n('achievements', 'headingWhite', l, v)}
         />
+        <TriLangField
+          label="Tiêu đề phần Đỏ"
+          values={getTri('achievements', 'headingRed')}
+          onChange={(l, v) => setI18n('achievements', 'headingRed', l, v)}
+        />
+        <TriLangField
+          label="Mô tả thành tựu thương hiệu"
+          multiline
+          values={getTri('achievements', 'description')}
+          onChange={(l, v) => setI18n('achievements', 'description', l, v)}
+        />
+        <TriLangField
+          label="Số liệu 1 – con số (VD: 1000+)"
+          values={getTri('achievements', 'stat1Value')}
+          onChange={(l, v) => setI18n('achievements', 'stat1Value', l, v)}
+        />
+        <TriLangField
+          label="Số liệu 1 – nhãn (VD: CƠ SỞ TRÊN TOÀN CẦU)"
+          values={getTri('achievements', 'stat1Label')}
+          onChange={(l, v) => setI18n('achievements', 'stat1Label', l, v)}
+        />
+        <TriLangField
+          label="Số liệu 2 – con số (VD: 1056)"
+          values={getTri('achievements', 'stat2Value')}
+          onChange={(l, v) => setI18n('achievements', 'stat2Value', l, v)}
+        />
+        <TriLangField
+          label="Số liệu 2 – nhãn (VD: CƠ SỞ SỐ 1056)"
+          values={getTri('achievements', 'stat2Label')}
+          onChange={(l, v) => setI18n('achievements', 'stat2Label', l, v)}
+        />
+        <TriLangField
+          label="Số liệu 2 – dòng phụ (địa chỉ)"
+          values={getTri('achievements', 'stat2Sub')}
+          onChange={(l, v) => setI18n('achievements', 'stat2Sub', l, v)}
+        />
+        <label className="inline-flex items-center gap-2 text-xs font-bold text-white cursor-pointer">
+          <input
+            type="checkbox"
+            checked={Boolean(draft.settings.showCertificates)}
+            onChange={(e) =>
+              updateDraft((prev) => ({
+                ...prev,
+                settings: { ...prev.settings, showCertificates: e.target.checked },
+              }))
+            }
+            className="accent-[#E60012]"
+          />
+          <span>Hiện thêm dãy ảnh chứng nhận bên dưới số liệu (mặc định tắt – đúng theo thiết kế)</span>
+        </label>
         <div className="space-y-3">
           {draft.awards.map((award, idx) => (
             <div
@@ -707,68 +770,147 @@ export const AdminHomeTab: React.FC<AdminHomeTabProps> = ({
               className="bg-[#1A1A1A] border border-white/10 rounded-[8px] p-3.5 space-y-3"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#E60012]">Huy hiệu #{idx + 1}</span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    updateDraft((prev) => ({
-                      ...prev,
-                      awards: prev.awards.filter((a) => a.id !== award.id),
-                    }))
-                  }
-                  className="text-xs text-[#B8B8B8] hover:text-[#E60012] cursor-pointer"
-                >
-                  Xóa
-                </button>
+                <span className="text-xs font-bold text-[#E60012]">Chứng nhận #{idx + 1}</span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (idx === 0) return;
+                      updateDraft((prev) => {
+                        const next = [...prev.awards];
+                        [next[idx], next[idx - 1]] = [next[idx - 1], next[idx]];
+                        return { ...prev, awards: next };
+                      });
+                    }}
+                    className="p-1 text-[#B8B8B8] hover:text-white cursor-pointer"
+                    title="Lên"
+                  >
+                    <ArrowUp className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (idx === draft.awards.length - 1) return;
+                      updateDraft((prev) => {
+                        const next = [...prev.awards];
+                        [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
+                        return { ...prev, awards: next };
+                      });
+                    }}
+                    className="p-1 text-[#B8B8B8] hover:text-white cursor-pointer"
+                    title="Xuống"
+                  >
+                    <ArrowDown className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateDraft((prev) => ({
+                        ...prev,
+                        awards: prev.awards.filter((a) => a.id !== award.id),
+                      }))
+                    }
+                    className="p-1 text-[#B8B8B8] hover:text-[#E60012] cursor-pointer"
+                    title="Xóa"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <input
-                  type="text"
-                  value={award.year}
-                  placeholder="Năm (VD: 2020-2026)"
-                  onChange={(e) =>
-                    updateDraft((prev) => ({
-                      ...prev,
-                      awards: prev.awards.map((a) =>
-                        a.id === award.id ? { ...a, year: e.target.value } : a
-                      ),
-                    }))
-                  }
-                  className="bg-[#121212] border border-white/15 rounded-[5px] px-3 py-1.5 text-xs text-white"
-                />
-                <input
-                  type="text"
-                  value={award.sub}
-                  placeholder="Nhãn phụ"
-                  onChange={(e) =>
-                    updateDraft((prev) => ({
-                      ...prev,
-                      awards: prev.awards.map((a) =>
-                        a.id === award.id ? { ...a, sub: e.target.value } : a
-                      ),
-                    }))
-                  }
-                  className="bg-[#121212] border border-white/15 rounded-[5px] px-3 py-1.5 text-xs text-white"
-                />
-                <input
-                  type="text"
-                  value={award.label}
-                  placeholder="Tên giải thưởng"
-                  onChange={(e) =>
-                    updateDraft((prev) => ({
-                      ...prev,
-                      awards: prev.awards.map((a) =>
-                        a.id === award.id ? { ...a, label: e.target.value } : a
-                      ),
-                    }))
-                  }
-                  className="bg-[#121212] border border-white/15 rounded-[5px] px-3 py-1.5 text-xs text-white"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-[10px] text-[#8E8E8E] mb-1">Năm</label>
+                  <input
+                    type="text"
+                    value={award.year}
+                    placeholder="Năm (VD: 2024)"
+                    onChange={(e) =>
+                      updateDraft((prev) => ({
+                        ...prev,
+                        awards: prev.awards.map((a) =>
+                          a.id === award.id ? { ...a, year: e.target.value } : a
+                        ),
+                      }))
+                    }
+                    className="w-full bg-[#121212] border border-white/15 rounded-[5px] px-3 py-1.5 text-xs text-white tabular-nums"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] text-[#8E8E8E] mb-1">
+                    Nhãn ngắn (Alt / Dự phòng)
+                  </label>
+                  <input
+                    type="text"
+                    value={award.label}
+                    placeholder="Tên giải thưởng"
+                    onChange={(e) =>
+                      updateDraft((prev) => ({
+                        ...prev,
+                        awards: prev.awards.map((a) =>
+                          a.id === award.id ? { ...a, label: e.target.value } : a
+                        ),
+                      }))
+                    }
+                    className="w-full bg-[#121212] border border-white/15 rounded-[5px] px-3 py-1.5 text-xs text-white"
+                  />
+                </div>
               </div>
+              <TriLangField
+                label="Tiêu đề chứng nhận (VN / EN / CN)"
+                values={
+                  award.title || {
+                    VN: award.label,
+                    EN: award.label,
+                    CN: award.label,
+                  }
+                }
+                onChange={(l, v) =>
+                  updateDraft((prev) => ({
+                    ...prev,
+                    awards: prev.awards.map((a) =>
+                      a.id === award.id
+                        ? {
+                            ...a,
+                            title: {
+                              ...(a.title || { VN: a.label, EN: a.label, CN: a.label }),
+                              [l]: v,
+                            },
+                          }
+                        : a
+                    ),
+                  }))
+                }
+              />
+              <TriLangField
+                label="Chú thích tổ chức trao giải (VN / EN / CN)"
+                values={
+                  award.caption || {
+                    VN: award.sub,
+                    EN: award.sub,
+                    CN: award.sub,
+                  }
+                }
+                onChange={(l, v) =>
+                  updateDraft((prev) => ({
+                    ...prev,
+                    awards: prev.awards.map((a) =>
+                      a.id === award.id
+                        ? {
+                            ...a,
+                            caption: {
+                              ...(a.caption || { VN: a.sub, EN: a.sub, CN: a.sub }),
+                              [l]: v,
+                            },
+                          }
+                        : a
+                    ),
+                  }))
+                }
+              />
               <ImageSlot
-                label="Ảnh huy hiệu riêng (tuỳ chọn)"
+                label="Ảnh bằng khen / chứng nhận (Khuyến nghị tỷ lệ dọc 3:4)"
                 url={award.image || ''}
-                defaultUrl=""
+                defaultUrl={`/assets/certificates/cert-${Math.min(4, idx + 1)}.jpg`}
                 onChangeUrl={(u) =>
                   updateDraft((prev) => ({
                     ...prev,
@@ -794,8 +936,18 @@ export const AdminHomeTab: React.FC<AdminHomeTabProps> = ({
                     year: '2026',
                     sub: 'BRAND AWARD',
                     label: 'Giải thưởng Thương hiệu',
+                    title: {
+                      VN: 'Giải thưởng Thương hiệu',
+                      EN: 'Brand Achievement Award',
+                      CN: '品牌荣誉奖项',
+                    },
+                    caption: {
+                      VN: 'Chứng nhận danh giá của Yeokjeon Halmaek 1982',
+                      EN: 'Official recognition of Yeokjeon Halmaek 1982',
+                      CN: '驿前奶奶啤酒 1982 官方认证',
+                    },
                     tone: 'crimson',
-                    image: '',
+                    image: '/assets/certificates/cert-1.jpg',
                   },
                 ],
               }))
@@ -803,7 +955,7 @@ export const AdminHomeTab: React.FC<AdminHomeTabProps> = ({
             className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3.5 py-2 rounded-[5px] cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Thêm giải thưởng</span>
+            <span>Thêm chứng nhận / giải thưởng</span>
           </button>
         </div>
       </CollapsibleCard>

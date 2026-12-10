@@ -471,42 +471,6 @@ export const BookingPage: React.FC<BookingPageProps> = ({
               lines={[{ segments: [{ text: copy.heroTitle }] }]}
               className="font-black text-4xl sm:text-5xl md:text-[54px] tracking-tight text-white uppercase leading-[1.06]"
             />
-
-            {/* Hand-drawn red underline + 2 small dots (exact mau-dat-ban.png signature detail) */}
-            <svg
-              viewBox="0 0 240 16"
-              fill="none"
-              aria-hidden="true"
-              className="w-40 sm:w-52 h-3.5 mt-1.5"
-            >
-              <motion.path
-                d="M14 9 C65 6, 128 11, 178 8"
-                stroke="#E60012"
-                strokeWidth="4"
-                strokeLinecap="round"
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: 0.75, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              />
-              <motion.circle
-                cx="196"
-                cy="9"
-                r="2.6"
-                fill="#E60012"
-                initial={{ scale: 0, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ delay: 0.75 }}
-              />
-              <motion.path
-                d="M208 9 L224 9"
-                stroke="#E60012"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: 0.35, delay: 0.85 }}
-              />
-            </svg>
           </div>
 
           <p className="mt-3 text-sm text-[#B8B8B8] max-w-[560px] mx-auto leading-relaxed">

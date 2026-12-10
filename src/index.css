@@ -89,6 +89,7 @@
     color: #FFFFFF;
     font-family: var(--font-body);
     scroll-behavior: auto;
+    overflow-x: clip;
   }
 
   body {
@@ -96,7 +97,8 @@
     color: #FFFFFF;
     margin: 0;
     padding: 0;
-    overflow-x: hidden;
+    /* NOTE: do NOT set overflow-x:hidden here. Together with html{overflow-x:clip} it turns <body> into a
+       scroll container and breaks every position:sticky / pinned section (e.g. /menu "Must Try" + pairing). */
   }
 
   h1, h2, h3 {
@@ -133,6 +135,7 @@
 .bg-noise-dark,
 .bg-noise-black {
   position: relative;
+  overflow: clip;
   background-color: #0D0D0D;
   background-image:
     radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0),
@@ -171,6 +174,17 @@
 }
 
 /* MotionTitle character reveal */
+.motion-title-line {
+  /* Room for Vietnamese diacritics (above: ^ ~ ̉ ́ ̀ / below: dot) so the reveal mask never clips them.
+     Negative margins cancel the padding so layout and spacing stay exactly the same. */
+  padding-top: 0.24em !important;
+  padding-bottom: 0.3em !important;
+  margin-top: -0.24em;
+  margin-bottom: -0.3em;
+  padding-left: 0.04em;
+  padding-right: 0.04em;
+}
+
 .motion-title-char {
   display: inline-block;
   position: relative;
@@ -329,6 +343,26 @@
   }
 }
 
+/* 5-Star gold shine sweep */
+@keyframes star-shine-sweep {
+  0% { transform: translateX(-140%) skewX(-20deg); opacity: 0; }
+  35% { opacity: 0.75; }
+  100% { transform: translateX(220%) skewX(-20deg); opacity: 0; }
+}
+
+.star-shine-bar {
+  animation: star-shine-sweep 3.2s ease-in-out 0.9s infinite;
+}
+
+/* Certificate portrait card hover lift */
+.cert-card-tilt {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+  transform-style: preserve-3d;
+}
+.cert-card-tilt:hover {
+  transform: perspective(900px) translateY(-8px) rotateX(2.5deg) rotateY(-2.5deg);
+}
+
 /* Reduced motion compliance */
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,
@@ -337,6 +371,7 @@
   .animate-float-idle,
   .animate-ice-drift,
   .animate-bubble-rise,
+  .star-shine-bar,
   .bg-noise-dark::before,
   .bg-noise-black::before {
     animation: none !important;

@@ -18,11 +18,19 @@ export const AdminBrandTab: React.FC<TabProps> = ({
   onNotify,
   serverStorageWritable,
 }) => {
-  const setAboutField = (
-    field: 'eyebrow' | 'headingWhite' | 'headingRed' | 'lead' | 'philosophyTitle' | 'philosophyDesc' | 'timelineTitle',
-    lang: Language,
-    val: string
-  ) => {
+  type AboutTextField =
+    | 'eyebrow'
+    | 'headingWhite'
+    | 'lead'
+    | 'philosophyTitle'
+    | 'philosophyDesc'
+    | 'timelineTitle'
+    | 'patentEyebrow'
+    | 'patentHeading'
+    | 'patentSub'
+    | 'patentDesc';
+
+  const setAboutField = (field: AboutTextField, lang: Language, val: string) => {
     updateDraft((prev) => ({
       ...prev,
       i18n: {
@@ -35,13 +43,14 @@ export const AdminBrandTab: React.FC<TabProps> = ({
     }));
   };
 
-  const getAboutTri = (
-    field: 'eyebrow' | 'headingWhite' | 'headingRed' | 'lead' | 'philosophyTitle' | 'philosophyDesc' | 'timelineTitle'
-  ): Record<Language, string> => ({
+  const getAboutTri = (field: AboutTextField): Record<Language, string> => ({
     VN: draft.i18n.VN.aboutPage[field],
     EN: draft.i18n.EN.aboutPage[field],
     CN: draft.i18n.CN.aboutPage[field],
   });
+
+  const patentFeatures =
+    draft.brandConfig?.patentFeatures || draft.menuConfig.patentFeatures || [];
 
   const milestoneCount = draft.i18n.VN.aboutPage.milestones.length;
 
@@ -121,14 +130,9 @@ export const AdminBrandTab: React.FC<TabProps> = ({
           onChange={(l, v) => setAboutField('eyebrow', l, v)}
         />
         <TriLangField
-          label="Tiêu đề Trắng"
+          label="Tiêu đề dòng 1 (Trắng — bên trên chữ vẽ tay Halmaek)"
           values={getAboutTri('headingWhite')}
           onChange={(l, v) => setAboutField('headingWhite', l, v)}
-        />
-        <TriLangField
-          label="Tiêu đề Đỏ"
-          values={getAboutTri('headingRed')}
-          onChange={(l, v) => setAboutField('headingRed', l, v)}
         />
         <TriLangField
           label="Đoạn mở đầu"
@@ -317,6 +321,74 @@ export const AdminBrandTab: React.FC<TabProps> = ({
           </button>
         </div>
       </CollapsibleCard>
+
+      <CollapsibleCard title="3. Công nghệ ủ lạnh độc quyền (4 thẻ tính năng)">
+        <TriLangField
+          label="Eyebrow"
+          values={getAboutTri('patentEyebrow')}
+          onChange={(l, v) => setAboutField('patentEyebrow', l, v)}
+        />
+        <TriLangField
+          label="Tiêu đề chính"
+          values={getAboutTri('patentHeading')}
+          onChange={(l, v) => setAboutField('patentHeading', l, v)}
+        />
+        <TriLangField
+          label="Phụ đề đỏ"
+          values={getAboutTri('patentSub')}
+          onChange={(l, v) => setAboutField('patentSub', l, v)}
+        />
+        <TriLangField
+          label="Mô tả chi tiết"
+          multiline
+          showMarkupHint
+          values={getAboutTri('patentDesc')}
+          onChange={(l, v) => setAboutField('patentDesc', l, v)}
+        />
+        <div className="space-y-3 pt-2">
+          {patentFeatures.map((pat, idx) => (
+            <div
+              key={pat.id}
+              className="bg-[#1A1A1A] border border-white/10 rounded-[8px] p-3.5 space-y-3"
+            >
+              <span className="text-xs font-bold text-[#E60012]">Tính năng #{idx + 1}</span>
+              <ImageSlot
+                label="Ảnh minh họa"
+                url={pat.image}
+                defaultUrl={MEDIA_ASSETS.signatureMugs}
+                onChangeUrl={(u) =>
+                  updateDraft((prev) => {
+                    const base = prev.brandConfig?.patentFeatures || prev.menuConfig.patentFeatures;
+                    const updated = base.map((p) => (p.id === pat.id ? { ...p, image: u } : p));
+                    return {
+                      ...prev,
+                      brandConfig: { patentFeatures: updated },
+                    };
+                  })
+                }
+                onNotify={onNotify}
+                serverStorageWritable={serverStorageWritable}
+              />
+              <TriLangField
+                label="Tiêu đề thẻ"
+                values={pat.title}
+                onChange={(l, v) =>
+                  updateDraft((prev) => {
+                    const base = prev.brandConfig?.patentFeatures || prev.menuConfig.patentFeatures;
+                    const updated = base.map((p) =>
+                      p.id === pat.id ? { ...p, title: { ...p.title, [l]: v } } : p
+                    );
+                    return {
+                      ...prev,
+                      brandConfig: { patentFeatures: updated },
+                    };
+                  })
+                }
+              />
+            </div>
+          ))}
+        </div>
+      </CollapsibleCard>
     </div>
   );
 };
@@ -338,7 +410,7 @@ export const AdminSettingsTab: React.FC<TabProps> = ({
     <div className="space-y-4">
       <CollapsibleCard title="1. Logo & Favicon" defaultOpen>
         <ImageSlot
-          label="Logo thương hiệu (Header & Footer)"
+          label="Logo Header (bản màu, đặt trên nền trắng)"
           url={draft.media.logo}
           alt={draft.mediaAlts.logo}
           defaultUrl={MEDIA_ASSETS.logo}
@@ -347,6 +419,20 @@ export const AdminSettingsTab: React.FC<TabProps> = ({
           }
           onChangeAlt={(a) =>
             updateDraft((prev) => ({ ...prev, mediaAlts: { ...prev.mediaAlts, logo: a } }))
+          }
+          onNotify={onNotify}
+          serverStorageWritable={serverStorageWritable}
+        />
+        <ImageSlot
+          label="Logo Footer & màn hình tải trang (bản chữ trắng, nền trong suốt)"
+          url={draft.media.logoFooter}
+          alt={draft.mediaAlts.logoFooter}
+          defaultUrl={MEDIA_ASSETS.logoFooter}
+          onChangeUrl={(u) =>
+            updateDraft((prev) => ({ ...prev, media: { ...prev.media, logoFooter: u } }))
+          }
+          onChangeAlt={(a) =>
+            updateDraft((prev) => ({ ...prev, mediaAlts: { ...prev.mediaAlts, logoFooter: a } }))
           }
           onNotify={onNotify}
           serverStorageWritable={serverStorageWritable}
@@ -503,6 +589,45 @@ export const AdminSettingsTab: React.FC<TabProps> = ({
             }))
           }
         />
+
+        <TriLangField
+          label="Chữ mờ trang trí lớn cuối Footer (Watermark)"
+          values={{
+            VN: draft.i18n.VN.footer.watermark || 'SINCE 1982',
+            EN: draft.i18n.EN.footer.watermark || 'SINCE 1982',
+            CN: draft.i18n.CN.footer.watermark || 'SINCE 1982',
+          }}
+          onChange={(l, v) =>
+            updateDraft((prev) => ({
+              ...prev,
+              i18n: {
+                ...prev.i18n,
+                [l]: {
+                  ...prev.i18n[l],
+                  footer: { ...prev.i18n[l].footer, watermark: v },
+                },
+              },
+            }))
+          }
+        />
+      </CollapsibleCard>
+
+      <CollapsibleCard title="2b. Video Bia Tuyết (nút “Xem Video Bia Tuyết” ở trang chủ)" defaultOpen>
+        <div>
+          <label className="block text-[11px] font-bold text-[#D4D4D4] mb-1">
+            Link video (Vimeo, YouTube hoặc file .mp4)
+          </label>
+          <input
+            type="text"
+            value={draft.settings.signatureVideoUrl || ''}
+            onChange={(e) => setSetting('signatureVideoUrl', e.target.value)}
+            placeholder="https://player.vimeo.com/video/..."
+            className="w-full bg-[#1C1C1C] border border-white/15 rounded-[6px] px-3 py-2 text-xs text-white"
+          />
+          <p className="mt-1 text-[11px] text-[#9A9A9A]">
+            Dán link trang Vimeo/YouTube thông thường cũng được, hệ thống tự chuyển sang dạng nhúng.
+          </p>
+        </div>
       </CollapsibleCard>
 
       <CollapsibleCard title="3. Popup khuyến mãi (Entrance Popup)">

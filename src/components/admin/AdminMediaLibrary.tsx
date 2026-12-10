@@ -23,7 +23,8 @@ interface AdminMediaLibraryProps {
 }
 
 const ALLOWED_EXTS = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg', 'mp4', 'webm'];
-const MAX_SIZE_BYTES = 15 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
+const MAX_VIDEO_BYTES = 150 * 1024 * 1024;
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -71,8 +72,13 @@ export const AdminMediaLibrary: React.FC<AdminMediaLibraryProps> = ({
       onNotify(`Tệp "${file.name}" không hợp lệ. Chỉ hỗ trợ ${ALLOWED_EXTS.join(', ')}.`, 'error');
       return;
     }
-    if (file.size > MAX_SIZE_BYTES) {
-      onNotify(`Tệp "${file.name}" vượt quá giới hạn 15MB.`, 'error');
+    const isVideoFile = ext === 'mp4' || ext === 'webm';
+    const maxBytes = isVideoFile ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
+    if (file.size > maxBytes) {
+      onNotify(
+        `Tệp "${file.name}" vượt quá giới hạn ${isVideoFile ? '150MB cho video' : '15MB cho ảnh'}.`,
+        'error'
+      );
       return;
     }
 
@@ -205,7 +211,7 @@ export const AdminMediaLibrary: React.FC<AdminMediaLibraryProps> = ({
           Kéo thả nhiều ảnh/video vào đây hoặc nhấn để chọn tệp
         </p>
         <p className="text-xs text-[#9A9A9A] mt-1">
-          Hỗ trợ JPG, PNG, WEBP, GIF, SVG, MP4, WEBM · Tối đa 15MB/tệp
+          Ảnh tối đa 15MB (JPG, PNG, WEBP, GIF, SVG) · Video MP4/WEBM tối đa 150MB
         </p>
         <input
           type="file"

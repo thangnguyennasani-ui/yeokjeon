@@ -6,7 +6,9 @@ export const CustomCursor: React.FC = () => {
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = useState(false);
-  const [cursorMode, setCursorMode] = useState<'default' | 'pointer' | 'view' | 'drag' | 'select'>('default');
+  const [cursorMode, setCursorMode] = useState<
+    'default' | 'pointer' | 'view' | 'drag' | 'select' | 'play' | 'pause'
+  >('default');
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -35,7 +37,11 @@ export const CustomCursor: React.FC = () => {
 
       const target = e.target as HTMLElement | null;
       if (target) {
-        if (target.closest('[data-cursor="select"]')) {
+        if (target.closest('[data-cursor="pause"]')) {
+          setCursorMode('pause');
+        } else if (target.closest('[data-cursor="play"]')) {
+          setCursorMode('play');
+        } else if (target.closest('[data-cursor="select"]')) {
           setCursorMode('select');
         } else if (target.closest('[data-cursor="drag"]')) {
           setCursorMode('drag');
@@ -106,7 +112,14 @@ export const CustomCursor: React.FC = () => {
   const viewLabel = language === 'VN' ? 'XEM' : language === 'CN' ? '查看' : 'VIEW';
   const dragLabel = language === 'VN' ? 'KÉO' : language === 'CN' ? '拖动' : 'DRAG';
   const selectLabel = language === 'VN' ? 'CHỌN' : language === 'CN' ? '选择' : 'SELECT';
-  const badgeActive = cursorMode === 'view' || cursorMode === 'drag' || cursorMode === 'select';
+  const playLabel = 'PLAY';
+  const pauseLabel = 'PAUSE';
+  const badgeActive =
+    cursorMode === 'view' ||
+    cursorMode === 'drag' ||
+    cursorMode === 'select' ||
+    cursorMode === 'play' ||
+    cursorMode === 'pause';
 
   return (
     <div className="pointer-events-none fixed inset-0 z-[90] overflow-hidden" aria-hidden="true">
@@ -139,6 +152,16 @@ export const CustomCursor: React.FC = () => {
         {cursorMode === 'select' && (
           <span className="font-display font-black text-[10px] tracking-[0.14em] uppercase">
             {selectLabel}
+          </span>
+        )}
+        {cursorMode === 'play' && (
+          <span className="font-display font-black text-[10px] tracking-[0.14em] uppercase">
+            {playLabel}
+          </span>
+        )}
+        {cursorMode === 'pause' && (
+          <span className="font-display font-black text-[10px] tracking-[0.14em] uppercase">
+            {pauseLabel}
           </span>
         )}
       </div>

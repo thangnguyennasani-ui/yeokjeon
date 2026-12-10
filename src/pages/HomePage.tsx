@@ -1,7 +1,19 @@
+import { HangulWordmark } from '../components/HangulWordmark';
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowRight, Play, Plus, Quote, X, Award, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  MapPin,
+  Play,
+  Quote,
+  Sparkles,
+  Star,
+  Award,
+  X,
+} from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useLanguage } from '../context/LanguageContext';
 import { useContent } from '../context/ContentContext';
@@ -14,6 +26,7 @@ import { Footer } from '../components/Footer';
 import { MotionTitle } from '../components/MotionTitle';
 import { RichText } from '../components/RichText';
 import { IceCrystalsCanvas } from '../components/IceCrystalsCanvas';
+import { ExperienceVideoPlayer } from '../components/ExperienceVideoPlayer';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -72,9 +85,11 @@ export const HomePage: React.FC<HomePageProps> = ({
   const [videoModalOpen, setVideoModalOpen] = useState(false);
   const [bestMenuOpen, setBestMenuOpen] = useState(false);
   const [activeStory, setActiveStory] = useState<AdminNewsStory | null>(null);
+  const [activeAwardIdx, setActiveAwardIdx] = useState<number | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [tempDisplay, setTempDisplay] = useState('20°C');
   const [pourFilled, setPourFilled] = useState(false);
+  const touchStartXRef = useRef<number | null>(null);
 
   // Hero mouse parallax
   const handleHeroMouseMove = (e: React.MouseEvent<HTMLElement>) => {
@@ -216,15 +231,47 @@ export const HomePage: React.FC<HomePageProps> = ({
         },
       });
 
-      gsap.from('.bento-item', {
-        y: 45,
+      // Story highlight pill slide-up & 1056 count-up
+      gsap.from('.story-highlight-pill', {
+        y: 20,
         opacity: 0,
-        duration: 0.75,
-        stagger: 0.1,
+        duration: 0.65,
         ease: 'power3.out',
         scrollTrigger: {
-          trigger: '#trai-nghiem',
-          start: 'top 78%',
+          trigger: '.story-highlight-pill',
+          start: 'top 86%',
+          once: true,
+        },
+      });
+
+      document.querySelectorAll<HTMLElement>('.story-count-up').forEach((el) => {
+        const target = Number(el.dataset.target || '1056');
+        const obj = { val: 0 };
+        gsap.to(obj, {
+          val: target,
+          duration: 1.35,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 86%',
+            once: true,
+          },
+          onUpdate: () => {
+            el.textContent = String(Math.round(obj.val));
+          },
+        });
+      });
+
+      // Testimonials 5-star staggered pop-in
+      gsap.from('.testimonial-hero-star', {
+        scale: 0.4,
+        opacity: 0,
+        duration: 0.45,
+        stagger: 0.08,
+        ease: 'back.out(2)',
+        scrollTrigger: {
+          trigger: '.testimonial-stars-row',
+          start: 'top 86%',
           once: true,
         },
       });
@@ -288,17 +335,38 @@ export const HomePage: React.FC<HomePageProps> = ({
         },
       });
 
-      gsap.from('.award-badge-item', {
-        scale: 0.75,
-        opacity: 0,
-        duration: 0.6,
-        stagger: 0.1,
-        ease: 'back.out(1.4)',
-        scrollTrigger: {
-          trigger: '.awards-row',
-          start: 'top 85%',
-          once: true,
-        },
+      if (document.querySelector('.awards-row')) {
+        gsap.from('.award-badge-item', {
+          y: 28,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.1,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '.awards-row',
+            start: 'top 84%',
+            once: true,
+          },
+        });
+      }
+
+      // Brand stats (1000+ / 1056): count-up when scrolled into view
+      gsap.utils.toArray<HTMLElement>('.achievement-stat-num').forEach((el) => {
+        const target = Number(el.dataset.target || '0');
+        const suffix = el.dataset.suffix || '';
+        const counter = { v: 0 };
+        gsap.to(counter, {
+          v: target,
+          duration: 1.8,
+          ease: 'power2.out',
+          scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+          onStart: () => {
+            el.textContent = `0${suffix}`;
+          },
+          onUpdate: () => {
+            el.textContent = `${Math.round(counter.v)}${suffix}`;
+          },
+        });
       });
     }, rootRef);
 
@@ -343,8 +411,75 @@ export const HomePage: React.FC<HomePageProps> = ({
     };
   }, []);
 
+  // Certificate Lightbox keyboard Escape + ArrowLeft/ArrowRight navigation
+  useEffect(() => {
+    if (!videoModalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setVideoModalOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [videoModalOpen]);
+
+  const awardsCount = content.awards.length;
+  useEffect(() => {
+    if (activeAwardIdx === null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveAwardIdx(null);
+      } else if (e.key === 'ArrowLeft') {
+        setActiveAwardIdx((prev) => (prev === null ? null : (prev - 1 + awardsCount) % awardsCount));
+      } else if (e.key === 'ArrowRight') {
+        setActiveAwardIdx((prev) => (prev === null ? null : (prev + 1) % awardsCount));
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeAwardIdx, awardsCount]);
+
   const marqueeSet = [...t.marquee, ...t.marquee, ...t.marquee];
   const bestMenuDishes = content.dishes.filter((d) => !d.hidden && d.isBest).slice(0, 6);
+  const activeAward = activeAwardIdx !== null ? content.awards[activeAwardIdx] || null : null;
+
+  const renderStoreHighlight = (rawText: string) => {
+    const match = rawText.match(/(1[,.\s]?056)/);
+    if (!match) return <span>{rawText}</span>;
+    const token = match[1];
+    const idx = rawText.indexOf(token);
+    const before = rawText.slice(0, idx);
+    const after = rawText.slice(idx + token.length);
+    return (
+      <span>
+        {before}
+        <span className="story-count-up font-black tabular-nums text-white" data-target="1056">
+          1056
+        </span>
+        {after}
+      </span>
+    );
+  };
+
+  // Normalise the admin-provided Bia Tuyết video URL (Vimeo player / Vimeo page / YouTube / direct file)
+  const signatureVideo = (() => {
+    const raw = (content.settings.signatureVideoUrl || '').trim();
+    if (!raw) return { kind: 'embed' as const, src: '' };
+    if (/\.(mp4|webm|ogg)(\?|$)/i.test(raw)) return { kind: 'file' as const, src: raw };
+    const vimeo = raw.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
+    if (vimeo && !/player\.vimeo\.com/i.test(raw)) {
+      return {
+        kind: 'embed' as const,
+        src: `https://player.vimeo.com/video/${vimeo[1]}?quality=1080p&autopause=0&playsinline=1&autoplay=1&loop=1&muted=1&background=1`,
+      };
+    }
+    const yt = raw.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/i);
+    if (yt) {
+      return {
+        kind: 'embed' as const,
+        src: `https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&mute=1&rel=0&playsinline=1`,
+      };
+    }
+    return { kind: 'embed' as const, src: raw };
+  })();
 
   return (
     <div ref={rootRef} className="bg-[#0A0A0A] text-white">
@@ -444,6 +579,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
       {/* 3. BRAND STORY */}
       <section
+        id="story"
         className="relative py-16 md:py-24 px-4 overflow-hidden"
         style={{
           background:
@@ -455,9 +591,11 @@ export const HomePage: React.FC<HomePageProps> = ({
           aria-hidden="true"
           className="hangul-drift-left pointer-events-none absolute top-10 left-0 right-0 flex justify-center select-none overflow-hidden"
         >
-          <span className="font-kr font-black text-[clamp(3rem,8vw,6.5rem)] text-outline-white whitespace-nowrap opacity-45">
-            할머니 맥주 · 역전 · 오늘도, 할맥!
-          </span>
+          <HangulWordmark
+            variant="outline"
+            strokeWidth={4}
+            className="w-[min(92vw,1080px)] h-auto text-white opacity-[0.22]"
+          />
         </div>
 
         <div className="relative z-10 max-w-[1200px] mx-auto">
@@ -474,14 +612,15 @@ export const HomePage: React.FC<HomePageProps> = ({
                   segments: [{ text: t.story.headingWhite }],
                 },
                 {
-                  className: 'pt-1 pb-2.5',
-                  segments: [{ text: t.story.headingRed, emphasis: true, handUnderline: true }],
+                  className: 'pt-1 pb-1',
+                  segments: [{ text: t.story.headingRed, className: 'text-white' }],
                 },
               ]}
             />
             <p className="mt-3 max-w-[680px] mx-auto text-[13px] sm:text-[14px] text-[#C8C8C8] leading-relaxed">
               <RichText text={t.story.description} />
             </p>
+
           </div>
 
           <div className="story-cards-grid mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -491,7 +630,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <p className="text-[10px] font-bold tracking-[0.18em] uppercase text-white/85">
                   {t.story.menuCardEyebrow}
                 </p>
-                <h3 className="mt-2 font-display font-black text-[28px] xl:text-[31px] leading-[1.04] uppercase text-white">
+                <h3 className="mt-2 font-display font-black text-[28px] xl:text-[31px] leading-[1.04] uppercase text-white whitespace-pre-line">
                   <RichText text={t.story.menuCardTitle} emClassName="not-italic text-black" />
                 </h3>
               </div>
@@ -584,7 +723,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               {
                 segments: [
                   { text: `${t.signature.headingBottomWhite} `, className: 'text-white' },
-                  { text: t.signature.headingBottomRed, emphasis: true, handUnderline: true },
+                  { text: t.signature.headingBottomRed, emphasis: true },
                 ],
               },
             ]}
@@ -657,20 +796,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <Play className="w-3.5 h-3.5 fill-current" />
                     <span>{t.signature.watchVideo}</span>
                   </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setSoundEnabled((prev) => !prev)}
-                    aria-label={soundEnabled ? 'Mute clink sound' : 'Enable clink sound'}
-                    title={soundEnabled ? 'Clink sound ON' : 'Clink sound OFF'}
-                    className="w-9 h-9 rounded-[4px] bg-black/30 hover:bg-black/55 border border-white/25 text-white flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    {soundEnabled ? (
-                      <Volume2 className="w-4 h-4" />
-                    ) : (
-                      <VolumeX className="w-4 h-4 text-white/70" />
-                    )}
-                  </button>
                 </div>
               </div>
 
@@ -686,15 +811,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <p className="mt-2 text-[10px] font-bold tracking-[0.14em] uppercase text-white/95 bg-black/25 inline-block px-2.5 py-1 rounded-[3px]">
                     {t.signature.badgeSub}
                   </p>
-
-                  <div className="mt-3 text-[11px] font-bold tracking-wider uppercase text-white/90 space-y-0.5">
-                    <div className="text-white/75 text-[10px]">{t.signature.ratioLabel}</div>
-                    <div className="flex items-center justify-center sm:justify-start gap-2 tabular-nums">
-                      <span>{t.signature.ratioKorean}</span>
-                      <span className="text-white/40">|</span>
-                      <span>{t.signature.ratioVietnamese}</span>
-                    </div>
-                  </div>
                 </div>
 
                 {/* 3D Tilt Mugs with glare highlight & bubbles */}
@@ -800,118 +916,11 @@ export const HomePage: React.FC<HomePageProps> = ({
             />
           </div>
 
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 md:grid-rows-2 gap-4">
-            {/* Left tall card */}
-            <div
-              data-cursor="view"
-              onClick={() => onNavigate('/thuong-hieu')}
-              className="bento-item group relative md:row-span-2 rounded-[10px] overflow-hidden min-h-[360px] md:h-[476px] bg-[#141414] cursor-pointer shadow-lg"
-            >
-              <ResilientImage
-                src={content.media.expCard1 || MEDIA_ASSETS.heroBg}
-                fallbackSrc={MEDIA_ASSETS.heroBg}
-                alt={content.mediaAlts.expCard1 || t.experience.card1Title}
-                className="w-full h-full object-cover grayscale-[30%] group-hover:grayscale-0 transition-all duration-500 ease-out group-hover:scale-[1.08]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/15 group-hover:from-black/95 transition-colors duration-300" />
-
-              <div className="absolute top-4 left-4 bg-white rounded-[6px] px-2.5 py-1.5 shadow-md">
-                <img
-                  src={content.media.logo || MEDIA_ASSETS.logo}
-                  alt="Halmaek Badge"
-                  className="h-7 w-auto object-contain"
-                  referrerPolicy="no-referrer"
-                />
-              </div>
-
-              <div className="absolute inset-x-0 bottom-0 p-5 flex items-end justify-between gap-4">
-                <div className="transition-transform duration-300 group-hover:-translate-y-1">
-                  <h3 className="font-display font-bold text-[15px] text-white">
-                    {t.experience.card1Title}
-                  </h3>
-                  <p className="text-[12px] text-white/75 mt-0.5">{t.experience.card1Desc}</p>
-                </div>
-                <span className="w-8 h-8 rounded-full bg-[#E60012] text-white group-hover:bg-white group-hover:text-[#E60012] group-hover:rotate-90 flex items-center justify-center shrink-0 transition-all duration-300">
-                  <Plus className="w-4 h-4" />
-                </span>
-              </div>
-            </div>
-
-            {/* Top-middle card */}
-            <div
-              data-cursor="view"
-              onClick={() => onNavigate('/menu')}
-              className="bento-item group relative rounded-[10px] overflow-hidden min-h-[228px] bg-[#141414] cursor-pointer shadow-lg"
-            >
-              <ResilientImage
-                src={content.media.expCard2 || MEDIA_ASSETS.spicyNoodles}
-                fallbackSrc={MEDIA_ASSETS.spicyNoodles}
-                alt={content.mediaAlts.expCard2 || t.experience.card2Title}
-                className="w-full h-full object-cover grayscale-[30%] group-hover:grayscale-0 transition-all duration-500 ease-out group-hover:scale-[1.08]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent group-hover:from-black/95 transition-colors duration-300" />
-
-              <div className="absolute inset-x-0 bottom-0 p-5 flex items-end justify-between gap-3">
-                <h3 className="font-display font-bold text-[15px] text-white transition-transform duration-300 group-hover:-translate-y-1">
-                  {t.experience.card2Title}
-                </h3>
-                <span className="w-8 h-8 rounded-full bg-[#E60012] text-white group-hover:bg-white group-hover:text-[#E60012] group-hover:rotate-90 flex items-center justify-center shrink-0 transition-all duration-300">
-                  <Plus className="w-4 h-4" />
-                </span>
-              </div>
-            </div>
-
-            {/* Top-right card */}
-            <div
-              data-cursor="view"
-              onClick={() => onNavigate('/menu')}
-              className="bento-item group relative rounded-[10px] overflow-hidden min-h-[228px] bg-[#141414] cursor-pointer shadow-lg"
-            >
-              <ResilientImage
-                src={content.media.expCard3 || MEDIA_ASSETS.crispyChicken}
-                fallbackSrc={MEDIA_ASSETS.crispyChicken}
-                alt={content.mediaAlts.expCard3 || t.experience.card3Title}
-                className="w-full h-full object-cover grayscale-[30%] group-hover:grayscale-0 transition-all duration-500 ease-out group-hover:scale-[1.08]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent group-hover:from-black/95 transition-colors duration-300" />
-
-              <div className="absolute inset-x-0 bottom-0 p-5 flex items-end justify-between gap-3">
-                <h3 className="font-display font-bold text-[15px] text-white transition-transform duration-300 group-hover:-translate-y-1">
-                  {t.experience.card3Title}
-                </h3>
-                <span className="w-8 h-8 rounded-full bg-[#E60012] text-white group-hover:bg-white group-hover:text-[#E60012] group-hover:rotate-90 flex items-center justify-center shrink-0 transition-all duration-300">
-                  <Plus className="w-4 h-4" />
-                </span>
-              </div>
-            </div>
-
-            {/* Bottom-wide card */}
-            <div
-              data-cursor="view"
-              onClick={() => onOpenBooking()}
-              className="bento-item group relative md:col-span-2 rounded-[10px] overflow-hidden min-h-[228px] bg-[#141414] cursor-pointer shadow-lg"
-            >
-              <ResilientImage
-                src={content.media.expCard4 || MEDIA_ASSETS.pubInterior}
-                fallbackSrc={MEDIA_ASSETS.pubInterior}
-                alt={content.mediaAlts.expCard4 || t.experience.card4Title}
-                className="w-full h-full object-cover grayscale-[30%] group-hover:grayscale-0 transition-all duration-500 ease-out group-hover:scale-[1.08]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent group-hover:from-black/95 transition-colors duration-300" />
-
-              <div className="absolute inset-x-0 bottom-0 p-5 flex items-end justify-between gap-4">
-                <div className="transition-transform duration-300 group-hover:-translate-y-1">
-                  <h3 className="font-display font-bold text-[15px] text-white">
-                    {t.experience.card4Title}
-                  </h3>
-                  <p className="text-[12px] text-white/75 mt-0.5">{t.experience.card4Desc}</p>
-                </div>
-                <span className="w-8 h-8 rounded-full bg-[#E60012] text-white group-hover:bg-white group-hover:text-[#E60012] group-hover:rotate-90 flex items-center justify-center shrink-0 transition-all duration-300">
-                  <Plus className="w-4 h-4" />
-                </span>
-              </div>
-            </div>
-          </div>
+          <ExperienceVideoPlayer
+            video={content.experienceVideo}
+            placeholderLabel={t.experience.videoPlaceholder}
+            language={language}
+          />
         </div>
       </section>
 
@@ -936,12 +945,35 @@ export const HomePage: React.FC<HomePageProps> = ({
                   {
                     segments: [
                       { text: `${t.testimonials.headingStart} ` },
-                      { text: `${t.testimonials.headingRed}`, emphasis: true, handUnderline: true },
+                      { text: `${t.testimonials.headingRed}`, emphasis: true },
                       { text: ` ${t.testimonials.headingEnd}` },
                     ],
                   },
                 ]}
               />
+
+              {/* 5 Gold Stars + Shine Sweep */}
+              <div
+                aria-label="5/5"
+                className="testimonial-stars-row relative inline-flex items-center gap-3 mt-3.5 px-3.5 py-2 rounded-full bg-[#191408] border border-[#FFC83D]/30 overflow-hidden"
+              >
+                <span
+                  aria-hidden="true"
+                  className="star-shine-bar pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-transparent via-white/35 to-transparent"
+                />
+                <div className="relative z-10 flex items-center gap-1">
+                  {[0, 1, 2, 3, 4].map((starIdx) => (
+                    <Star
+                      key={starIdx}
+                      className="testimonial-hero-star w-4 h-4 sm:w-[18px] sm:h-[18px] fill-[#FFC83D] text-[#FFC83D] drop-shadow-[0_0_8px_rgba(255,200,61,0.4)]"
+                    />
+                  ))}
+                </div>
+                <span className="relative z-10 text-[11px] sm:text-xs font-bold tracking-wide text-[#FFE699]">
+                  {t.testimonials.ratingCaption}
+                </span>
+              </div>
+
               <p className="mt-3 text-[13px] text-[#B8B8B8] leading-relaxed max-w-[440px]">
                 <RichText text={t.testimonials.description} />
               </p>
@@ -972,7 +1004,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                     </div>
                     <Quote className="w-5 h-5 text-[#E60012] shrink-0" />
                   </div>
-                  <p className="mt-3 text-[13px] text-white/90 leading-relaxed">
+                  <div className="mt-2.5 flex items-center gap-1" aria-label="5/5">
+                    {[0, 1, 2, 3, 4].map((idx) => (
+                      <Star key={idx} className="w-3.5 h-3.5 fill-[#FFC83D] text-[#FFC83D]" />
+                    ))}
+                  </div>
+                  <p className="mt-2.5 text-[13px] text-white/90 leading-relaxed">
                     {item.quote[language]}
                   </p>
                 </div>
@@ -1070,7 +1107,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     content.media.storyCard2 || MEDIA_ASSETS.braisedSeafood,
                     content.media.storyCard3 || MEDIA_ASSETS.crispyChicken,
                     content.media.heroBg || MEDIA_ASSETS.heroBg,
-                    content.media.expCard4 || MEDIA_ASSETS.pubInterior,
+                    content.experienceVideo?.posterUrl || MEDIA_ASSETS.pubInterior,
                   ].map((img, i) => (
                     <a
                       key={i}
@@ -1120,7 +1157,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 {
                   segments: [
                     { text: `${t.news.headingWhite} ` },
-                    { text: t.news.headingRed, emphasis: true, handUnderline: true },
+                    { text: t.news.headingRed, emphasis: true },
                   ],
                 },
               ]}
@@ -1164,8 +1201,8 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* 9. ĐỐI TÁC THƯƠNG HIỆU */}
-      <section className="bg-[#0A0A0A] py-14 md:py-18 px-4 border-t border-white/10">
+      {/* 9. THÀNH TỰU THƯƠNG HIỆU (4 portrait 3:4 certificates + interactive Lightbox) */}
+      <section className="bg-[#0A0A0A] py-16 md:py-22 px-4 border-t border-white/10">
         <div className="max-w-[1200px] mx-auto text-center">
           <MotionTitle
             as="h2"
@@ -1173,57 +1210,97 @@ export const HomePage: React.FC<HomePageProps> = ({
             lines={[
               {
                 segments: [
-                  { text: `${t.partners.headingWhite} ` },
-                  { text: t.partners.headingRed, emphasis: true },
+                  { text: `${t.achievements.headingWhite} ` },
+                  { text: t.achievements.headingRed, emphasis: true },
                 ],
               },
             ]}
           />
-          <p className="mt-2.5 text-[12.5px] sm:text-[13px] text-[#B8B8B8] max-w-[460px] mx-auto leading-relaxed">
-            {t.partners.description}
+          <p className="mt-2.5 text-[12.5px] sm:text-[13px] text-[#B8B8B8] max-w-[520px] mx-auto leading-relaxed">
+            {t.achievements.description}
           </p>
 
-          <div className="awards-row mt-8 flex flex-wrap items-center justify-center gap-5 sm:gap-7">
-            {content.awards.map((award) => (
+          {/* Brand stats (as in the design): 1000+ stores worldwide | store No. 1056 */}
+          <div className="achievement-stats mt-10 md:mt-12 flex flex-col md:flex-row items-stretch justify-center gap-10 md:gap-0">
+            <div className="achievement-stat md:px-16 lg:px-24 text-center">
               <div
-                key={award.id}
-                className="award-badge-item flex flex-col items-center gap-1.5 w-[96px]"
+                className="achievement-stat-num font-display font-black text-[#E60012] tabular-nums leading-none text-[clamp(3.6rem,8vw,6.2rem)]"
+                data-target="1000"
+                data-suffix="+"
               >
-                {award.image ? (
-                  <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-[#E60012] shadow-lg bg-[#141414]">
-                    <ResilientImage
-                      src={award.image}
-                      alt={award.label}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                ) : (
-                  <div
-                    className={`w-16 h-16 rounded-full flex flex-col items-center justify-center border-2 shadow-lg ${
-                      award.tone === 'crimson'
-                        ? 'bg-[#E60012]/15 border-[#E60012] text-white'
-                        : award.tone === 'gold'
-                        ? 'bg-amber-500/15 border-amber-400 text-amber-200'
-                        : award.tone === 'amber'
-                        ? 'bg-yellow-500/15 border-yellow-500 text-yellow-100'
-                        : 'bg-slate-400/15 border-slate-300 text-slate-100'
-                    }`}
-                  >
-                    <Award className="w-5 h-5 mb-0.5" />
-                    <span className="font-display font-black text-[8.5px] leading-none tabular-nums">
+                {t.achievements.stat1Value}
+              </div>
+              <p className="mt-3 font-display font-bold text-[13px] md:text-[14px] uppercase tracking-[0.06em] text-white">
+                {t.achievements.stat1Label}
+              </p>
+            </div>
+
+            <div aria-hidden="true" className="hidden md:block w-px bg-white/20" />
+
+            <div className="achievement-stat md:px-16 lg:px-24 text-center">
+              <div
+                className="achievement-stat-num font-display font-black text-[#E60012] tabular-nums leading-none text-[clamp(3.6rem,8vw,6.2rem)]"
+                data-target="1056"
+                data-suffix=""
+              >
+                {t.achievements.stat2Value}
+              </div>
+              <p className="mt-3 font-display font-bold text-[13px] md:text-[14px] uppercase tracking-[0.06em] text-white">
+                {t.achievements.stat2Label}
+              </p>
+              <p className="mt-1.5 text-[12px] text-[#9A9A9A]">{t.achievements.stat2Sub}</p>
+            </div>
+          </div>
+
+          {content.settings.showCertificates && (
+          <div className="awards-row mt-10 flex md:grid md:grid-cols-4 gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-3 md:pb-0">
+            {content.awards.map((award, idx) => {
+              const titleText = award.title?.[language] || award.label;
+              const captionText = award.caption?.[language] || award.sub;
+              return (
+                <button
+                  key={award.id}
+                  type="button"
+                  data-cursor="view"
+                  onClick={() => setActiveAwardIdx(idx)}
+                  className="award-badge-item cert-card-tilt group snap-center shrink-0 w-[235px] sm:w-[250px] md:w-auto flex flex-col text-left bg-[#141414] border border-white/12 hover:border-[#E60012]/65 rounded-[6px] overflow-hidden shadow-[0_14px_34px_rgba(0,0,0,0.45)] hover:shadow-[0_24px_48px_rgba(230,0,18,0.2)] cursor-pointer"
+                >
+                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#1B1B1B]">
+                    {award.image ? (
+                      <ResilientImage
+                        src={award.image}
+                        alt={titleText}
+                        className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#1C140D] to-[#111]">
+                        <Award className="w-12 h-12 text-[#FFC83D] mb-2" />
+                        <span className="font-display font-black text-xl text-white tabular-nums">
+                          {award.year}
+                        </span>
+                      </div>
+                    )}
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
+                    <span className="absolute top-3 right-3 px-2.5 py-0.5 rounded-[4px] bg-black/75 border border-white/15 text-[11px] font-bold text-[#FFC83D] tabular-nums">
                       {award.year}
                     </span>
                   </div>
-                )}
-                <div className="text-[10px] font-bold text-white/90 tabular-nums leading-tight">
-                  {award.year}
-                </div>
-                <div className="text-[9px] text-[#8E8E8E] leading-tight line-clamp-1">
-                  {award.sub}
-                </div>
-              </div>
-            ))}
+
+                  <div className="p-4 flex-1 flex flex-col justify-between">
+                    <div>
+                      <h3 className="font-display font-bold text-[13.5px] sm:text-[14px] text-white group-hover:text-[#FF8A93] transition-colors line-clamp-2 leading-snug">
+                        {titleText}
+                      </h3>
+                      <p className="mt-1 text-[11.5px] text-[#9E9E9E] line-clamp-2 leading-relaxed">
+                        {captionText}
+                      </p>
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
+          )}
         </div>
       </section>
 
@@ -1233,19 +1310,23 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* 11. FOOTER */}
       <Footer onNavigate={onNavigate} onOpenBooking={() => onOpenBooking()} />
 
-      {/* Video Lightbox Modal */}
+      {/* Video Lightbox Modal – Bia Tuyết video (Vimeo / YouTube / MP4, editable in /admin > Cài đặt) */}
       <AnimatePresence>
         {videoModalOpen && (
           <div
-            className="fixed inset-0 z-[85] flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm"
+            className="fixed inset-0 z-[85] flex items-center justify-center p-3 sm:p-6 bg-black/90 backdrop-blur-sm"
             role="dialog"
             aria-modal="true"
+            aria-label={t.signature.watchVideo}
+            onClick={() => setVideoModalOpen(false)}
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.94 }}
-              className="relative w-full max-w-[680px] bg-[#121212] border border-white/15 rounded-[12px] overflow-hidden shadow-2xl"
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-[1040px] bg-black border border-white/15 rounded-[12px] overflow-hidden shadow-2xl"
             >
               <button
                 type="button"
@@ -1257,26 +1338,25 @@ export const HomePage: React.FC<HomePageProps> = ({
               </button>
 
               <div className="relative aspect-video bg-black overflow-hidden">
-                <ResilientImage
-                  src={content.media.signatureMugs || MEDIA_ASSETS.signatureMugs}
-                  alt={t.videoModal.title}
-                  className="w-full h-full object-cover animate-pulse"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
-                <div className="absolute bottom-5 left-6 right-6">
-                  <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#E60012]">
-                    {t.videoModal.subtitle}
-                  </span>
-                  <h3 className="font-display font-black text-2xl uppercase text-white mt-1">
-                    {t.videoModal.title}
-                  </h3>
-                </div>
-              </div>
-
-              <div className="p-6 space-y-3 text-[13px] text-[#D0D0D0]">
-                <p>{t.videoModal.step1}</p>
-                <p>{t.videoModal.step2}</p>
-                <p>{t.videoModal.step3}</p>
+                {signatureVideo.kind === 'file' ? (
+                  <video
+                    src={signatureVideo.src}
+                    className="absolute inset-0 w-full h-full object-contain"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    controls
+                  />
+                ) : (
+                  <iframe
+                    src={signatureVideo.src}
+                    title={t.signature.watchVideo}
+                    className="absolute inset-0 w-full h-full border-0"
+                    allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+                    allowFullScreen
+                  />
+                )}
               </div>
             </motion.div>
           </div>
@@ -1336,6 +1416,107 @@ export const HomePage: React.FC<HomePageProps> = ({
                   >
                     {t.news.closeModal}
                   </button>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Certificate Lightbox Modal */}
+      <AnimatePresence>
+        {activeAward && activeAwardIdx !== null && (
+          <div
+            onClick={() => setActiveAwardIdx(null)}
+            onTouchStart={(e) => {
+              touchStartXRef.current = e.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              const startX = touchStartXRef.current;
+              const endX = e.changedTouches[0]?.clientX ?? null;
+              if (startX !== null && endX !== null) {
+                const dx = endX - startX;
+                if (dx > 45) {
+                  setActiveAwardIdx((activeAwardIdx - 1 + awardsCount) % awardsCount);
+                } else if (dx < -45) {
+                  setActiveAwardIdx((activeAwardIdx + 1) % awardsCount);
+                }
+              }
+              touchStartXRef.current = null;
+            }}
+            className="fixed inset-0 z-[90] flex items-center justify-center p-4 sm:p-6 bg-black/90 backdrop-blur-md"
+            role="dialog"
+            aria-modal="true"
+          >
+            <motion.div
+              key={activeAward.id}
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.94 }}
+              transition={{ duration: 0.22 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-[540px] bg-[#121212] border border-white/15 rounded-[12px] overflow-hidden shadow-2xl"
+            >
+              <button
+                type="button"
+                onClick={() => setActiveAwardIdx(null)}
+                aria-label="Close"
+                className="absolute top-3.5 right-3.5 z-30 w-9 h-9 rounded-full bg-black/75 hover:bg-[#E60012] text-white flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+
+              {awardsCount > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveAwardIdx((activeAwardIdx - 1 + awardsCount) % awardsCount)
+                    }
+                    aria-label="Previous"
+                    className="absolute left-3 top-[42%] -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-black/75 hover:bg-[#E60012] border border-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveAwardIdx((activeAwardIdx + 1) % awardsCount)}
+                    aria-label="Next"
+                    className="absolute right-3 top-[42%] -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-black/75 hover:bg-[#E60012] border border-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </>
+              )}
+
+              <div className="bg-[#0B0B0B] flex items-center justify-center p-4 sm:p-6">
+                {activeAward.image ? (
+                  <ResilientImage
+                    src={activeAward.image}
+                    alt={activeAward.title?.[language] || activeAward.label}
+                    className="max-h-[65vh] w-auto object-contain rounded-[6px] shadow-xl"
+                  />
+                ) : (
+                  <div className="aspect-[3/4] w-[260px] flex flex-col items-center justify-center bg-[#181818] rounded-[6px]">
+                    <Award className="w-16 h-16 text-[#FFC83D] mb-2" />
+                    <span className="font-display font-black text-2xl text-white">
+                      {activeAward.year}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              <div className="px-6 py-4 border-t border-white/10 bg-[#121212] flex items-start justify-between gap-4">
+                <div>
+                  <span className="inline-block text-[11px] font-bold text-[#FFC83D] uppercase tracking-widest tabular-nums">
+                    {activeAward.year} · {activeAwardIdx + 1} / {awardsCount}
+                  </span>
+                  <h3 className="mt-1 font-display font-bold text-base sm:text-lg text-white">
+                    {activeAward.title?.[language] || activeAward.label}
+                  </h3>
+                  <p className="mt-1 text-xs sm:text-[13px] text-[#B8B8B8]">
+                    {activeAward.caption?.[language] || activeAward.sub}
+                  </p>
                 </div>
               </div>
             </motion.div>

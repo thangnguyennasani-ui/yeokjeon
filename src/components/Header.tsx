@@ -113,7 +113,7 @@ export const Header: React.FC<HeaderProps> = ({ onNavigate, onOpenBooking, curre
             <img
               src={content.media.logo || MEDIA_ASSETS.logo}
               alt={content.mediaAlts.logo || 'Yeokjeon Halmaek Bia Bà Ngoại Logo'}
-              className="h-10 md:h-11 w-auto object-contain"
+              className="h-10 md:h-12 w-auto object-contain"
               referrerPolicy="no-referrer"
             />
           </button>

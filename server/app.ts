@@ -4,7 +4,11 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import multer from 'multer';
-import { createDefaultContent, migrateBookingLayout, SiteContent } from '../src/data/defaultContent';
+import {
+  createDefaultContent,
+  mergeAndMigrateSiteContent,
+  SiteContent,
+} from '../src/data/defaultContent';
 import {
   commitFileToGitHub,
   deleteFileFromGitHub,
@@ -87,135 +91,8 @@ function timingSafeCompare(a: string, b: string): boolean {
   return crypto.timingSafeEqual(hashA, hashB);
 }
 
-function mergeBookingPageSection(
-  def: SiteContent['i18n']['VN']['bookingPage'],
-  inc?: Partial<SiteContent['i18n']['VN']['bookingPage']>
-): SiteContent['i18n']['VN']['bookingPage'] {
-  if (!inc) return def;
-  return {
-    ...def,
-    ...inc,
-    form: { ...def.form, ...(inc.form || {}) },
-    map: { ...def.map, ...(inc.map || {}) },
-    errors: { ...def.errors, ...(inc.errors || {}) },
-    success: { ...def.success, ...(inc.success || {}) },
-    disabledNotice: { ...def.disabledNotice, ...(inc.disabledNotice || {}) },
-    process: {
-      ...def.process,
-      ...(inc.process || {}),
-      steps:
-        Array.isArray(inc.process?.steps) && inc.process.steps.length > 0
-          ? inc.process.steps
-          : def.process.steps,
-    },
-    cancellation: {
-      ...def.cancellation,
-      ...(inc.cancellation || {}),
-      items:
-        Array.isArray(inc.cancellation?.items) && inc.cancellation.items.length > 0
-          ? inc.cancellation.items
-          : def.cancellation.items,
-    },
-    lookupModal: { ...def.lookupModal, ...(inc.lookupModal || {}) },
-  };
-}
-
 function mergeContentWithDefaults(parsed: Partial<SiteContent> | null | undefined): SiteContent {
-  const defaults = createDefaultContent();
-  if (!parsed || typeof parsed !== 'object') return defaults;
-  return {
-    ...defaults,
-    ...parsed,
-    media: { ...defaults.media, ...(parsed.media || {}) },
-    mediaAlts: { ...defaults.mediaAlts, ...(parsed.mediaAlts || {}) },
-    i18n: {
-      VN: {
-        ...defaults.i18n.VN,
-        ...(parsed.i18n?.VN || {}),
-        bookingPage: mergeBookingPageSection(
-          defaults.i18n.VN.bookingPage,
-          parsed.i18n?.VN?.bookingPage
-        ),
-      },
-      EN: {
-        ...defaults.i18n.EN,
-        ...(parsed.i18n?.EN || {}),
-        bookingPage: mergeBookingPageSection(
-          defaults.i18n.EN.bookingPage,
-          parsed.i18n?.EN?.bookingPage
-        ),
-      },
-      CN: {
-        ...defaults.i18n.CN,
-        ...(parsed.i18n?.CN || {}),
-        bookingPage: mergeBookingPageSection(
-          defaults.i18n.CN.bookingPage,
-          parsed.i18n?.CN?.bookingPage
-        ),
-      },
-    },
-    menuConfig: {
-      ...defaults.menuConfig,
-      ...(parsed.menuConfig || {}),
-    },
-    settings: {
-      ...defaults.settings,
-      ...(parsed.settings || {}),
-      seo: {
-        VN: { ...defaults.settings.seo.VN, ...(parsed.settings?.seo?.VN || {}) },
-        EN: { ...defaults.settings.seo.EN, ...(parsed.settings?.seo?.EN || {}) },
-        CN: { ...defaults.settings.seo.CN, ...(parsed.settings?.seo?.CN || {}) },
-      },
-    },
-    booking: migrateBookingLayout(
-      {
-        ...defaults.booking,
-        ...(parsed.booking || {}),
-        layoutVersion: parsed.booking
-          ? (parsed.booking.layoutVersion ?? 1)
-          : defaults.booking.layoutVersion,
-        openingHours: {
-          ...defaults.booking.openingHours,
-          ...(parsed.booking?.openingHours || {}),
-        },
-        floors:
-          parsed.booking?.floors && parsed.booking.floors.length > 0
-            ? parsed.booking.floors
-            : defaults.booking.floors,
-        successMessage: {
-          ...defaults.booking.successMessage,
-          ...(parsed.booking?.successMessage || {}),
-        },
-        disabledMessage: {
-          ...defaults.booking.disabledMessage,
-          ...(parsed.booking?.disabledMessage || {}),
-        },
-        emailTemplates: {
-          VN: {
-            ...defaults.booking.emailTemplates.VN,
-            ...(parsed.booking?.emailTemplates?.VN || {}),
-          },
-          EN: {
-            ...defaults.booking.emailTemplates.EN,
-            ...(parsed.booking?.emailTemplates?.EN || {}),
-          },
-          CN: {
-            ...defaults.booking.emailTemplates.CN,
-            ...(parsed.booking?.emailTemplates?.CN || {}),
-          },
-        },
-        notifications: {
-          ...defaults.booking.notifications,
-          ...(parsed.booking?.notifications || {}),
-        },
-      },
-      defaults.booking
-    ).booking,
-    meta: {
-      ...defaults.meta,
-      ...(parsed.meta || {}),
-    },
-  };
+  return mergeAndMigrateSiteContent(parsed).content;
 }
 
 function redactPublicContent(content: SiteContent): SiteContent {
@@ -284,9 +161,8 @@ function ensureLocalContentMigrated(): void {
     }
     const raw = fs.readFileSync(CONTENT_FILE, 'utf8');
     const parsed = JSON.parse(raw) as Partial<SiteContent>;
-    const currentLayoutVersion = parsed.booking?.layoutVersion ?? (parsed.booking ? 1 : 0);
-    if (currentLayoutVersion < 2) {
-      const migrated = mergeContentWithDefaults(parsed);
+    const { content: migrated, migrated: needsSave } = mergeAndMigrateSiteContent(parsed);
+    if (needsSave) {
       fs.writeFileSync(CONTENT_FILE, JSON.stringify(migrated, null, 2), 'utf8');
       cachedContent = migrated;
       cachedContentAt = Date.now();
@@ -307,14 +183,13 @@ async function loadLatestContent(): Promise<SiteContent> {
       const remoteRaw = await readGitHubFileText('data/content.json');
       if (remoteRaw) {
         const rawParsed = JSON.parse(remoteRaw) as Partial<SiteContent>;
-        const merged = mergeContentWithDefaults(rawParsed);
-        const remoteVer = rawParsed.booking?.layoutVersion ?? (rawParsed.booking ? 1 : 0);
-        if (remoteVer < 2) {
+        const { content: merged, migrated } = mergeAndMigrateSiteContent(rawParsed);
+        if (migrated) {
           const base64 = Buffer.from(JSON.stringify(merged, null, 2) + '\n', 'utf8').toString('base64');
           void commitFileToGitHub(
             'data/content.json',
             base64,
-            'chore(booking): migrate floor 2 table coordinates to layoutVersion 2'
+            'chore(cms): migrate site content to layoutVersion 3'
           );
         }
         cachedContent = merged;
@@ -564,13 +439,13 @@ function sanitizeUploadFilename(originalName: string): string {
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 15 * 1024 * 1024 },
+  limits: { fileSize: 150 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
     if (!ALLOWED_EXTS.has(ext) || !ALLOWED_MIMES.has(file.mimetype)) {
       cb(
         new Error(
-          'Định dạng tệp không được hỗ trợ. Chỉ chấp nhận jpg, png, webp, gif, svg, mp4, webm (tối đa 15MB).'
+          'Định dạng tệp không được hỗ trợ. Chỉ chấp nhận jpg, png, webp, gif, svg (tối đa 15MB) và mp4, webm (tối đa 150MB).'
         )
       );
       return;
@@ -673,7 +548,7 @@ export function createApiApp(): Express {
     const fullContent = await loadLatestContent();
     const responseContent = isAdmin ? fullContent : redactPublicContent(fullContent);
     const jsonStr = JSON.stringify(responseContent);
-    const etag = `W/"lv2-${crypto.createHash('sha1').update(jsonStr).digest('hex')}"`;
+    const etag = `W/"lv3-${crypto.createHash('sha1').update(jsonStr).digest('hex')}"`;
 
     res.setHeader('Vary', 'Cookie');
     res.setHeader('ETag', etag);
@@ -875,6 +750,10 @@ export function createApiApp(): Express {
 
       const filename = sanitizeUploadFilename(req.file.originalname);
       const ext = path.extname(filename).toLowerCase();
+      if (!['.mp4', '.webm'].includes(ext) && req.file.size > 15 * 1024 * 1024) {
+        res.status(400).json({ error: 'Ảnh vượt quá giới hạn tối đa 15MB.' });
+        return;
+      }
       let fileBuffer = req.file.buffer;
 
       // Sanitize SVG uploads

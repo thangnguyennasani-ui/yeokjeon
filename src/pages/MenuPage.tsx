@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Plus, X, Snowflake, Sparkles } from 'lucide-react';
+import { Plus, X, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useLanguage } from '../context/LanguageContext';
 import { useContent } from '../context/ContentContext';
@@ -69,7 +69,8 @@ export const MenuPage: React.FC<MenuPageProps> = ({
           trigger: '.section-sticky-area',
           start: 'top top',
           end: 'bottom bottom',
-          scrub: true,
+          scrub: 0.4,
+          invalidateOnRefresh: true,
         },
       });
 
@@ -94,37 +95,24 @@ export const MenuPage: React.FC<MenuPageProps> = ({
         )
         .fromTo(
           pairingLayerRef.current,
-          { yPercent: 100, opacity: 0, visibility: 'hidden' },
-          { yPercent: 0, opacity: 1, visibility: 'visible', ease: 'power2.out', duration: 0.55 },
-          0.42
+          { yPercent: 100, visibility: 'hidden' },
+          { yPercent: 0, visibility: 'visible', ease: 'none', duration: 0.5 },
+          0.38
+        )
+        // subtle parallax of the pairing background inside its own (oversized) frame: never exposes empty edges
+        .fromTo(
+          '.pairing-bg-parallax',
+          { yPercent: -5 },
+          { yPercent: 5, ease: 'none', duration: 0.62 },
+          0.38
         );
-
-      // Pairing bg parallax
-      gsap.to('.pairing-bg-parallax', {
-        yPercent: 14,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '.section-sticky-area',
-          start: 'center top',
-          end: 'bottom bottom',
-          scrub: true,
-        },
-      });
-
-      // Patent 4 cards staggered clip-path reveal
-      gsap.from('.patent-reveal-card', {
-        clipPath: 'inset(100% 0% 0% 0%)',
-        scale: 1.15,
-        duration: 0.9,
-        stagger: 0.12,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: '.patent-cards-row',
-          start: 'top 82%',
-          once: true,
-        },
-      });
     }, rootRef);
+
+    // Layout shifts (fonts / images) after mount would desync the pinned area: refresh once things settle
+    const refreshTriggers = () => ScrollTrigger.refresh();
+    const refreshTimer = window.setTimeout(refreshTriggers, 600);
+    window.addEventListener('load', refreshTriggers);
+    document.fonts?.ready.then(refreshTriggers).catch(() => undefined);
 
     // RAF loop for 3D cylinder rotation + inertia
     let rafId = 0;
@@ -146,6 +134,8 @@ export const MenuPage: React.FC<MenuPageProps> = ({
     rafId = requestAnimationFrame(tick);
 
     return () => {
+      window.clearTimeout(refreshTimer);
+      window.removeEventListener('load', refreshTriggers);
       ctx.revert();
       cancelAnimationFrame(rafId);
     };
@@ -260,14 +250,13 @@ export const MenuPage: React.FC<MenuPageProps> = ({
                 segments: [{ text: t.menuPage.titleTop, className: 'text-white' }],
               },
               {
-                className: 'pt-2.5 pb-3.5',
+                className: 'pt-2.5 pb-1.5',
                 segments: [
                   { text: `${t.menuPage.titleBottom} `, className: 'text-white' },
                   {
                     text: t.menuPage.titleHighlight,
                     emphasis: true,
                     className: 'italic',
-                    handUnderline: true,
                   },
                 ],
               },
@@ -278,7 +267,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({
 
       {/* 2 & 3. PINNED STICKY STACKING AREA (250vh): 3D Cylinder Carousel + Pairing Banner */}
       <section className="section-sticky-area relative h-[230vh] bg-[#0D0D0D]">
-        <div className="sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center">
+        <div className="sticky top-0 h-screen h-[100svh] w-full overflow-hidden flex items-center justify-center">
           {/* Slim red scroll progress line on the left */}
           <div
             aria-hidden="true"
@@ -409,9 +398,9 @@ export const MenuPage: React.FC<MenuPageProps> = ({
           <div
             ref={pairingLayerRef}
             className="absolute inset-0 z-20 flex items-center justify-center overflow-hidden bg-[#0A0A0A]"
-            style={{ visibility: 'hidden', opacity: 0 }}
+            style={{ visibility: 'hidden' }}
           >
-            <div className="pairing-bg-parallax absolute inset-0 -top-16 -bottom-16">
+            <div className="pairing-bg-parallax absolute inset-x-0 -top-[12%] -bottom-[12%] will-change-transform">
               <ResilientImage
                 src={content.media.pairingBanner || MEDIA_ASSETS.pubInterior}
                 fallbackSrc={MEDIA_ASSETS.pubInterior}
@@ -428,7 +417,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({
                   { segments: [{ text: t.menuPage.pairingTitle1, className: 'text-white' }] },
                   {
                     segments: [
-                      { text: t.menuPage.pairingTitle2, emphasis: true, handUnderline: true },
+                      { text: t.menuPage.pairingTitle2, emphasis: true },
                     ],
                   },
                 ]}
@@ -455,7 +444,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({
                 {
                   segments: [
                     { text: `${t.menuPage.menuHeadingWhite} ` },
-                    { text: t.menuPage.menuHeadingRed, emphasis: true, handUnderline: true },
+                    { text: t.menuPage.menuHeadingRed, emphasis: true },
                   ],
                 },
               ]}
@@ -590,54 +579,6 @@ export const MenuPage: React.FC<MenuPageProps> = ({
             </motion.div>
           )}
         </AnimatePresence>
-      </section>
-
-      {/* 5. BIA TUYẾT – KHÁC BIỆT TỪ TỪNG GIỌT (4 patent images row with staggered clip-path reveal + mobile swipe) */}
-      <section className="py-16 md:py-24 bg-noise-black border-t border-white/10 overflow-hidden">
-        <div className="max-w-[1200px] mx-auto px-4">
-          <div className="text-center mb-10">
-            <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#E60012] inline-flex items-center gap-1.5">
-              <Snowflake className="w-3.5 h-3.5" />
-              <span>{t.menuPage.patentEyebrow}</span>
-            </p>
-            <MotionTitle
-              as="h2"
-              className="mt-2 font-black text-[clamp(1.75rem,3.4vw,2.75rem)] uppercase tracking-tight text-white"
-              lines={[{ segments: [{ text: t.menuPage.patentHeading }] }]}
-            />
-            <p className="mt-1 text-[13px] font-bold uppercase tracking-wider text-[#E60012]">
-              {t.menuPage.patentSub}
-            </p>
-            <p className="mt-3 text-[13px] sm:text-[14px] text-[#B8B8B8] max-w-[620px] mx-auto leading-relaxed">
-              <RichText text={t.menuPage.patentDesc} />
-            </p>
-          </div>
-
-          <div className="patent-cards-row flex md:grid md:grid-cols-4 gap-4 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-2">
-            {content.menuConfig.patentFeatures.map((card) => (
-              <div
-                key={card.id}
-                className="patent-reveal-card snap-center shrink-0 w-[260px] md:w-auto relative h-[220px] rounded-[10px] overflow-hidden border border-white/10 bg-[#141414]"
-              >
-                <ResilientImage
-                  src={card.image}
-                  fallbackSrc={MEDIA_ASSETS.signatureMugs}
-                  alt={card.title[language]}
-                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4">
-                  <span className="text-[10px] font-bold text-[#E60012] tracking-widest">
-                    {card.code}. {card.kr}
-                  </span>
-                  <p className="font-display font-black text-[13px] text-white uppercase mt-0.5">
-                    {card.title[language]}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
       </section>
 
       <CtaBanner onNavigate={onNavigate} onOpenBooking={() => onOpenBooking()} />

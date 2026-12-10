@@ -80,11 +80,11 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
           transition={{ duration: 0.25 }}
           className="relative z-10 h-full flex flex-col items-center justify-center px-6"
         >
-          <div className="animate-grandma-wink bg-white rounded-[10px] px-5 py-3 shadow-2xl mb-6">
+          <div className="animate-grandma-wink mb-6">
             <img
-              src={content.media.logo || MEDIA_ASSETS.logo}
+              src={content.media.logoFooter || MEDIA_ASSETS.logoFooter}
               alt="Halmaek Logo"
-              className="h-12 w-auto object-contain"
+              className="h-24 md:h-28 w-auto object-contain"
               referrerPolicy="no-referrer"
             />
           </div>
