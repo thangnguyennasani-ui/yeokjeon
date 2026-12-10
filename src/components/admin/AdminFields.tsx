@@ -98,6 +98,59 @@ export const TriLangField: React.FC<{
   );
 };
 
+async function optimizeLargeImageIfNeeded(file: File): Promise<File> {
+  const MAX_SAFE_BYTES = 3.6 * 1024 * 1024;
+  const ext = file.name.split('.').pop()?.toLowerCase() || '';
+  if (file.size <= MAX_SAFE_BYTES || !['jpg', 'jpeg', 'png', 'webp'].includes(ext)) {
+    return file;
+  }
+
+  try {
+    const imgUrl = URL.createObjectURL(file);
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('IMAGE_LOAD_ERROR'));
+      el.src = imgUrl;
+    });
+    URL.revokeObjectURL(imgUrl);
+
+    const maxDim = 2200;
+    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+    const width = Math.max(1, Math.round(img.width * scale));
+    const height = Math.max(1, Math.round(img.height * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return file;
+    ctx.drawImage(img, 0, 0, width, height);
+
+    const outMime = ext === 'png' ? 'image/webp' : 'image/jpeg';
+    const outExt = ext === 'png' ? 'webp' : 'jpg';
+    const baseName = file.name.replace(/\.[^.]+$/, '');
+
+    for (const quality of [0.88, 0.78, 0.68]) {
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, outMime, quality)
+      );
+      if (blob && blob.size <= MAX_SAFE_BYTES) {
+        return new File([blob], `${baseName}.${outExt}`, { type: outMime });
+      }
+    }
+    const fallbackBlob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, outMime, 0.6)
+    );
+    if (fallbackBlob && fallbackBlob.size < file.size) {
+      return new File([fallbackBlob], `${baseName}.${outExt}`, { type: outMime });
+    }
+  } catch {
+    // fallback to original file
+  }
+  return file;
+}
+
 export const ImageSlot: React.FC<{
   label: string;
   url: string;
@@ -125,17 +178,18 @@ export const ImageSlot: React.FC<{
   const [uploading, setUploading] = useState(false);
 
   const handleDirectUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const rawFile = e.target.files?.[0];
+    e.target.value = '';
+    if (!rawFile) return;
 
-    const ext = file.name.split('.').pop()?.toLowerCase() || '';
+    const ext = rawFile.name.split('.').pop()?.toLowerCase() || '';
     const isVideoFile = ['mp4', 'webm'].includes(ext);
     if (!['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg', 'mp4', 'webm'].includes(ext)) {
       onNotify('Định dạng tệp không hợp lệ.', 'error');
       return;
     }
     const maxBytes = isVideoFile ? 150 * 1024 * 1024 : 15 * 1024 * 1024;
-    if (file.size > maxBytes) {
+    if (rawFile.size > maxBytes) {
       onNotify(
         isVideoFile ? 'Dung lượng video tối đa 150MB.' : 'Dung lượng ảnh tối đa 15MB.',
         'error'
@@ -143,14 +197,18 @@ export const ImageSlot: React.FC<{
       return;
     }
     if (!serverStorageWritable) {
-      onNotify('Máy chủ đang ở chế độ chỉ đọc; vui lòng dán URL hoặc dùng đường dẫn mặc định.', 'error');
+      onNotify('Máy chủ chưa sẵn sàng lưu tệp; vui lòng cấu hình GITHUB_TOKEN trên Vercel hoặc dán URL.', 'error');
       return;
     }
 
     setUploading(true);
     try {
+      const file = await optimizeLargeImageIfNeeded(rawFile);
       const formData = new FormData();
       formData.append('file', file);
+      if (url && url.startsWith('/uploads/')) {
+        formData.append('replaceUrl', url);
+      }
       const res = await fetch('/api/upload', {
         method: 'POST',
         credentials: 'include',
@@ -158,15 +216,15 @@ export const ImageSlot: React.FC<{
         body: formData,
       });
       if (res.status === 413) {
-        throw new Error('Tệp vượt quá giới hạn request (~4.5MB trên Vercel). Hãy dùng video nhẹ hơn hoặc dán link YouTube.');
+        throw new Error('Tệp vượt quá giới hạn request (~4.5MB trên Vercel). Hãy dùng ảnh/video nhẹ hơn hoặc dán link ngoài.');
       }
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || 'Upload lỗi');
       onChangeUrl(data.url);
       onNotify(
         data?.githubCommitted
-          ? 'Đã tải tệp lên GitHub. Nhấn "Lưu thay đổi" để áp dụng vào website!'
-          : 'Đã cập nhật tệp mới.'
+          ? 'Đã tải ảnh lên GitHub! Nhấn "Lưu thay đổi" để cập nhật & thay thế ảnh cũ.'
+          : 'Đã tải tệp mới. Nhấn "Lưu thay đổi" để áp dụng.'
       );
     } catch (err) {
       onNotify(err instanceof Error ? err.message : 'Tải tệp lên thất bại.', 'error');

@@ -1,6 +1,6 @@
 import express from 'express';
 import path from 'path';
-import { createApiApp } from './server/app';
+import { createApiApp } from './server/app.js';
 
 const PORT = Number(process.env.PORT) || 3000;
 const ROOT_DIR = process.cwd();

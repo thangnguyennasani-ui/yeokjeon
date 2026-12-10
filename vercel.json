@@ -7,7 +7,7 @@
   "functions": {
     "api/index.ts": {
       "maxDuration": 30,
-      "includeFiles": "{data/**,src/data/**,src/i18n/**}"
+      "includeFiles": "{data/**,server/**,src/data/**,src/i18n/**,src/types/**}"
     }
   },
   "rewrites": [

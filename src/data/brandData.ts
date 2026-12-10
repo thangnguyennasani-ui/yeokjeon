@@ -1,4 +1,4 @@
-import { Language } from '../i18n/translations';
+import { Language } from '../i18n/translations.js';
 
 export const MEDIA_ASSETS = {
   logo: '/assets/brand/logo-header.png',

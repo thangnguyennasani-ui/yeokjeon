@@ -1,4 +1,4 @@
-import { Language } from '../i18n/translations';
+import { Language } from '../i18n/translations.js';
 
 export type BookingStatus =
   | 'new'

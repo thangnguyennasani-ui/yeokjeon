@@ -20,6 +20,7 @@ import {
   CalendarCheck,
   Map as MapIcon,
   ClipboardList,
+  RefreshCw,
 } from 'lucide-react';
 import { LOCAL_CONTENT_FALLBACK_KEY, useContent } from '../context/ContentContext';
 import { createDefaultContent, SiteContent } from '../data/defaultContent';
@@ -60,6 +61,12 @@ export const AdminPage: React.FC = () => {
   const [githubRepoLabel, setGithubRepoLabel] = useState<string | null>(null);
   const [githubBranch, setGithubBranch] = useState('main');
   const [onVercel, setOnVercel] = useState(false);
+  const [apiUnavailableReason, setApiUnavailableReason] = useState<string | null>(null);
+  const [githubStatus, setGithubStatus] = useState<{
+    checking: boolean;
+    ok?: boolean;
+    message?: string;
+  } | null>(null);
   const [lastCommitInfo, setLastCommitInfo] = useState<{ sha?: string; url?: string } | null>(null);
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
@@ -119,8 +126,10 @@ export const AdminPage: React.FC = () => {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch('/api/me', { credentials: 'include' });
-        if (!res.ok) throw new Error('offline');
+        const res = await fetch('/api/me', { credentials: 'include', cache: 'no-store' });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
         const data = (await res.json()) as {
           authenticated: boolean;
           usingDefaultPassword: boolean;
@@ -138,12 +147,16 @@ export const AdminPage: React.FC = () => {
           setGithubRepoLabel(data.githubRepoLabel || null);
           setGithubBranch(data.githubBranch || 'main');
           setOnVercel(Boolean(data.onVercel));
+          setApiUnavailableReason(null);
         }
-      } catch {
+      } catch (err) {
         // Static/offline fallback mode allows local browser editing with Export/Import
         if (!cancelled) {
           setStorageWritable(false);
           setAuthenticated(true);
+          setApiUnavailableReason(
+            err instanceof Error ? err.message : 'Không thể kết nối API'
+          );
         }
       } finally {
         if (!cancelled) setAuthChecked(true);
@@ -153,6 +166,43 @@ export const AdminPage: React.FC = () => {
       cancelled = true;
     };
   }, []);
+
+  const checkGitHubStatus = useCallback(async (showToast = false) => {
+    setGithubStatus((prev) => ({ ...prev, checking: true }));
+    try {
+      const res = await fetch('/api/github/status', {
+        credentials: 'include',
+        cache: 'no-store',
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const data = (await res.json()) as {
+        configured: boolean;
+        ok: boolean;
+        message: string;
+      };
+      setGithubStatus({ checking: false, ok: data.ok, message: data.message });
+      if (showToast) {
+        notify(data.message, data.ok ? 'success' : 'error');
+      }
+    } catch {
+      setGithubStatus({
+        checking: false,
+        ok: false,
+        message: 'Không kiểm tra được trạng thái GitHub API.',
+      });
+      if (showToast) {
+        notify('Không kiểm tra được trạng thái GitHub API.', 'error');
+      }
+    }
+  }, [notify]);
+
+  useEffect(() => {
+    if (authenticated && githubConfigured && serverReachable) {
+      void checkGitHubStatus(false);
+    }
+  }, [authenticated, githubConfigured, serverReachable, checkGitHubStatus]);
 
   // Poll new bookings count silently every 30s while authenticated
   useEffect(() => {
@@ -219,7 +269,13 @@ export const AdminPage: React.FC = () => {
           throw new Error(err?.error || 'Lưu thất bại.');
         }
         const rawSaved = (await res.json()) as SiteContent & {
-          _sync?: { mode?: string; committed?: boolean; commitSha?: string; commitUrl?: string };
+          _sync?: {
+            mode?: string;
+            committed?: boolean;
+            commitSha?: string;
+            commitUrl?: string;
+            removedMedia?: string[];
+          };
         };
         const syncMeta = rawSaved._sync;
         const saved = { ...rawSaved } as SiteContent & { _sync?: unknown };
@@ -233,14 +289,21 @@ export const AdminPage: React.FC = () => {
         } catch {
           // ignore
         }
+        const removedCount = syncMeta?.removedMedia?.length || 0;
         if (syncMeta?.mode === 'github' && syncMeta.committed) {
           setLastCommitInfo({ sha: syncMeta.commitSha, url: syncMeta.commitUrl });
           const shortSha = syncMeta.commitSha ? syncMeta.commitSha.slice(0, 7) : '';
           notify(
-            `Đã lưu & đẩy trực tiếp lên GitHub${shortSha ? ` (${shortSha})` : ''}! Vercel sẽ tự động đồng bộ.`
+            `Đã lưu & đẩy trực tiếp lên GitHub${shortSha ? ` (${shortSha})` : ''}${
+              removedCount > 0 ? `, đồng thời xóa ${removedCount} ảnh cũ đã thay thế` : ''
+            }! Vercel sẽ tự động đồng bộ.`
           );
         } else {
-          notify('Đã lưu thay đổi lên máy chủ! Giao diện công khai đã được cập nhật.');
+          notify(
+            removedCount > 0
+              ? `Đã lưu thay đổi lên máy chủ & xóa ${removedCount} ảnh cũ đã thay thế!`
+              : 'Đã lưu thay đổi lên máy chủ! Giao diện công khai đã được cập nhật.'
+          );
         }
       } else {
         // localStorage fallback
@@ -617,8 +680,10 @@ export const AdminPage: React.FC = () => {
           <div className="bg-amber-500/15 border-b border-amber-500/40 px-4 sm:px-6 py-2.5 text-xs text-amber-200 flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
             <span>
-              {onVercel && !githubConfigured
-                ? 'Đang chạy trên Vercel nhưng chưa cấu hình GitHub Sync (GITHUB_TOKEN, GITHUB_OWNER, GITHUB_REPO). Thay đổi hiện chỉ lưu tạm trong trình duyệt (localStorage).'
+              {apiUnavailableReason
+                ? `API máy chủ chưa phản hồi (${apiUnavailableReason}) – thay đổi hiện chỉ lưu trên trình duyệt này (localStorage). Hãy dùng Export JSON để sao lưu hoặc kiểm tra lại deployment trên Vercel.`
+                : onVercel && !githubConfigured
+                ? 'Đang chạy trên Vercel nhưng chưa có GITHUB_TOKEN trong Environment Variables. Thay đổi & ảnh tải lên hiện chỉ lưu tạm trong trình duyệt (localStorage).'
                 : 'Bộ nhớ máy chủ không khả dụng – thay đổi chỉ được lưu trên trình duyệt này (localStorage). Hãy dùng Export JSON để sao lưu.'}
             </span>
           </div>
@@ -628,30 +693,98 @@ export const AdminPage: React.FC = () => {
         <div className="p-4 sm:p-6 max-w-[1100px] w-full mx-auto pb-20">
           {activeTab === 'dashboard' && (
             <div className="space-y-6">
+              {onVercel && !githubConfigured && (
+                <div className="bg-amber-500/10 border border-amber-500/40 rounded-[10px] p-4 space-y-2 text-xs text-amber-100">
+                  <div className="flex items-center gap-2 font-bold text-white">
+                    <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+                    <span>Hướng dẫn bật tự động lưu &amp; thay thế ảnh lên GitHub trên Vercel</span>
+                  </div>
+                  <p className="text-amber-200/90 leading-relaxed">
+                    Hệ thống Vercel dùng ổ đĩa chỉ đọc. Để khi chỉnh sửa hoặc thay ảnh tại{' '}
+                    <code className="text-white">/admin</code> tự động cập nhật thẳng vào GitHub và
+                    thay thế ảnh cũ trên Vercel, hãy vào{' '}
+                    <strong>Vercel Dashboard → Settings → Environment Variables</strong> và thêm:
+                  </p>
+                  <ul className="list-disc pl-5 space-y-1 text-amber-200/90">
+                    <li>
+                      <code className="text-white font-semibold">GITHUB_TOKEN</code>: Fine-grained
+                      Personal Access Token có quyền{' '}
+                      <strong>Contents: Read and write</strong> cho repo{' '}
+                      <code className="text-white">{githubRepoLabel || 'yeokjeon'}</code>
+                    </li>
+                    <li>
+                      <code className="text-white font-semibold">ADMIN_PASSWORD</code>: Mật khẩu
+                      đăng nhập trang <code className="text-white">/admin</code>
+                    </li>
+                    <li>
+                      (Tuỳ chọn — tự nhận diện từ Vercel Git):{' '}
+                      <code className="text-white">GITHUB_OWNER</code>,{' '}
+                      <code className="text-white">GITHUB_REPO</code>,{' '}
+                      <code className="text-white">GITHUB_BRANCH={githubBranch}</code>
+                    </li>
+                  </ul>
+                  <p className="text-amber-200/80">
+                    Sau khi lưu Environment Variables, hãy nhấn <strong>Redeploy</strong> bản build
+                    mới nhất trên Vercel để kích hoạt.
+                  </p>
+                </div>
+              )}
+
               {githubConfigured && (
-                <div className="bg-emerald-500/10 border border-emerald-500/35 rounded-[10px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div
+                  className={`rounded-[10px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border ${
+                    githubStatus?.ok === false
+                      ? 'bg-[#2A0B0E] border-[#E60012]/60'
+                      : 'bg-emerald-500/10 border-emerald-500/35'
+                  }`}
+                >
                   <div className="flex items-start gap-2.5 text-xs text-emerald-200">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                    {githubStatus?.ok === false ? (
+                      <AlertTriangle className="w-4 h-4 text-[#E60012] shrink-0 mt-0.5" />
+                    ) : (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                    )}
                     <div>
                       <p className="font-bold text-white">
-                        Đồng bộ trực tiếp GitHub: Đã kết nối ({githubRepoLabel} · nhánh {githubBranch})
+                        {githubStatus?.ok === false
+                          ? `Lỗi kết nối GitHub (${githubRepoLabel} · nhánh ${githubBranch})`
+                          : `Đồng bộ trực tiếp GitHub: Đã kết nối (${githubRepoLabel} · nhánh ${githubBranch})`}
                       </p>
-                      <p className="text-emerald-200/80 mt-0.5">
-                        Mỗi lần tải ảnh lên hoặc nhấn <strong>Lưu thay đổi</strong>, hệ thống sẽ commit thẳng vào source code trên GitHub (`data/content.json` &amp; `public/uploads/`).
+                      <p
+                        className={`mt-0.5 ${
+                          githubStatus?.ok === false ? 'text-rose-200' : 'text-emerald-200/80'
+                        }`}
+                      >
+                        {githubStatus?.ok === false
+                          ? githubStatus.message
+                          : 'Ảnh mới tải lên được lưu vào `public/uploads/` trên GitHub; khi nhấn Lưu thay đổi, `data/content.json` sẽ cập nhật và tự động xóa ảnh cũ đã thay thế.'}
                       </p>
                     </div>
                   </div>
-                  {lastCommitInfo?.url && (
-                    <a
-                      href={lastCommitInfo.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="shrink-0 inline-flex items-center gap-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-100 text-[11px] font-bold px-3 py-1.5 rounded-[6px]"
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => void checkGitHubStatus(true)}
+                      disabled={githubStatus?.checking}
+                      className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 disabled:opacity-60 text-white text-[11px] font-bold px-3 py-1.5 rounded-[6px] cursor-pointer"
                     >
-                      <span>Commit {lastCommitInfo.sha?.slice(0, 7)}</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  )}
+                      <RefreshCw
+                        className={`w-3 h-3 ${githubStatus?.checking ? 'animate-spin' : ''}`}
+                      />
+                      <span>Kiểm tra kết nối</span>
+                    </button>
+                    {lastCommitInfo?.url && (
+                      <a
+                        href={lastCommitInfo.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-100 text-[11px] font-bold px-3 py-1.5 rounded-[6px]"
+                      >
+                        <span>Commit {lastCommitInfo.sha?.slice(0, 7)}</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                  </div>
                 </div>
               )}
 

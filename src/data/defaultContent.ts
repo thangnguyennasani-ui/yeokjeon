@@ -1,4 +1,4 @@
-import { Language, TRANSLATIONS, TranslationSchema } from '../i18n/translations';
+import { Language, TRANSLATIONS, TranslationSchema } from '../i18n/translations.js';
 import {
   BRAND_AWARDS,
   DishItem,
@@ -6,7 +6,7 @@ import {
   MENU_DISHES,
   NEWS_STORIES,
   NewsStory,
-} from './brandData';
+} from './brandData.js';
 
 export interface AdminDishItem extends DishItem {
   hidden?: boolean;

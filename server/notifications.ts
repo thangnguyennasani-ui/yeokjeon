@@ -1,8 +1,8 @@
 import nodemailer from 'nodemailer';
 import net from 'net';
-import { BookingConfig, SiteContent } from '../src/data/defaultContent';
-import { Language, TRANSLATIONS } from '../src/i18n/translations';
-import { BookingRecord } from '../src/types/booking';
+import { BookingConfig, SiteContent } from '../src/data/defaultContent.js';
+import { Language, TRANSLATIONS } from '../src/i18n/translations.js';
+import { BookingRecord } from '../src/types/booking.js';
 
 const DEFAULT_MAPS_URL = 'https://maps.app.goo.gl/U9j7JjXaq36S48rs8';
 const DEFAULT_ADDRESS = '138 Lê Lai, Bến Thành, TP. Hồ Chí Minh';

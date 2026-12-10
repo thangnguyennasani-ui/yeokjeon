@@ -64,19 +64,56 @@ export const AdminMediaLibrary: React.FC<AdminMediaLibraryProps> = ({
     fetchFiles();
   }, [fetchFiles]);
 
-  const uploadSingleFile = (file: File) => {
+  const optimizeImageForUpload = async (file: File): Promise<File> => {
+    const MAX_SAFE = 3.6 * 1024 * 1024;
     const ext = file.name.split('.').pop()?.toLowerCase() || '';
-    const itemId = `${Date.now()}-${file.name}`;
+    if (file.size <= MAX_SAFE || !['jpg', 'jpeg', 'png', 'webp'].includes(ext)) {
+      return file;
+    }
+    try {
+      const url = URL.createObjectURL(file);
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error('load'));
+        el.src = url;
+      });
+      URL.revokeObjectURL(url);
+      const scale = Math.min(1, 2200 / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return file;
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const mime = ext === 'png' ? 'image/webp' : 'image/jpeg';
+      const outExt = ext === 'png' ? 'webp' : 'jpg';
+      const base = file.name.replace(/\.[^.]+$/, '');
+      for (const q of [0.88, 0.75, 0.65]) {
+        const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, mime, q));
+        if (blob && blob.size <= MAX_SAFE) {
+          return new File([blob], `${base}.${outExt}`, { type: mime });
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return file;
+  };
+
+  const uploadSingleFile = async (rawFile: File) => {
+    const ext = rawFile.name.split('.').pop()?.toLowerCase() || '';
+    const itemId = `${Date.now()}-${rawFile.name}`;
 
     if (!ALLOWED_EXTS.includes(ext)) {
-      onNotify(`Tệp "${file.name}" không hợp lệ. Chỉ hỗ trợ ${ALLOWED_EXTS.join(', ')}.`, 'error');
+      onNotify(`Tệp "${rawFile.name}" không hợp lệ. Chỉ hỗ trợ ${ALLOWED_EXTS.join(', ')}.`, 'error');
       return;
     }
     const isVideoFile = ext === 'mp4' || ext === 'webm';
     const maxBytes = isVideoFile ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
-    if (file.size > maxBytes) {
+    if (rawFile.size > maxBytes) {
       onNotify(
-        `Tệp "${file.name}" vượt quá giới hạn ${isVideoFile ? '150MB cho video' : '15MB cho ảnh'}.`,
+        `Tệp "${rawFile.name}" vượt quá giới hạn ${isVideoFile ? '150MB cho video' : '15MB cho ảnh'}.`,
         'error'
       );
       return;
@@ -87,6 +124,7 @@ export const AdminMediaLibrary: React.FC<AdminMediaLibraryProps> = ({
       return;
     }
 
+    const file = await optimizeImageForUpload(rawFile);
     setUploads((prev) => [...prev, { id: itemId, name: file.name, progress: 0 }]);
 
     const xhr = new XMLHttpRequest();
@@ -147,7 +185,9 @@ export const AdminMediaLibrary: React.FC<AdminMediaLibraryProps> = ({
 
   const handleFiles = (fileList: FileList | null) => {
     if (!fileList) return;
-    Array.from(fileList).forEach(uploadSingleFile);
+    Array.from(fileList).forEach((f) => {
+      void uploadSingleFile(f);
+    });
   };
 
   const handleDelete = async (name: string) => {

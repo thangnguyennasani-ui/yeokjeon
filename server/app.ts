@@ -8,10 +8,11 @@ import {
   createDefaultContent,
   mergeAndMigrateSiteContent,
   SiteContent,
-} from '../src/data/defaultContent';
+} from '../src/data/defaultContent.js';
 import {
   commitFileToGitHub,
   deleteFileFromGitHub,
+  getDetectedVercelGitRepo,
   getGitHubConfig,
   GitHubCommitResult,
   isGitHubConfigured,
@@ -19,7 +20,8 @@ import {
   listGitHubUploads,
   readGitHubFileBuffer,
   readGitHubFileText,
-} from './githubSync';
+  verifyGitHubConnection,
+} from './githubSync.js';
 import {
   autoCancelNoShowBookings,
   computeUnavailableTables,
@@ -38,13 +40,13 @@ import {
   saveBlockedTables,
   saveBookings,
   validateBookingTiming,
-} from './bookingsStore';
+} from './bookingsStore.js';
 import {
   dispatchBookingNotifications,
   dispatchCancellationNotifications,
-} from './notifications';
-import { BlockedTableRecord, BookingRecord } from '../src/types/booking';
-import { Language } from '../src/i18n/translations';
+} from './notifications.js';
+import { BlockedTableRecord, BookingRecord } from '../src/types/booking.js';
+import { Language } from '../src/i18n/translations.js';
 
 const ROOT_DIR = process.cwd();
 const DATA_DIR = path.resolve(ROOT_DIR, 'data');
@@ -172,9 +174,9 @@ function ensureLocalContentMigrated(): void {
   }
 }
 
-async function loadLatestContent(): Promise<SiteContent> {
+async function loadLatestContent(forceFresh = false): Promise<SiteContent> {
   const now = Date.now();
-  if (cachedContent && now - cachedContentAt < GITHUB_READ_CACHE_MS) {
+  if (!forceFresh && cachedContent && now - cachedContentAt < GITHUB_READ_CACHE_MS) {
     return cachedContent;
   }
 
@@ -189,7 +191,7 @@ async function loadLatestContent(): Promise<SiteContent> {
           void commitFileToGitHub(
             'data/content.json',
             base64,
-            'chore(cms): migrate site content to layoutVersion 3'
+            'chore(cms): migrate site content layoutVersion'
           );
         }
         cachedContent = merged;
@@ -205,6 +207,78 @@ async function loadLatestContent(): Promise<SiteContent> {
   cachedContent = local;
   cachedContentAt = now;
   return local;
+}
+
+function extractUploadFilename(rawUrl: unknown): string | null {
+  if (typeof rawUrl !== 'string') return null;
+  const trimmed = rawUrl.trim();
+  const match = /^\/uploads\/([a-zA-Z0-9._-]+)(?:[?#].*)?$/.exec(trimmed);
+  if (!match) return null;
+  const name = match[1];
+  return isValidUploadFilename(name) ? name : null;
+}
+
+function collectUploadFilenames(node: unknown, out = new Set<string>()): Set<string> {
+  if (typeof node === 'string') {
+    const name = extractUploadFilename(node);
+    if (name) out.add(name);
+    return out;
+  }
+  if (Array.isArray(node)) {
+    for (const item of node) collectUploadFilenames(item, out);
+    return out;
+  }
+  if (node && typeof node === 'object') {
+    for (const val of Object.values(node)) {
+      collectUploadFilenames(val, out);
+    }
+  }
+  return out;
+}
+
+async function removeUploadedFileFromStorage(
+  filename: string,
+  reasonMessage: string
+): Promise<boolean> {
+  if (!isValidUploadFilename(filename)) return false;
+  let removed = false;
+
+  if (storageWritable) {
+    for (const dir of [PUBLIC_UPLOADS_DIR, LEGACY_UPLOADS_DIR]) {
+      const resolved = path.resolve(dir, filename);
+      if (resolved.startsWith(dir + path.sep) && fs.existsSync(resolved)) {
+        try {
+          fs.unlinkSync(resolved);
+          removed = true;
+        } catch {
+          // ignore
+        }
+      }
+      const ext = path.extname(filename).toLowerCase();
+      if (['.jpg', '.jpeg', '.png'].includes(ext)) {
+        const webpName = `${path.basename(filename, ext)}.webp`;
+        const webpResolved = path.resolve(dir, webpName);
+        if (webpResolved.startsWith(dir + path.sep) && fs.existsSync(webpResolved)) {
+          try {
+            fs.unlinkSync(webpResolved);
+          } catch {
+            // ignore
+          }
+        }
+      }
+    }
+  }
+
+  if (isGitHubConfigured()) {
+    try {
+      const ghDel = await deleteFileFromGitHub(`public/uploads/${filename}`, reasonMessage);
+      if (ghDel.committed) removed = true;
+    } catch {
+      // best effort cleanup
+    }
+  }
+
+  return removed;
 }
 
 async function persistContent(
@@ -545,10 +619,10 @@ export function createApiApp(): Express {
   app.get('/api/content', async (req, res) => {
     const cookies = parseCookies(req);
     const isAdmin = Boolean(verifyToken(cookies[COOKIE_NAME]));
-    const fullContent = await loadLatestContent();
+    const fullContent = await loadLatestContent(isAdmin);
     const responseContent = isAdmin ? fullContent : redactPublicContent(fullContent);
     const jsonStr = JSON.stringify(responseContent);
-    const etag = `W/"lv3-${crypto.createHash('sha1').update(jsonStr).digest('hex')}"`;
+    const etag = `W/"lv4-${crypto.createHash('sha1').update(jsonStr).digest('hex')}"`;
 
     res.setHeader('Vary', 'Cookie');
     res.setHeader('ETag', etag);
@@ -571,15 +645,29 @@ export function createApiApp(): Express {
     const session = verifyToken(cookies[COOKIE_NAME]);
     const { isDefault } = getConfiguredPassword();
     const gh = getGitHubConfig();
+    const detected = getDetectedVercelGitRepo();
+    res.setHeader('Cache-Control', 'private, no-store');
     res.json({
       authenticated: Boolean(session),
       usingDefaultPassword: isDefault,
       storageWritable,
       githubConfigured: Boolean(gh),
-      githubRepoLabel: gh ? `${gh.owner}/${gh.repo}` : null,
-      githubBranch: gh?.branch || 'main',
+      githubRepoLabel: gh
+        ? `${gh.owner}/${gh.repo}`
+        : detected.owner && detected.repo
+        ? `${detected.owner}/${detected.repo}`
+        : null,
+      githubBranch: gh?.branch || detected.branch || 'main',
       onVercel: process.env.VERCEL === '1',
+      hasTokenEnv: Boolean(process.env.GITHUB_TOKEN?.trim()),
     });
+  });
+
+  // Live GitHub connectivity & write-permission check (Admin only)
+  app.get('/api/github/status', requireAuth, async (_req, res) => {
+    const report = await verifyGitHubConnection();
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.json(report);
   });
 
   // Login with rate limiting
@@ -625,7 +713,7 @@ export function createApiApp(): Express {
     res.json({ ok: true });
   });
 
-  // Save full content -> local disk + GitHub direct commit
+  // Save full content -> local disk + GitHub direct commit + auto-prune replaced /uploads/ images
   app.put('/api/content', requireAuth, async (req, res) => {
     const payload = req.body as SiteContent;
     if (!payload || typeof payload !== 'object' || !payload.i18n || !payload.media) {
@@ -643,11 +731,28 @@ export function createApiApp(): Express {
     }
 
     try {
+      const prevContent = await loadLatestContent(true);
+      const prevUploads = collectUploadFilenames(prevContent);
+
       const nextVersion = (payload.meta?.version || 1) + 1;
       const { saved, github } = await persistContent(
         payload,
         `chore(cms): cap nhat noi dung website (v${nextVersion}) tu /admin`
       );
+
+      // Automatically clean up old /uploads/* files that were replaced and are no longer referenced
+      const nextUploads = collectUploadFilenames(saved);
+      const removedMedia: string[] = [];
+      for (const oldName of prevUploads) {
+        if (!nextUploads.has(oldName)) {
+          const ok = await removeUploadedFileFromStorage(
+            oldName,
+            `chore(media): xoa anh cu ${oldName} sau khi thay the tu /admin`
+          );
+          if (ok) removedMedia.push(oldName);
+        }
+      }
+
       res.json({
         ...saved,
         _sync: github
@@ -656,8 +761,9 @@ export function createApiApp(): Express {
               committed: github.committed,
               commitSha: github.commitSha,
               commitUrl: github.commitUrl,
+              removedMedia,
             }
-          : { mode: 'disk', committed: true },
+          : { mode: 'disk', committed: true, removedMedia },
       });
     } catch (err) {
       res.status(500).json({
@@ -818,6 +924,26 @@ export function createApiApp(): Express {
         }
       }
 
+      let replacedTempFile: string | undefined;
+      const replaceCandidate = extractUploadFilename(req.body?.replaceUrl);
+      if (replaceCandidate && replaceCandidate !== filename) {
+        try {
+          const latest = await loadLatestContent();
+          const savedRefs = collectUploadFilenames(latest);
+          // Only delete immediately if the replaced upload isn't referenced by currently live content.json;
+          // otherwise PUT /api/content will remove it cleanly when the user saves.
+          if (!savedRefs.has(replaceCandidate)) {
+            const removed = await removeUploadedFileFromStorage(
+              replaceCandidate,
+              `chore(media): thay the tep tam ${replaceCandidate} bang ${filename}`
+            );
+            if (removed) replacedTempFile = replaceCandidate;
+          }
+        } catch {
+          // ignore cleanup failure
+        }
+      }
+
       res.json({
         url: `/uploads/${filename}`,
         webpUrl,
@@ -825,6 +951,7 @@ export function createApiApp(): Express {
         size: req.file.size,
         githubCommitted: Boolean(githubCommit?.committed),
         commitSha: githubCommit?.commitSha,
+        replacedTempFile,
       });
     });
   });
@@ -876,6 +1003,7 @@ export function createApiApp(): Express {
       b.name.localeCompare(a.name)
     );
 
+    res.setHeader('Cache-Control', 'private, no-store');
     res.json({
       files,
       storageWritable: storageWritable || isGitHubConfigured(),

@@ -1,9 +1,9 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import { BookingConfig } from '../src/data/defaultContent';
-import { BlockedTableRecord, BookingRecord, BookingStatus } from '../src/types/booking';
-import { commitFileToGitHub, isGitHubConfigured, readGitHubFileText } from './githubSync';
+import { BookingConfig } from '../src/data/defaultContent.js';
+import { BlockedTableRecord, BookingRecord, BookingStatus } from '../src/types/booking.js';
+import { commitFileToGitHub, isGitHubConfigured, readGitHubFileText } from './githubSync.js';
 
 const ROOT_DIR = process.cwd();
 const DATA_DIR = path.resolve(ROOT_DIR, 'data');

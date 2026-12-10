@@ -39,6 +39,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({
   const [visibleLimit, setVisibleLimit] = useState(12);
   const [selectedDish, setSelectedDish] = useState<DishItem | null>(null);
   const [showQuickBar, setShowQuickBar] = useState(false);
+  const [pairingRevealed, setPairingRevealed] = useState(false);
 
   // 3D cylinder interaction state (auto-rotate + scroll + pointer drag inertia)
   const cylinderState = useRef({
@@ -53,7 +54,10 @@ export const MenuPage: React.FC<MenuPageProps> = ({
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
+    if (reduced) {
+      setPairingRevealed(true);
+      return;
+    }
 
     const ctx = gsap.context(() => {
       // Hero marquee subtle scale-in (1.1 -> 1)
@@ -71,6 +75,11 @@ export const MenuPage: React.FC<MenuPageProps> = ({
           end: 'bottom bottom',
           scrub: 0.4,
           invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            if (self.progress >= 0.4) {
+              setPairingRevealed(true);
+            }
+          },
         },
       });
 
@@ -95,8 +104,8 @@ export const MenuPage: React.FC<MenuPageProps> = ({
         )
         .fromTo(
           pairingLayerRef.current,
-          { yPercent: 100, visibility: 'hidden' },
-          { yPercent: 0, visibility: 'visible', ease: 'none', duration: 0.5 },
+          { yPercent: 100 },
+          { yPercent: 0, ease: 'none', duration: 0.5 },
           0.38
         )
         // subtle parallax of the pairing background inside its own (oversized) frame: never exposes empty edges
@@ -397,8 +406,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({
           {/* LAYER 2: PAIRING BANNER sliding up to cover the pinned section */}
           <div
             ref={pairingLayerRef}
-            className="absolute inset-0 z-20 flex items-center justify-center overflow-hidden bg-[#0A0A0A]"
-            style={{ visibility: 'hidden' }}
+            className="absolute inset-0 z-20 flex items-center justify-center overflow-hidden bg-[#0A0A0A] will-change-transform"
           >
             <div className="pairing-bg-parallax absolute inset-x-0 -top-[12%] -bottom-[12%] will-change-transform">
               <ResilientImage
@@ -412,6 +420,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({
             <div className="relative z-10 max-w-[780px] mx-auto px-4 text-center">
               <MotionTitle
                 as="h2"
+                immediate={pairingRevealed}
                 className="font-black text-[clamp(1.9rem,3.8vw,3.1rem)] uppercase leading-[1.1] tracking-tight text-white"
                 lines={[
                   { segments: [{ text: t.menuPage.pairingTitle1, className: 'text-white' }] },
