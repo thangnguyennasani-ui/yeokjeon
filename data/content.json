@@ -73,7 +73,7 @@
         "headingBottomWhite": "KHÁC BIỆT TỪ",
         "headingBottomRed": "TỪNG GIỌT BIA",
         "eyebrow": "ORIGINAL ICE BEER",
-        "title": "BIA TUYẾT,\nĐỘC BẢN",
+        "title": "BIA TUYẾT\nĐỘC BẢN",
         "description": "Sở hữu nhiều bằng sáng chế liên quan đến bia tươi, Bia tươi được ủ trong 48 giờ, với nhiệt độ bia đạt -2°C với một lớp tinh thể đá mỏng hiện lên trên mặt bia. Cảm giác tươi mát mãnh liệt hòa quyện cùng đồ ấm nóng không thể tuyệt vời hơn.",
         "cta": "Khám phá bia tuyết",
         "badgeTitle": "BIA TUYẾT\n-2°C",
@@ -471,7 +471,7 @@
         "headingBottomWhite": "CRAFTED IN",
         "headingBottomRed": "EVERY SINGLE DROP",
         "eyebrow": "ORIGINAL ICE BEER",
-        "title": "ICE BEER,\nONE OF A KIND",
+        "title": "ICE BEER\nONE OF A KIND",
         "description": "Holding multiple patents related to draft beer, our beer is aged for 48 hours and served at -2°C, with a thin layer of ice crystals forming on top. The intense freshness paired with hot, hearty dishes is simply unbeatable.",
         "cta": "Discover Ice Beer",
         "badgeTitle": "ICE BEER\n-2°C",
@@ -869,7 +869,7 @@
         "headingBottomWhite": "匠心凝于",
         "headingBottomRed": "每一滴酒液",
         "eyebrow": "ORIGINAL ICE BEER",
-        "title": "雪花冰啤，\n独一无二",
+        "title": "雪花冰啤\n独一无二",
         "description": "拥有多项与鲜啤相关的专利，啤酒经 48 小时低温熟成，酒温达 -2°C，酒面浮现一层薄薄的冰晶。极致清爽的口感与热腾腾的美食相融，再美妙不过。",
         "cta": "探索雪花冰啤",
         "badgeTitle": "雪花冰啤\n-2°C",
@@ -2618,7 +2618,7 @@
     }
   },
   "meta": {
-    "lastSaved": "2026-12-10T11:45:34.446Z",
-    "version": 3
+    "lastSaved": "2026-12-10T13:42:21.219Z",
+    "version": 4
   }
 }
