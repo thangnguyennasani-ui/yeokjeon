@@ -1,5 +1,5 @@
 {
-  "layoutVersion": 4,
+  "layoutVersion": 5,
   "media": {
     "logo": "/assets/brand/logo-header.png",
     "logoFooter": "/assets/brand/logo-footer.png",
@@ -8,11 +8,12 @@
     "storyCard1": "/src/assets/images/dish_spicy_noodles_beer_1796719671447.jpg",
     "storyCard2": "/src/assets/images/dish_braised_seafood_1796719670184.jpg",
     "storyCard3": "/src/assets/images/dish_crispy_chicken_cheese_1796719672531.jpg",
-    "signatureMugs": "/src/assets/images/signature_ice_beer_mugs_1796719674329.jpg",
+    "signatureMugs": "/assets/brand/signature-mugs.jpg",
     "pairingBanner": "/src/assets/images/pub_interior_halmaek_1796719672785.jpg",
     "popupImage": "/src/assets/images/signature_ice_beer_mugs_1796719674329.jpg",
     "brandHeroImage": "/src/assets/images/hero_clinking_beer_1796719669750.jpg",
     "brandPhilosophyImage": "/src/assets/images/pub_interior_halmaek_1796719672785.jpg",
+    "brandIceMug": "/src/assets/images/signature_ice_beer_mugs_1796719674329.jpg",
     "expCard1": "/src/assets/images/hero_clinking_beer_1796719669750.jpg",
     "expCard2": "/src/assets/images/dish_spicy_noodles_beer_1796719671447.jpg",
     "expCard3": "/src/assets/images/dish_crispy_chicken_cheese_1796719672531.jpg",
@@ -30,6 +31,7 @@
     "popupImage": "Bia Tuyết Halmaek -2°C",
     "brandHeroImage": "Yeokjeon Halmaek 1982 Heritage",
     "brandPhilosophyImage": "Không gian ấm cúng Halmaek",
+    "brandIceMug": "Ly Bia Tuyết Halmaek -2°C",
     "expCard1": "Thương hiệu Halmaek",
     "expCard2": "Menu Halmaek",
     "expCard3": "Nguyên liệu",
@@ -69,7 +71,7 @@
         "menuCardBtn": "Xem thực đơn"
       },
       "signature": {
-        "headingTop": "TUYỆT TÁC BIA TUYẾT -",
+        "headingTop": "TUYỆT TÁC BIA TUYẾT",
         "headingBottomWhite": "KHÁC BIỆT TỪ",
         "headingBottomRed": "TỪNG GIỌT BIA",
         "eyebrow": "ORIGINAL ICE BEER",
@@ -256,7 +258,7 @@
         },
         "philosophyTitle": "KHÔNG KHÍ NHÀ BÀ NGOẠI & BÀN TIỆC CHIA SẺ",
         "philosophyDesc": "Trong văn hóa Hàn Quốc, \"Halmaek\" gợi nhắc đến sự gần gũi, hào phóng của bà ngoại — luôn dọn lên những đĩa đồ ăn nóng hổi, thơm nức để con cháu quây quần. Tại Việt Nam, Halmaek Bia Bà Ngoại giữ nguyên quy trình ủ bia tuyết -2°C chuẩn mực kết hợp cùng thực đơn 60% món Hàn và 40% hương vị Việt thân thuộc.",
-        "timelineTitle": "HÀNH TRÌNH 40 NĂM TỪ GA IKSAN ĐẾN SÀI GÒN",
+        "timelineTitle": "HÀNH TRÌNH 40 NĂM TỪ GA IKSAN ĐẾN\nSÀI GÒN",
         "milestones": [
           {
             "year": "1982",
@@ -287,7 +289,38 @@
         "patentEyebrow": "BIA TUYẾT – KHÁC BIỆT TỪ TỪNG GIỌT",
         "patentHeading": "BIA TUYẾT -2°C, BÙNG NỔ CẢM XÚC",
         "patentSub": "NHỜ CÔNG NGHỆ Ủ LẠNH BIA ĐỘC QUYỀN",
-        "patentDesc": "Khoảnh khắc ngụm đầu tiên chạm môi, lớp bọt tuyết mát lạnh ở -2°C giữ trọn vị lúa mạch tươi ngon đến giọt cuối cùng, làm bừng sáng mọi cuộc vui bên bàn nhậu Hàn Quốc."
+        "patentDesc": "Khoảnh khắc ngụm đầu tiên chạm môi, lớp bọt tuyết mát lạnh ở -2°C giữ trọn vị lúa mạch tươi ngon đến giọt cuối cùng, làm bừng sáng mọi cuộc vui bên bàn nhậu Hàn Quốc.",
+        "iceFeature1Title": "Đảm bảo\nchất lượng.",
+        "iceFeature1Desc": "Chăm chút xuyên suốt từ bảo quản đến khi rót vào ly.",
+        "iceFeature2Title": "Công nghệ\nđộc quyền.",
+        "iceFeature2Desc": "Phương pháp bia lạnh có bằng sáng chế tại Hàn Quốc.",
+        "faq": {
+          "title1": "CÂU HỎI",
+          "title2": "THƯỜNG GẶP",
+          "answerLabel": "HALMAEK TRẢ LỜI",
+          "items": [
+            {
+              "q": "Có cần kinh nghiệm kinh doanh nhà hàng hoặc nhượng quyền không?",
+              "a": "Halmaek ưu tiên đối tác có kinh nghiệm vận hành trong ngành ẩm thực và đồ uống."
+            },
+            {
+              "q": "Mức vốn tối thiểu cần chuẩn bị là bao nhiêu?",
+              "a": "Vui lòng liên hệ hotline 0985 898 965 / 0969 559 951 hoặc email admin@yeokjeonvn.com để Halmaek tư vấn chi tiết."
+            },
+            {
+              "q": "Thường có những khoản phí nào?",
+              "a": "Vui lòng liên hệ hotline 0985 898 965 / 0969 559 951 hoặc email admin@yeokjeonvn.com để Halmaek tư vấn chi tiết."
+            },
+            {
+              "q": "Có những phương án thi công và setup quán nào?",
+              "a": "Vui lòng liên hệ hotline 0985 898 965 / 0969 559 951 hoặc email admin@yeokjeonvn.com để Halmaek tư vấn chi tiết."
+            },
+            {
+              "q": "Halmaek hỗ trợ gì cho đối tác nhượng quyền?",
+              "a": "Vui lòng liên hệ hotline 0985 898 965 / 0969 559 951 hoặc email admin@yeokjeonvn.com để Halmaek tư vấn chi tiết."
+            }
+          ]
+        }
       },
       "bookingPage": {
         "eyebrow": "HALMAEK · KOREAN TABLE",
@@ -467,7 +500,7 @@
         "menuCardBtn": "View menu"
       },
       "signature": {
-        "headingTop": "SIGNATURE ICE BEER -",
+        "headingTop": "SIGNATURE ICE BEER",
         "headingBottomWhite": "CRAFTED IN",
         "headingBottomRed": "EVERY SINGLE DROP",
         "eyebrow": "ORIGINAL ICE BEER",
@@ -654,7 +687,7 @@
         },
         "philosophyTitle": "GRANDMA’S WARMTH & SHARED TABLES",
         "philosophyDesc": "Just like visiting grandma’s home where generous comforting dishes never stop arriving, Halmaek Vietnam unites Korea’s patented -2°C slush beer ritual with a balanced menu of 60% Korean classics and 40% local Vietnamese favorites.",
-        "timelineTitle": "40-YEAR JOURNEY FROM IKSAN TO SAIGON",
+        "timelineTitle": "A 40-YEAR JOURNEY FROM IKSAN STATION\nTO SAIGON",
         "milestones": [
           {
             "year": "1982",
@@ -685,7 +718,38 @@
         "patentEyebrow": "ICE BEER – DIFFERENCE IN EVERY DROP",
         "patentHeading": "ICE BEER -2°C, BURSTING WITH EMOTION",
         "patentSub": "THANKS TO OUR EXCLUSIVE COLD-AGING TECHNOLOGY",
-        "patentDesc": "From the very first sip, our -2°C slush foam locks in crisp malt freshness down to the final drop, elevating every toast."
+        "patentDesc": "From the very first sip, our -2°C slush foam locks in crisp malt freshness down to the final drop, elevating every toast.",
+        "iceFeature1Title": "Guaranteed\nquality.",
+        "iceFeature1Desc": "Careful attention from storage all the way to the pour.",
+        "iceFeature2Title": "Exclusive\ntechnology.",
+        "iceFeature2Desc": "A patented cold-beer method developed in Korea.",
+        "faq": {
+          "title1": "FREQUENTLY",
+          "title2": "ASKED QUESTIONS",
+          "answerLabel": "HALMAEK REPLIES",
+          "items": [
+            {
+              "q": "Do I need restaurant or franchise experience?",
+              "a": "Halmaek prefers partners with operating experience in the food and beverage industry."
+            },
+            {
+              "q": "What is the minimum capital I need to prepare?",
+              "a": "Please contact our hotline 0985 898 965 / 0969 559 951 or email admin@yeokjeonvn.com for detailed advice."
+            },
+            {
+              "q": "What fees are usually involved?",
+              "a": "Please contact our hotline 0985 898 965 / 0969 559 951 or email admin@yeokjeonvn.com for detailed advice."
+            },
+            {
+              "q": "What construction and store set-up options are available?",
+              "a": "Please contact our hotline 0985 898 965 / 0969 559 951 or email admin@yeokjeonvn.com for detailed advice."
+            },
+            {
+              "q": "What support does Halmaek offer franchise partners?",
+              "a": "Please contact our hotline 0985 898 965 / 0969 559 951 or email admin@yeokjeonvn.com for detailed advice."
+            }
+          ]
+        }
       },
       "bookingPage": {
         "eyebrow": "HALMAEK · KOREAN TABLE",
@@ -832,56 +896,56 @@
         }
       }
     },
-    "CN": {
+    "KR": {
       "nav": {
-        "brand": "品牌故事",
-        "menu": "精选菜单",
-        "media": "评价",
-        "blog": "故事专栏",
-        "bookNow": "立即订座"
+        "brand": "브랜드 스토리",
+        "menu": "추천 메뉴",
+        "media": "후기",
+        "blog": "스토리",
+        "bookNow": "지금 예약"
       },
       "hero": {
-        "eyebrow": "韩国啤酒酒馆 - 한국 맥주 주점",
+        "eyebrow": "한국 맥주 펍 - 한국 맥주 주점",
         "titleTop": "HALMAEK",
-        "titleBottom": "外婆的冰啤酒",
-        "description": "地道韩国风味、暖心下酒佳肴，以及专为难忘相聚打造的欢聚空间。",
-        "cta": "探索菜单"
+        "titleBottom": "할머니 맥주",
+        "description": "정통 한국의 맛, 정겨운 안주, 그리고 잊지 못할 만남을 위한 공간.",
+        "cta": "메뉴 보기"
       },
       "marquee": [
-        "极致冰爽生啤",
-        "地道韩式下酒菜",
-        "相聚 HALMAEK",
+        "극강의 시원한 생맥주",
+        "정통 한식 안주",
+        "HALMAEK에서 만나요",
         "오늘도, 할맥!"
       ],
       "story": {
-        "eyebrow": "源自韩国益山 · 1982",
-        "headingWhite": "品牌故事",
+        "eyebrow": "한국 익산 · 1982",
+        "headingWhite": "브랜드 스토리",
         "headingRed": "YEOKJEON HALMAEK",
-        "description": "从韩国益山火车站前的一间小厨房起步，已走过四十余载。如今 Halmaek 在全球拥有超过 1000 家门店，位于胡志明市黎来街 138 号的越南首店，正是全球第 1056 家门店。",
-        "storeHighlight": "这是全球第 1056 家门店，也是越南的第一家门店。",
-        "menuCardEyebrow": "HALMAEK 菜单",
+        "description": "한국 익산역 앞 작은 주방에서 시작해 40여 년을 이어 왔습니다. 현재 Halmaek은 전 세계 1,000개 이상의 매장을 운영하고 있으며, 호찌민시 레라이 138번지의 베트남 1호점은 글로벌 1056번째 매장입니다.",
+        "storeHighlight": "글로벌 1056번째 매장이자 베트남 1호점입니다.",
+        "menuCardEyebrow": "HALMAEK 메뉴",
         "menuCardTitle": "MUST\nHAVE\nMUST\nTRY",
-        "menuCardDesc": "点上几道共享美食，搭配一杯冰沙生啤，尽享微醺时光。",
-        "menuCardBtn": "查看菜单"
+        "menuCardDesc": "몇 가지 안주를 함께 나누고, 슬러시 생맥주 한 잔을 더해 보세요.",
+        "menuCardBtn": "메뉴 보기"
       },
       "signature": {
-        "headingTop": "招牌雪花冰啤 -",
-        "headingBottomWhite": "匠心凝于",
-        "headingBottomRed": "每一滴酒液",
+        "headingTop": "시그니처 눈꽃 맥주",
+        "headingBottomWhite": "정성은",
+        "headingBottomRed": "한 방울 한 방울에",
         "eyebrow": "ORIGINAL ICE BEER",
-        "title": "雪花冰啤\n独一无二",
-        "description": "拥有多项与鲜啤相关的专利，啤酒经 48 小时低温熟成，酒温达 -2°C，酒面浮现一层薄薄的冰晶。极致清爽的口感与热腾腾的美食相融，再美妙不过。",
-        "cta": "探索雪花冰啤",
-        "badgeTitle": "雪花冰啤\n-2°C",
-        "badgeSub": "48小时低温熟成 • 急冻酒杯",
-        "watchVideo": "观看雪花冰啤视频",
-        "bestMenuTitle": "冰啤绝配人气菜单"
+        "title": "눈꽃 맥주,\n단 하나뿐인 맛",
+        "description": "생맥주와 관련된 다수의 특허를 보유하고 있으며, 48시간 저온 숙성 후 -2°C로 제공해 윗면에 얇은 얼음 결정이 맺힙니다. 강렬한 시원함이 따끈한 안주와 어우러져 더할 나위 없습니다.",
+        "cta": "눈꽃 맥주 알아보기",
+        "badgeTitle": "눈꽃 맥주\n-2°C",
+        "badgeSub": "48시간 저온 숙성 • 냉동 잔",
+        "watchVideo": "눈꽃 맥주 영상 보기",
+        "bestMenuTitle": "맥주와 찰떡궁합 인기 메뉴"
       },
       "experience": {
-        "eyebrow": "雪花冰啤、美食与好友相聚",
-        "headingDark": "探索体验",
+        "eyebrow": "눈꽃 맥주, 음식, 친구와 함께",
+        "headingDark": "체험 둘러보기",
         "headingWhite": "HALMAEK",
-        "videoPlaceholder": "视频更新中",
+        "videoPlaceholder": "영상 업데이트 중",
         "card1Title": "Halmaek 品牌传承",
         "card1Desc": "始于益山火车站前的四十年故事。",
         "card2Title": "Halmaek 菜单",
@@ -891,342 +955,373 @@
       },
       "testimonials": {
         "eyebrow": "HALMAEK",
-        "headingStart": "听听",
-        "headingRed": "Halmaek 食客",
-        "headingEnd": "怎么说？",
-        "ratingCaption": "五星服务",
-        "description": "分享您在 Halmaek 外婆啤酒馆的美食体验、氛围感受与欢乐瞬间。",
-        "authorName": "Halmaek 食客",
-        "authorRole": "顾客评价",
+        "headingStart": "고객들은",
+        "headingRed": "Halmaek 손님",
+        "headingEnd": "어떻게 말할까요?",
+        "ratingCaption": "5성급 서비스",
+        "description": "Halmaek 할머니 맥주 주점에서의 음식, 분위기, 즐거운 순간을 공유해 주세요.",
+        "authorName": "Halmaek 손님",
+        "authorRole": "고객 후기",
         "quotes": [
-          "“鲜椰子冰啤非常惊艳，炸酱乌冬面也超级好吃。环境干净整洁，下次一定会再来。”",
-          "“菜品浓郁够味，现场气氛热闹，服务也非常热情，特别适合和朋友聚会。”"
+          "“생코코넛 맥주가 정말 놀라웠고 짜장 우동도 아주 맛있었어요. 매장도 깨끗해서 꼭 다시 올게요.”",
+          "“음식 맛이 진하고 분위기도 활기차며 서비스도 친절해요. 친구들과 모이기에 딱 좋아요.”"
         ],
         "igBioLine1": "YEOKJEON GRANDMA BEER VIETNAM",
-        "igBioLine2": "韩国首创原味 -2°C 雪花冰啤",
-        "igPostsLabel": "帖子",
-        "igFollowersLabel": "粉丝",
-        "igFollowingLabel": "关注",
-        "igFollowBtn": "关注",
-        "igMessageBtn": "私信",
-        "igContactBtn": "联系"
+        "igBioLine2": "한국 최초 오리지널 -2°C 눈꽃 맥주",
+        "igPostsLabel": "게시물",
+        "igFollowersLabel": "팔로워",
+        "igFollowingLabel": "팔로잉",
+        "igFollowBtn": "팔로잉",
+        "igMessageBtn": "메시지",
+        "igContactBtn": "연락"
       },
       "cta": {
         "eyebrow": "HALMAEK · KOREAN TABLE",
-        "heading": "相约外婆啤酒馆！",
-        "description": "地道韩式美味、温馨氛围与好友畅聊的难忘夜晚。",
-        "menuBtn": "查看菜单",
-        "bookBtn": "立即订座"
+        "heading": "할머니 맥주 주점에서 만나요!",
+        "description": "정통 한식의 맛, 아늑한 분위기, 친구와 나누는 잊지 못할 밤.",
+        "menuBtn": "메뉴 보기",
+        "bookBtn": "지금 예약"
       },
       "news": {
         "eyebrow": "HALMAEK NEWS",
-        "headingWhite": "新闻与",
-        "headingRed": "品牌故事",
-        "subtitle": "深入探索品牌四十年历程、匠心料理与韩国啤酒屋文化。",
-        "readMore": "阅读全文",
-        "closeModal": "关闭文章"
+        "headingWhite": "뉴스 &",
+        "headingRed": "브랜드 스토리",
+        "subtitle": "브랜드의 40년 여정과 정성 어린 요리, 한국 맥주 주점 문화를 깊이 있게 만나 보세요.",
+        "readMore": "전체 읽기",
+        "closeModal": "기사 닫기"
       },
       "achievements": {
-        "headingWhite": "品牌",
-        "headingRed": "成就",
-        "description": "Yeokjeon Halmaek – 源自 1982 年韩国益山的知名韩式啤酒屋品牌。",
+        "headingWhite": "브랜드",
+        "headingRed": "성과",
+        "description": "Yeokjeon Halmaek – 1982년 한국 익산에서 시작된 대표적인 한국식 맥주 주점 브랜드입니다.",
         "stat1Value": "1000+",
-        "stat1Label": "全球门店",
+        "stat1Label": "전 세계 매장",
         "stat2Value": "1056",
-        "stat2Label": "第 1056 家门店",
-        "stat2Sub": "越南胡志明市黎来街 138 号"
+        "stat2Label": "1056번째 매장",
+        "stat2Sub": "베트남 호찌민시 레라이 138번지"
       },
       "newsletter": {
-        "headingWhite": "我们",
-        "headingRed": "倾听您的声音",
-        "subtitle": "留下您的邮箱，及时获取 Halmaek 的精彩优惠活动！",
-        "placeholder": "您的电子邮箱",
-        "submit": "发送",
-        "success": "订阅成功！感谢关注 Halmaek 外婆啤酒馆。",
-        "invalid": "请输入有效的电子邮箱地址。"
+        "headingWhite": "저희가",
+        "headingRed": "귀 기울입니다",
+        "subtitle": "이메일을 남겨 주시면 Halmaek의 알찬 혜택과 이벤트 소식을 가장 먼저 받아보실 수 있습니다!",
+        "placeholder": "이메일 주소",
+        "submit": "보내기",
+        "success": "구독해 주셔서 감사합니다! Halmaek 할머니 맥주 주점에 관심을 가져 주셔서 감사합니다.",
+        "invalid": "올바른 이메일 주소를 입력해 주세요."
       },
       "footer": {
-        "tagline": "一缕韩式风味，满桌外婆温情。在这里，啤酒永远冰爽，美食永远地道，欢聚永远难忘。",
+        "tagline": "한국의 맛 한 조각, 할머니 댁의 따뜻함이 한 상 가득. 맥주는 늘 시원하고, 음식은 늘 정통이며, 모임은 늘 잊지 못할 순간이 되는 곳입니다.",
         "watermark": "SINCE 1982",
-        "aboutTitle": "关于我们",
+        "aboutTitle": "회사 소개",
         "aboutLinks": {
-          "story": "Halmaek 品牌故事",
-          "iceBeer": "Halmaek 雪花冰啤",
-          "experience": "空间与体验",
-          "news": "新闻与故事"
+          "story": "Halmaek 브랜드 스토리",
+          "iceBeer": "Halmaek 눈꽃 맥주",
+          "experience": "공간 & 체험",
+          "news": "뉴스 & 스토리"
         },
-        "servicesTitle": "顾客服务",
+        "servicesTitle": "고객 서비스",
         "serviceLinks": {
-          "menu": "电子菜单",
-          "booking": "在线订座",
-          "notices": "官方公告"
+          "menu": "전자 메뉴",
+          "booking": "온라인 예약",
+          "notices": "공식 공지"
         },
         "contactTitle": "YEOKJEON GRANDMA BEER VIETNAM",
-        "hotlineLabel": "订座热线",
-        "emailLabel": "电子邮箱",
-        "addressLabel": "门店地址",
-        "addressValue": "胡志明市滨城坊黎来街 138 号",
-        "viewMap": "在 Google 地图中查看",
+        "hotlineLabel": "예약 핫라인",
+        "emailLabel": "이메일",
+        "addressLabel": "매장 주소",
+        "addressValue": "호찌민시 벤탄동 레라이 138번지",
+        "viewMap": "Google 지도에서 보기",
         "copyright": "Copyright © CÔNG TY TNHH WORLD MOTION INTERNATIONAL VIETNAM. Designed by Nasani"
       },
       "floating": {
-        "hotlineLabel": "订座热线 0985 898 965",
-        "bookingLabel": "订座",
+        "hotlineLabel": "예약 핫라인 0985 898 965",
+        "bookingLabel": "예약",
         "topLabel": "TOP"
       },
       "popup": {
-        "eyebrow": "招牌冰爽体验 · -2°C",
-        "title": "HALMAEK 雪花冰啤正式登陆西贡",
-        "subtitle": "48小时低温熟成，倒入急冻厚杯凝结雪花冰沫。立即预订第一郡黎来街 138 号席位。",
-        "cta": "立即预订",
-        "dismissToday": "今日不再显示",
-        "close": "关闭"
+        "eyebrow": "시그니처 시원한 체험 · -2°C",
+        "title": "HALMAEK 눈꽃 맥주, 사이공에 정식 상륙",
+        "subtitle": "48시간 저온 숙성 후 급속 냉동 두툼한 잔에 따라 눈꽃 거품을 완성합니다. 1군 레라이 138번지 좌석을 지금 예약하세요.",
+        "cta": "예약하기",
+        "dismissToday": "오늘은 그만 보기",
+        "close": "닫기"
       },
       "bookingModal": {
-        "title": "在线订座 HALMAEK",
+        "title": "HALMAEK 온라인 예약",
         "subtitle": "YEOKJEON GRANDMA BEER VIETNAM · 138 Le Lai, Ben Thanh, HCMC",
-        "nameLabel": "您的姓名",
-        "namePlaceholder": "请输入姓名",
-        "phoneLabel": "联系电话",
+        "nameLabel": "성함",
+        "namePlaceholder": "성함을 입력해 주세요",
+        "phoneLabel": "연락처",
         "phonePlaceholder": "09xx xxx xxx",
-        "dateLabel": "用餐日期",
-        "timeLabel": "到店时间",
-        "guestsLabel": "用餐人数",
-        "notesLabel": "备注需求（选填）",
-        "notesPlaceholder": "例如：需要卡座、生日聚会等...",
-        "branchLabel": "门店",
-        "submit": "确认订座",
-        "successTitle": "订座申请已提交！",
-        "successDesc": "Halmaek 团队已收到您的预订信息，将很快致电与您确认桌位。",
-        "done": "完成",
-        "errorRequired": "请填写完整的姓名和有效联系电话。"
+        "dateLabel": "방문 날짜",
+        "timeLabel": "도착 시간",
+        "guestsLabel": "인원 수",
+        "notesLabel": "요청 사항 (선택)",
+        "notesPlaceholder": "예: 칸막이 좌석 필요, 생일 파티 등...",
+        "branchLabel": "매장",
+        "submit": "예약 확정",
+        "successTitle": "예약 요청이 접수되었습니다!",
+        "successDesc": "Halmaek 팀이 예약 정보를 접수했으며, 곧 전화로 좌석을 확인해 드리겠습니다.",
+        "done": "완료",
+        "errorRequired": "성함과 올바른 연락처를 모두 입력해 주세요."
       },
       "videoModal": {
-        "title": "-2°C 雪花冰啤侍酒工艺",
-        "subtitle": "源自 1982 年韩国益山的专利低温熟成技术",
-        "step1": "01. 酒桶在 -2°C 恒温环境中连续低温熟成 48 小时",
-        "step2": "02. 厚壁玻璃酒杯提前深度急冻处理",
-        "step3": "03. 斟酒瞬间在表面凝结出绵密细腻的雪花冰沫",
-        "close": "关闭"
+        "title": "-2°C 눈꽃 맥주 서빙 비법",
+        "subtitle": "1982년 한국 익산에서 시작된 특허 저온 숙성 기술",
+        "step1": "01. 통을 -2°C 항온 환경에서 48시간 연속 저온 숙성",
+        "step2": "02. 두툼한 유리잔을 미리 깊이 급속 냉동",
+        "step3": "03. 따르는 순간 윗면에 부드럽고 섬세한 눈꽃 거품이 맺힘",
+        "close": "닫기"
       },
       "menuPage": {
-        "titleTop": "HALMAEK 严选美味",
-        "titleBottom": "敬",
-        "titleHighlight": "啤酒聚会",
-        "bestEyebrow": "主厨推荐",
+        "titleTop": "HALMAEK 엄선 메뉴",
+        "titleBottom": "을 위한",
+        "titleHighlight": "맥주 파티",
+        "bestEyebrow": "셰프 추천",
         "bestTitle": "MUST TRY MUST HAVE",
-        "bestDesc": "精选 Halmaek 每月人气最高、最受食客喜爱的招牌美味。",
-        "pairingTitle1": "顶级雪花冰啤",
-        "pairingTitle2": "超赞美味佳肴",
-        "pairingDesc": "将地道韩式酒馆文化融入每一道菜，独特风味、令人难忘的回味，以及拉近彼此距离的特别空间。",
-        "menuEyebrow": "丰富选择",
+        "bestDesc": "Halmaek에서 매달 가장 인기 있고 사랑받는 시그니처 메뉴를 엄선했습니다.",
+        "pairingTitle1": "최고의 눈꽃 맥주,",
+        "pairingTitle2": "최고의 요리",
+        "pairingDesc": "정통 한식 주점 문화를 한 접시 한 접시에 담아 독특한 풍미와 잊기 어려운 여운, 사람들을 가까이 이어 주는 특별한 공간을 선사합니다.",
+        "menuEyebrow": "풍성한 선택",
         "menuHeadingWhite": "HALMAEK",
-        "menuHeadingRed": "招牌菜单",
+        "menuHeadingRed": "시그니처 메뉴",
         "categories": {
-          "all": "全部菜品",
-          "main": "主菜硬菜",
-          "side": "人气配菜",
-          "dry": "干货零嘴",
-          "dessert": "甜品冰点",
-          "rice": "米饭主食",
-          "drinks": "冰啤与饮品"
+          "all": "전체 메뉴",
+          "main": "메인 요리",
+          "side": "인기 사이드",
+          "dry": "마른안주 & 스낵",
+          "dessert": "디저트 & 빙과",
+          "rice": "밥 & 식사류",
+          "drinks": "맥주 & 음료"
         },
-        "dishOrderBtn": "订座品尝此菜品",
-        "dishCloseBtn": "关闭",
-        "priceNote": "门店参考价（未含增值税）"
+        "dishOrderBtn": "예약하고 이 메뉴 맛보기",
+        "dishCloseBtn": "닫기",
+        "priceNote": "매장 참고 가격 (부가세 별도)"
       },
       "aboutPage": {
-        "eyebrow": "1982 年传承至今 · 韩国益山",
-        "headingWhite": "品牌故事",
+        "eyebrow": "1982년부터 이어온 한국 익산의 전통",
+        "headingWhite": "브랜드 스토리",
         "headingRed": "",
-        "lead": "四十余年前始于韩国益山火车站前的温暖小厨，Yeokjeon Halmaek 秉持外婆般的待客之道——分量十足的共享佳肴与招牌 -2°C 雪花冰啤。",
+        "lead": "40여 년 전 한국 익산역 앞의 따뜻한 작은 주방에서 시작한 Yeokjeon Halmaek은 할머니의 마음 같은 환대로, 푸짐하게 나누는 요리와 시그니처 -2°C 눈꽃 맥주를 선보입니다.",
         "stats": {
           "foundedYear": "1982",
-          "foundedLabel": "创立于韩国益山站前",
+          "foundedLabel": "한국 익산역 앞에서 창업",
           "historyYears": "40+",
-          "historyLabel": "年风味传承",
+          "historyLabel": "년의 맛의 전통",
           "storesCount": "1,000+",
-          "storesLabel": "韩国及海外门店总数",
+          "storesLabel": "한국 및 해외 총 매장 수",
           "beerTemp": "-2°C",
-          "beerTempLabel": "48小时熟成雪花冰啤"
+          "beerTempLabel": "48시간 숙성 눈꽃 맥주"
         },
-        "philosophyTitle": "外婆家的温暖与共享餐桌",
-        "philosophyDesc": "如同回到外婆家总有热气腾腾的丰盛菜肴，Halmaek 越南门店完整保留专利 -2°C 雪花冰啤工艺，并呈现 60% 韩式经典与 40% 越式亲切风味的特色菜单。",
-        "timelineTitle": "从益山站到西贡的四十年历程",
+        "philosophyTitle": "할머니 집의 온기와 함께 나누는 식탁",
+        "philosophyDesc": "할머니 댁에 가면 늘 김이 모락모락 나는 푸짐한 음식이 있듯, Halmaek 베트남 매장은 특허 -2°C 눈꽃 맥주 공법을 그대로 지키며 한식 60%, 베트남식 40%의 개성 있는 메뉴를 선보입니다.",
+        "timelineTitle": "익산역에서 사이공까지\n40년의 여정",
         "milestones": [
           {
             "year": "1982",
-            "title": "益山火车站前的小厨房",
-            "desc": "首家门店在益山火车站对面开业，以暖胃下酒菜与冰凉生啤迎候夜归旅人。"
+            "title": "익산역 앞 작은 주방",
+            "desc": "익산역 맞은편에 첫 매장을 열고, 속을 데우는 안주와 시원한 생맥주로 밤늦게 귀가하는 손님을 맞이했습니다."
           },
           {
             "year": "2016",
-            "title": "首创 -2°C 雪花冰啤专利",
-            "desc": "推出 48 小时零下熟成与急冻杯侍酒工艺，在韩国掀起雪花冰啤风潮。"
+            "title": "-2°C 눈꽃 맥주 특허 최초 도입",
+            "desc": "48시간 영하 숙성과 급속 냉동 잔 서빙 방식을 도입해 한국에 눈꽃 맥주 열풍을 일으켰습니다."
           },
           {
             "year": "2020",
-            "title": "突破 1,000 家门店并蝉联大奖",
-            "desc": "2019–2026 年连续荣获韩国优秀连锁品牌荣誉，全国门店规模突破千家。"
+            "title": "1,000개 매장 돌파 및 연이은 수상",
+            "desc": "2019–2026년 한국 우수 프랜차이즈 브랜드로 연속 선정되었고, 전국 매장 수가 1,000개를 넘어섰습니다."
           },
           {
             "year": "2024",
-            "title": "迈向东南亚版图",
-            "desc": "在印尼成功开设 4 家门店，并正式登陆越南胡志明市。"
+            "title": "동남아시아로 확장",
+            "desc": "인도네시아에 4개 매장을 성공적으로 열고 베트남 호찌민시에 정식 진출했습니다."
           },
           {
             "year": "2026",
-            "title": "全球第 1056 家门店 · 越南首店",
-            "desc": "首次登陆越南，全球第 1056 家门店。"
+            "title": "글로벌 1056번째 매장 · 베트남 1호점",
+            "desc": "베트남에 처음 진출한 글로벌 1056번째 매장입니다."
           }
         ],
-        "patentEyebrow": "雪花冰啤 – 每一滴都与众不同",
-        "patentHeading": "雪花冰啤 -2°C，点燃情绪",
-        "patentSub": "源自独家低温熟成技术",
-        "patentDesc": "第一口轻触双唇，-2°C 绵密雪沫将鲜麦香气锁至最后一口，点亮每一次韩式欢聚时刻。"
+        "patentEyebrow": "눈꽃 맥주 – 한 방울 한 방울이 특별합니다",
+        "patentHeading": "눈꽃 맥주 -2°C, 감정을 터뜨리다",
+        "patentSub": "독점 저온 숙성 기술 덕분입니다",
+        "patentDesc": "첫 모금이 입술에 닿는 순간, -2°C의 부드러운 눈꽃 거품이 신선한 맥아 향을 마지막 한 모금까지 지켜 주며 모든 한국식 모임의 순간을 빛내 줍니다.",
+        "iceFeature1Title": "품질\n보증.",
+        "iceFeature1Desc": "보관부터 잔에 따르는 순간까지 세심하게 관리합니다.",
+        "iceFeature2Title": "독점\n기술.",
+        "iceFeature2Desc": "한국에서 특허를 받은 냉각 맥주 공법입니다.",
+        "faq": {
+          "title1": "자주 묻는",
+          "title2": "질문",
+          "answerLabel": "HALMAEK 답변",
+          "items": [
+            {
+              "q": "외식업이나 프랜차이즈 경험이 꼭 필요한가요?",
+              "a": "Halmaek은 외식·음료 업계 운영 경험이 있는 파트너를 우선합니다."
+            },
+            {
+              "q": "최소 준비 자금은 얼마인가요?",
+              "a": "핫라인 0985 898 965 / 0969 559 951 또는 admin@yeokjeonvn.com 으로 문의해 주시면 자세히 안내해 드립니다."
+            },
+            {
+              "q": "보통 어떤 비용이 발생하나요?",
+              "a": "핫라인 0985 898 965 / 0969 559 951 또는 admin@yeokjeonvn.com 으로 문의해 주시면 자세히 안내해 드립니다."
+            },
+            {
+              "q": "시공 및 매장 세팅은 어떤 방식이 있나요?",
+              "a": "핫라인 0985 898 965 / 0969 559 951 또는 admin@yeokjeonvn.com 으로 문의해 주시면 자세히 안내해 드립니다."
+            },
+            {
+              "q": "Halmaek은 프랜차이즈 파트너에게 어떤 지원을 하나요?",
+              "a": "핫라인 0985 898 965 / 0969 559 951 또는 admin@yeokjeonvn.com 으로 문의해 주시면 자세히 안내해 드립니다."
+            }
+          ]
+        }
       },
       "bookingPage": {
         "eyebrow": "HALMAEK · KOREAN TABLE",
-        "heroTitle": "订座",
-        "heroSubtitle": "选择楼层与心仪餐桌，让 Halmaek 为您预留欢聚席位。",
-        "floorLabel": "楼层",
-        "tablesCountUnit": "桌",
-        "seatsUnit": "座",
+        "heroTitle": "예약",
+        "heroSubtitle": "층과 원하는 테이블을 선택하시면 Halmaek이 모임 자리를 준비해 드립니다.",
+        "floorLabel": "층",
+        "tablesCountUnit": "테이블",
+        "seatsUnit": "석",
         "form": {
-          "floorLabel": "楼层",
-          "nameLabel": "姓名",
-          "namePlaceholder": "请输入您的姓名",
-          "phoneLabel": "电话",
-          "phonePlaceholder": "例如：0985 898 965",
-          "emailLabel": "电子邮箱",
+          "floorLabel": "층",
+          "nameLabel": "성함",
+          "namePlaceholder": "성함을 입력해 주세요",
+          "phoneLabel": "전화번호",
+          "phonePlaceholder": "예: 0985 898 965",
+          "emailLabel": "이메일",
           "emailPlaceholder": "ten@email.com",
-          "guestsLabel": "人数",
-          "dateTimeLabel": "到店时间",
-          "preferenceLabel": "座位偏好",
-          "preferenceHint": "请在左侧平面图上直接点击选座",
-          "prefNone": "无特别要求",
-          "prefNearBar": "靠近冰啤吧台",
-          "prefOutdoor": "户外露台区",
-          "tableNumbersLabel": "桌号",
-          "tableNumbersPlaceholder": "例如：6, 7",
-          "notesLabel": "备注",
-          "notesPlaceholder": "生日聚会、儿童座椅、特殊需求...",
-          "submitBtn": "提交",
-          "submittingBtn": "提交中...",
-          "resetBtn": "重置"
+          "guestsLabel": "인원",
+          "dateTimeLabel": "도착 시간",
+          "preferenceLabel": "좌석 선호",
+          "preferenceHint": "왼쪽 평면도에서 원하는 테이블을 직접 클릭해 선택하세요",
+          "prefNone": "특별 요청 없음",
+          "prefNearBar": "맥주 바 근처",
+          "prefOutdoor": "야외 테라스 구역",
+          "tableNumbersLabel": "테이블 번호",
+          "tableNumbersPlaceholder": "예: 6, 7",
+          "notesLabel": "메모",
+          "notesPlaceholder": "생일 파티, 아기 의자, 특별 요청 등...",
+          "submitBtn": "제출",
+          "submittingBtn": "제출 중...",
+          "resetBtn": "초기화"
         },
         "map": {
-          "legendAvailable": "空闲",
-          "legendSelected": "已选",
-          "legendBooked": "已订",
-          "legendTooSmall": "座位数较少",
-          "suggestBtn": "推荐合适餐桌",
-          "mobileContinue": "继续",
-          "bookedTooltip": "已被预订",
-          "tooSmallTooltip": "此桌座位数少于您填写的人数",
-          "capacityWarning": "总座位数（{seats}）少于 {guests} 位宾客，请加选餐桌"
+          "legendAvailable": "예약 가능",
+          "legendSelected": "선택됨",
+          "legendBooked": "예약됨",
+          "legendTooSmall": "좌석 수 부족",
+          "suggestBtn": "적합한 테이블 추천",
+          "mobileContinue": "계속",
+          "bookedTooltip": "이미 예약됨",
+          "tooSmallTooltip": "이 테이블의 좌석 수가 입력하신 인원보다 적습니다",
+          "capacityWarning": "총 좌석 수({seats})가 {guests}명보다 적습니다. 테이블을 더 선택해 주세요"
         },
         "errors": {
-          "nameInvalid": "请输入至少 2 个字的姓名。",
-          "phoneInvalid": "手机号码格式不正确",
-          "emailRequired": "请输入电子邮箱地址。",
-          "emailInvalid": "电子邮箱格式不正确。",
-          "timePast": "到店时间不能早于当前时间。",
-          "timeNotice": "请至少提前 3 小时预订。如有紧急需求，请致电热线 0985 898 965。",
-          "timeHours": "营业时间为 {open} – {close}。",
-          "maxTables": "每次最多选择 {max} 张餐桌。",
-          "tableInvalid": "当前楼层不存在桌号 {nums}。",
-          "tableBooked": "桌号 {nums} 在该时段已被预订。",
-          "deselectedNotice": "桌号 {nums} 已被其他顾客预订，系统已取消选择。",
-          "noSuggestion": "当前楼层暂无合适空桌。"
+          "nameInvalid": "성함을 2자 이상 입력해 주세요.",
+          "phoneInvalid": "휴대전화 번호 형식이 올바르지 않습니다",
+          "emailRequired": "이메일 주소를 입력해 주세요.",
+          "emailInvalid": "이메일 형식이 올바르지 않습니다.",
+          "timePast": "도착 시간은 현재 시간보다 이전일 수 없습니다.",
+          "timeNotice": "최소 3시간 전에 예약해 주세요. 급한 경우 핫라인 0985 898 965 로 전화해 주세요.",
+          "timeHours": "영업시간은 {open} – {close} 입니다.",
+          "maxTables": "한 번에 최대 {max}개 테이블까지 선택할 수 있습니다.",
+          "tableInvalid": "현재 층에는 {nums}번 테이블이 없습니다.",
+          "tableBooked": "{nums}번 테이블은 해당 시간대에 이미 예약되었습니다.",
+          "deselectedNotice": "{nums}번 테이블은 다른 고객이 예약하여 선택이 취소되었습니다.",
+          "noSuggestion": "현재 층에 적합한 빈 테이블이 없습니다."
         },
         "success": {
-          "title": "订座成功！",
-          "codeLabel": "预订编号",
-          "hotlineNote": "如需加急？请致电热线 0985 898 965 / 0969 559 951",
-          "bookAnotherBtn": "继续预订",
-          "homeBtn": "返回首页",
-          "addCalendarBtn": "添加到日历"
+          "title": "예약이 완료되었습니다!",
+          "codeLabel": "예약 번호",
+          "hotlineNote": "급하신가요? 핫라인 0985 898 965 / 0969 559 951 로 전화해 주세요",
+          "bookAnotherBtn": "계속 예약하기",
+          "homeBtn": "홈으로 돌아가기",
+          "addCalendarBtn": "캘린더에 추가"
         },
         "disabledNotice": {
-          "title": "线上订座暂未开放",
-          "desc": "请致电热线 0985 898 965 / 0969 559 951 由门店工作人员为您留座。"
+          "title": "온라인 예약이 아직 열리지 않았습니다",
+          "desc": "핫라인 0985 898 965 / 0969 559 951 로 전화해 주시면 직원이 좌석을 확보해 드립니다."
         },
         "process": {
-          "eyebrow": "HALMAEK · 简单四步",
-          "title": "订座流程",
-          "subtitle": "只需四步，轻松预订 Halmaek 座位。",
+          "eyebrow": "HALMAEK · 간단한 4단계",
+          "title": "예약 절차",
+          "subtitle": "단 4단계로 간편하게 Halmaek 좌석을 예약하세요.",
           "steps": [
             {
-              "title": "订座",
-              "desc": "在平面图上选择楼层和桌号，并填写信息。系统将发送订座成功邮件及您的订座码。"
+              "title": "예약",
+              "desc": "평면도에서 층과 테이블을 선택하고 정보를 입력하세요. 예약 완료 이메일과 예약 코드가 발송됩니다."
             },
             {
-              "title": "确认信息",
-              "desc": "Halmaek 将在到店前 3 小时联系您确认订座信息，并为您安排好桌位。"
+              "title": "정보 확인",
+              "desc": "Halmaek이 방문 3시간 전에 연락드려 예약 정보를 확인하고 테이블을 준비해 드립니다."
             },
             {
-              "title": "到店",
-              "desc": "请向店员出示订座码，核对后由店员带您前往已预订的桌位。"
+              "title": "방문",
+              "desc": "직원에게 예약 코드를 보여 주시면 확인 후 예약하신 테이블로 안내해 드립니다."
             },
             {
-              "title": "享用与结账",
-              "desc": "点餐并享用雪花啤酒与韩式美食，用餐结束后在收银台或桌边结账。"
+              "title": "즐기고 결제하기",
+              "desc": "주문 후 눈꽃 맥주와 한식 안주를 즐기시고, 식사가 끝나면 카운터 또는 테이블에서 결제해 주세요."
             }
           ],
-          "note": "桌位自预订时间起保留 15 分钟。如需迟到，请致电热线。"
+          "note": "테이블은 예약 시간부터 15분간 유지됩니다. 늦으실 경우 핫라인으로 전화해 주세요."
         },
         "cancellation": {
-          "eyebrow": "退改政策",
-          "title": "订座取消/更改说明",
-          "subtitle": "行程有变？请尽早告知，我们将为您和其他顾客重新安排桌位。",
+          "eyebrow": "변경·취소 정책",
+          "title": "예약 취소/변경 안내",
+          "subtitle": "일정이 바뀌셨나요? 미리 알려 주시면 다른 고객님과 함께 좌석을 다시 조정해 드립니다.",
           "items": [
             {
-              "title": "提前 3 小时以上免费退改",
-              "desc": "到店前至少 3 小时取消或更改：免费。可更改时间、桌位或人数。"
+              "title": "3시간 이상 전이면 무료 변경·취소",
+              "desc": "방문 3시간 전까지 취소 또는 변경은 무료입니다. 시간, 테이블, 인원을 변경할 수 있습니다."
             },
             {
-              "title": "取消/更改方式",
-              "desc": "方式：致电热线 0985 898 965 / 0969 559 951，或发送邮件至 admin@yeokjeonvn.com，并附上订座码和登记的电话号码。"
+              "title": "취소/변경 방법",
+              "desc": "방법: 핫라인 0985 898 965 / 0969 559 951 로 전화하시거나 admin@yeokjeonvn.com 으로 예약 코드와 등록한 전화번호를 함께 보내 주세요."
             },
             {
-              "title": "确认退改",
-              "desc": "Halmaek 将通过邮件或电话确认取消/更改，已取消的订座码将失效。"
+              "title": "변경·취소 확인",
+              "desc": "Halmaek이 이메일 또는 전화로 취소/변경을 확인해 드리며, 취소된 예약 코드는 더 이상 유효하지 않습니다."
             },
             {
-              "title": "超时未到保留规则",
-              "desc": "未到店且未通知：桌位自预订时间起保留 15 分钟，之后订座将自动取消。"
+              "title": "미방문 시 유지 규정",
+              "desc": "미방문 및 미연락 시: 테이블은 예약 시간부터 15분간 유지되며 이후 예약은 자동으로 취소됩니다."
             },
             {
-              "title": "团体及特殊聚会",
-              "desc": "10 人以上团体或特殊场合（生日、公司聚会）：请致电热线，我们为您安排桌位。"
+              "title": "단체 및 특별 모임",
+              "desc": "10인 이상 단체 또는 특별한 날(생일, 회사 모임)은 핫라인으로 전화해 주시면 좌석을 안내해 드립니다."
             }
           ],
-          "contactTitle": "需要更改或取消订座？",
-          "contactDesc": "我们的团队随时协助您调整到店时间、更换桌位或取消预订。",
-          "callHotlineBtn": "致电热线",
-          "emailCancelBtn": "邮件取消",
-          "lookupLink": "凭订座码查询/取消"
+          "contactTitle": "예약을 변경하거나 취소하고 싶으신가요?",
+          "contactDesc": "저희 팀이 도착 시간 변경, 테이블 변경, 예약 취소를 언제든지 도와 드립니다.",
+          "callHotlineBtn": "핫라인 전화",
+          "emailCancelBtn": "이메일로 취소",
+          "lookupLink": "예약 코드로 조회/취소"
         },
         "lookupModal": {
-          "title": "凭订座码查询 / 取消",
-          "subtitle": "请输入订座码和登记的电话号码以查看或取消预订。",
-          "codeLabel": "订座码",
-          "codePlaceholder": "例如：HM-261210-ABCD",
-          "phoneLabel": "联系电话",
-          "phonePlaceholder": "例如：0985898965",
-          "searchBtn": "查询订座",
-          "searchingBtn": "正在查询...",
-          "notFoundError": "未找到与该订座码和电话号码匹配的预订记录。",
-          "rateLimitedError": "查询次数过多，请稍后再试。",
-          "cancelBtn": "取消订座",
-          "confirmTitle": "确认取消该订座？",
-          "confirmDesc": "取消后订座码将立即失效，该桌位将重新开放给其他顾客预订。",
-          "confirmCancelBtn": "确认取消",
-          "keepBookingBtn": "保留订座",
-          "tooLateMsg": "距离到店不足 3 小时，请致电热线 0985 898 965 联系门店处理。",
-          "cancelledBadge": "该订座已取消。",
-          "cancelSuccessMsg": "订座已成功取消，确认邮件已发送至您的邮箱。"
+          "title": "예약 코드로 조회 / 취소",
+          "subtitle": "예약을 조회하거나 취소하려면 예약 코드와 등록한 전화번호를 입력해 주세요.",
+          "codeLabel": "예약 코드",
+          "codePlaceholder": "예: HM-261210-ABCD",
+          "phoneLabel": "연락처",
+          "phonePlaceholder": "예: 0985898965",
+          "searchBtn": "예약 조회",
+          "searchingBtn": "조회 중...",
+          "notFoundError": "해당 예약 코드와 전화번호에 일치하는 예약을 찾을 수 없습니다.",
+          "rateLimitedError": "조회 횟수가 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+          "cancelBtn": "예약 취소",
+          "confirmTitle": "이 예약을 취소하시겠습니까?",
+          "confirmDesc": "취소하면 예약 코드는 즉시 무효가 되며 해당 테이블은 다른 고객이 예약할 수 있게 됩니다.",
+          "confirmCancelBtn": "취소 확인",
+          "keepBookingBtn": "예약 유지",
+          "tooLateMsg": "방문까지 3시간이 남지 않았습니다. 핫라인 0985 898 965 로 전화해 매장에서 처리해 드립니다.",
+          "cancelledBadge": "이 예약은 이미 취소되었습니다.",
+          "cancelSuccessMsg": "예약이 취소되었으며 확인 이메일을 발송했습니다."
         }
       }
     }
@@ -1243,12 +1338,12 @@
       "names": {
         "VN": "Bia tuyết",
         "EN": "Signature Ice Beer (-2°C)",
-        "CN": "招牌雪花冰啤 (-2°C)"
+        "KR": "招牌雪花冰啤 (-2°C)"
       },
       "descriptions": {
         "VN": "Bia tươi ủ lạnh 48 giờ dưới 0°C, rót vào ly thủy tinh ướp đông sâu tạo lớp tinh thể đá tuyết mát lạnh sảng khoái.",
         "EN": "Draft beer cold-aged for 48 hours below 0°C and poured into deep-frosted mugs for an instant snowy crystal head.",
-        "CN": "0°C 以下低温熟成 48 小时鲜啤，倒入急冻酒杯，顶部凝结绵密爽口雪花冰晶。"
+        "KR": "0°C 以下低温熟成 48 小时鲜啤，倒入急冻酒杯，顶部凝结绵密爽口雪花冰晶。"
       },
       "hidden": false
     },
@@ -1263,12 +1358,12 @@
       "names": {
         "VN": "Bia dừa tươi",
         "EN": "Fresh Coconut Draft Beer",
-        "CN": "鲜椰子生啤"
+        "KR": "생코코넛 생맥주"
       },
       "descriptions": {
         "VN": "Sự kết hợp độc đáo giữa bia tuyết mát lạnh và hương vị nước dừa tươi thanh ngọt, dễ uống, được thực khách Sài Gòn cực kỳ yêu thích.",
         "EN": "A signature fusion of icy draft beer and silky natural coconut aroma—refreshing, aromatic, and smooth.",
-        "CN": "冰爽鲜啤与清甜鲜椰风味巧妙融合，口感顺滑清新，备受食客喜爱。"
+        "KR": "冰爽鲜啤与清甜鲜椰风味巧妙融合，口感顺滑清新，备受食客喜爱。"
       },
       "hidden": false
     },
@@ -1283,12 +1378,12 @@
       "names": {
         "VN": "Lẩu bò cay Shabu",
         "EN": "Spicy Beef Shabu Hotpot",
-        "CN": "香辣牛肉涮锅"
+        "KR": "香辣牛肉涮锅"
       },
       "descriptions": {
         "VN": "Nước dùng cay nồng đậm vị xương hầm Hàn Quốc cùng thịt bò thái mỏng mềm ngọt, nấm tươi và rau cải thảo ăn kèm mì udon.",
         "EN": "Rich spicy Korean bone broth brimming with tender sliced beef brisket, seasonal mushrooms, cabbage, and udon noodles.",
-        "CN": "浓郁韩式香辣牛骨高汤，搭配鲜嫩肥牛片、时蔬菌菇与爽滑乌冬面。"
+        "KR": "浓郁韩式香辣牛骨高汤，搭配鲜嫩肥牛片、时蔬菌菇与爽滑乌冬面。"
       },
       "hidden": false
     },
@@ -1303,12 +1398,12 @@
       "names": {
         "VN": "Nhộng tai heo bao & gà chiên",
         "EN": "Crispy Pork Cartilage & Fried Chicken",
-        "CN": "脆骨猪耳配韩式炸鸡"
+        "KR": "脆骨猪耳配韩式炸鸡"
       },
       "descriptions": {
         "VN": "Bộ đôi nhắm bia trứ danh: tai heo sần sật xào cay thơm lừng kết hợp gà chiên giòn rụm vàng ươm.",
         "EN": "A legendary beer-pub duo pairing smoky spicy crunchy pork ear cartilage with golden crispy boneless fried chicken.",
-        "CN": "经典下酒双拼：香辣爽脆猪耳软骨搭配金黄酥脆无骨炸鸡。"
+        "KR": "经典下酒双拼：香辣爽脆猪耳软骨搭配金黄酥脆无骨炸鸡。"
       },
       "hidden": false
     },
@@ -1323,12 +1418,12 @@
       "names": {
         "VN": "Gà nguyên con sốt phô mai tỏi",
         "EN": "Whole Fried Chicken with Garlic Cheese",
-        "CN": "蒜香芝士整只炸鸡"
+        "KR": "蒜香芝士整只炸鸡"
       },
       "descriptions": {
         "VN": "Gà ta nguyên con chiên giòn da, rưới sốt tỏi mật ong thơm lừng cùng chảo phô mai mozzarella kéo sợi béo ngậy.",
         "EN": "Crisp-skinned whole chicken served alongside bubbling mozzarella cheese fondue and roasted garlic sauce.",
-        "CN": "外酥里嫩的整只炸鸡，搭配浓郁拉丝马苏里拉芝士与香浓烤蒜酱。"
+        "KR": "外酥里嫩的整只炸鸡，搭配浓郁拉丝马苏里拉芝士与香浓烤蒜酱。"
       },
       "hidden": false
     },
@@ -1343,12 +1438,12 @@
       "names": {
         "VN": "Sườn cay phủ phô mai",
         "EN": "Spicy Cheese Pork Ribs",
-        "CN": "芝士辣炖猪排"
+        "KR": "芝士辣炖猪排"
       },
       "descriptions": {
         "VN": "Sườn non hầm mềm tẩm sốt gochujang cay ngọt, cuộn cùng lớp phô mai tan chảy béo thơm trên chảo gang nóng hổi.",
         "EN": "Fall-off-the-bone back ribs glazed in sweet-spicy gochujang and wrapped in molten mozzarella on a sizzling skillet.",
-        "CN": "软烂脱骨猪肋排裹满韩式辣酱，现场卷满拉丝融化芝士，香辣过瘾。"
+        "KR": "软烂脱骨猪肋排裹满韩式辣酱，现场卷满拉丝融化芝士，香辣过瘾。"
       },
       "hidden": false
     },
@@ -1363,12 +1458,12 @@
       "names": {
         "VN": "Lẩu tương Hàn sườn bò",
         "EN": "Korean Doenjang Beef Rib Stew",
-        "CN": "韩式大酱牛排火锅"
+        "KR": "韩式大酱牛排火锅"
       },
       "descriptions": {
         "VN": "Nồi lẩu tương đậu truyền thống Hàn Quốc ninh cùng sườn bò hầm mềm, đậu hũ non, bí ngòi và ớt xanh cay dịu.",
         "EN": "Traditional fermented Korean soybean paste stew simmered with tender beef ribs, silky tofu, zucchini, and green chili.",
-        "CN": "传统韩式大酱慢炖牛肋排，加入嫩豆腐、西葫芦与青椒，汤醇肉香。"
+        "KR": "传统韩式大酱慢炖牛肋排，加入嫩豆腐、西葫芦与青椒，汤醇肉香。"
       },
       "hidden": false
     },
@@ -1383,12 +1478,12 @@
       "names": {
         "VN": "Thịt luộc khay lớn",
         "EN": "Grandma Bossam Pork Platter",
-        "CN": "外婆大份白切五花肉拼盘"
+        "KR": "外婆大份白切五花肉拼盘"
       },
       "descriptions": {
         "VN": "Ba rọi heo luộc thảo mộc thái lát dày mềm ngọt, ăn kèm kim chi củ cải giòn, tỏi ngâm và mắm tép Hàn Quốc.",
         "EN": "A generous platter of herb-simmered pork belly served with radish kimchi, pickled garlic, and fermented shrimp dip.",
-        "CN": "草本慢煮五花肉切片丰盛拼盘，配爽口萝卜泡菜、蒜片及韩式虾酱。"
+        "KR": "草本慢煮五花肉切片丰盛拼盘，配爽口萝卜泡菜、蒜片及韩式虾酱。"
       },
       "hidden": false
     },
@@ -1402,12 +1497,12 @@
       "names": {
         "VN": "Thịt heo luộc & cải nướng",
         "EN": "Boiled Pork Belly & Charred Napa Cabbage",
-        "CN": "白切五花肉配炭烤白菜"
+        "KR": "白切五花肉配炭烤白菜"
       },
       "descriptions": {
         "VN": "Thịt ba rọi luộc mềm quyện cùng bắp cải thảo nướng xém cạnh ngọt thanh và sốt tương ớt đặc trưng.",
         "EN": "Succulent sliced pork belly paired with caramelized charred napa cabbage leaves and house ssamjang.",
-        "CN": "软嫩五花肉搭配微焦清甜的烤大白菜，佐特调韩式包饭酱。"
+        "KR": "软嫩五花肉搭配微焦清甜的烤大白菜，佐特调韩式包饭酱。"
       },
       "hidden": false
     },
@@ -1422,12 +1517,12 @@
       "names": {
         "VN": "Tokbokki mực sốt tương đen (Chapaguri)",
         "EN": "Whole Squid Chapaguri Tteokbokki",
-        "CN": "整只鱿鱼炸酱乌冬炒年糕"
+        "KR": "整只鱿鱼炸酱乌冬炒年糕"
       },
       "descriptions": {
         "VN": "Bánh gạo dai dẻo hòa quyện mì Chapaguri sốt tương đen cay nhẹ cùng mực ống nguyên con chiên giòn.",
         "EN": "Chewy rice cakes tossed in rich spicy black-bean Chapaguri glaze, topped with a crispy whole squid.",
-        "CN": "软糯年糕融合香辣炸酱乌冬面，搭配整只酥脆炸鱿鱼，层次丰富。"
+        "KR": "软糯年糕融合香辣炸酱乌冬面，搭配整只酥脆炸鱿鱼，层次丰富。"
       },
       "hidden": false
     },
@@ -1442,12 +1537,12 @@
       "names": {
         "VN": "Mì trộn lạnh thịt rán",
         "EN": "Cold Spicy Bibim Noodles & Crispy Pork",
-        "CN": "韩式辣拌冷面配脆炸肉"
+        "KR": "韩式辣拌冷面配脆炸肉"
       },
       "descriptions": {
         "VN": "Mì dai trộn sốt ớt chua ngọt mát lạnh ăn cùng bắp cải thái sợi và thịt heo chiên giòn tan — món giải ngấy số 1.",
         "EN": "Chewy cold noodles tossed in tangy sweet-spicy gochujang dressing with crisp shredded cabbage and fried pork.",
-        "CN": "劲道冷面拌入酸甜微辣酱汁，铺上爽脆包菜丝与香酥炸肉，解腻首选。"
+        "KR": "劲道冷面拌入酸甜微辣酱汁，铺上爽脆包菜丝与香酥炸肉，解腻首选。"
       },
       "hidden": false
     },
@@ -1461,12 +1556,12 @@
       "names": {
         "VN": "Mì lươn dầu vừng",
         "EN": "Perilla Oil Eel Noodles",
-        "CN": "紫苏油鳗鱼拌面"
+        "KR": "紫苏油鳗鱼拌面"
       },
       "descriptions": {
         "VN": "Sợi mì kiều mạch thơm nức dầu vừng rang, kết hợp lươn nướng sốt teriyaki đậm đà và rong biển giòn.",
         "EN": "Fragrant buckwheat noodles dressed in toasted perilla oil, glazed grilled eel, and crisp roasted nori.",
-        "CN": "醇香烤紫苏油拌荞麦面，搭配酱烤肥美鳗鱼与酥脆海苔碎。"
+        "KR": "醇香烤紫苏油拌荞麦面，搭配酱烤肥美鳗鱼与酥脆海苔碎。"
       },
       "hidden": false
     },
@@ -1481,12 +1576,12 @@
       "names": {
         "VN": "Chân gà không xương cuốn bánh tortilla",
         "EN": "Spicy Boneless Chicken Feet & Tortilla Wraps",
-        "CN": "香辣无骨鸡爪配墨西哥卷饼"
+        "KR": "香辣无骨鸡爪配墨西哥卷饼"
       },
       "descriptions": {
         "VN": "Chân gà rút xương xào lửa lớn cay thơm, ăn kèm bánh tortilla nướng ấm và sốt kem tỏi béo dịu.",
         "EN": "Wok-charred spicy boneless chicken feet meant to be wrapped in warm flour tortillas with cool garlic crema.",
-        "CN": "猛火爆炒香辣无骨鸡爪，卷入温热薄饼并蘸上蒜香奶油酱，风味一绝。"
+        "KR": "猛火爆炒香辣无骨鸡爪，卷入温热薄饼并蘸上蒜香奶油酱，风味一绝。"
       },
       "hidden": false
     },
@@ -1500,12 +1595,12 @@
       "names": {
         "VN": "Bánh Okonomiyaki viên mực",
         "EN": "Squid Ball Okonomiyaki Pancake",
-        "CN": "墨鱼丸大阪烧薄饼"
+        "KR": "墨鱼丸大阪烧薄饼"
       },
       "descriptions": {
         "VN": "Bánh áp chảo giòn viền nhân viên mực dai ngọt, phủ sốt mayonnaise, cá bào nhảy múa và snack ăn vặt tráng miệng nhẹ.",
         "EN": "Crisp-edged savory pancake studded with bouncy squid balls, sweet glaze, creamy mayo, and bonito flakes.",
-        "CN": "外焦里嫩的墨鱼丸风味煎饼，淋上香甜照烧酱、蛋黄酱与舞动木鱼花。"
+        "KR": "外焦里嫩的墨鱼丸风味煎饼，淋上香甜照烧酱、蛋黄酱与舞动木鱼花。"
       },
       "hidden": false
     }
@@ -1519,12 +1614,12 @@
       "titles": {
         "VN": "ĐIỀU ĐẶC BIỆT TRONG PHƯƠNG PHÁP Ủ LẠNH 48 GIỜ",
         "EN": "THE SECRET BEHIND OUR 48-HOUR SUB-ZERO COLD AGING",
-        "CN": "揭秘 48 小时零下低温熟成的独特之处"
+        "KR": "揭秘 48 小时零下低温熟成的独特之处"
       },
       "excerpts": {
         "VN": "Bí mật tạo nên lớp tinh thể tuyết mịn màng ngay khi bia chạm thành ly.",
         "EN": "How controlled freezing creates delicate ice crystals the moment draft beer meets the glass.",
-        "CN": "探索啤酒倒入杯中瞬间凝结绵密冰晶雪沫的核心秘诀。"
+        "KR": "探索啤酒倒入杯中瞬间凝结绵密冰晶雪沫的核心秘诀。"
       },
       "bodies": {
         "VN": [
@@ -1535,7 +1630,7 @@
           "Unlike ordinary draft beer flash-chilled through standard coils, Yeokjeon Halmaek Ice Beer undergoes 48 hours of stabilized cold-aging below 0°C.",
           "Paired with thick-walled crystal mugs kept in dedicated deep freezers, the instant pour triggers micro-crystallization across the head—locking in crisp carbonation and sub-zero refreshment until the very last sip."
         ],
-        "CN": [
+        "KR": [
           "与普通仅通过酒机快速制冷的生啤不同，Yeokjeon Halmaek 雪花冰啤必须在 0°C 以下环境稳定熟成 48 小时。",
           "配合专用深度急冻的厚壁玻璃酒杯，倒酒瞬间激发出细腻冰晶泡沫层，不仅锁住麦芽鲜香，更将冰爽口感延续至最后一口。"
         ]
@@ -1550,12 +1645,12 @@
       "titles": {
         "VN": "KHÔNG GIAN HALMAEK RED – NÉT HÀN GIỮA PHỐ THỊ",
         "EN": "HALMAEK RED SPACE – A SLICE OF KOREA IN THE CITY",
-        "CN": "HALMAEK RED 空间——繁华都市中的韩式街头风情"
+        "KR": "HALMAEK RED 空间——繁华都市中的韩式街头风情"
       },
       "excerpts": {
         "VN": "Sắc đỏ biểu tượng hòa quyện ánh đèn vàng ấm áp cho những buổi tối quây quần.",
         "EN": "Iconic crimson accents balanced with warm oak wood and inviting neighborhood warmth.",
-        "CN": "标志性炽热红搭配温暖木质灯光，营造令人放松的夜晚聚会氛围。"
+        "KR": "标志性炽热红搭配温暖木质灯光，营造令人放松的夜晚聚会氛围。"
       },
       "bodies": {
         "VN": [
@@ -1566,7 +1661,7 @@
           "Inspired by bustling 1980s pocha pubs outside Iksan Station and reimagined through modern architectural lines, Halmaek blends vivid crimson branding with dark charcoal brick and warm oak tables.",
           "Whether for an intimate after-work catch-up or a lively group celebration at 138 Le Lai, every booth is designed to keep conversation flowing."
         ],
-        "CN": [
+        "KR": [
           "灵感源自八十年代益山火车站前热闹的韩式大排档，结合现代设计语言，以深邃炭黑砖墙与暖木餐桌衬托标志性的炽热红色视觉。",
           "无论是下班后的两人小酌，还是好友成群的狂欢夜，黎来街 138 号的每一张餐桌都为畅快交流而生。"
         ]
@@ -1581,12 +1676,12 @@
       "titles": {
         "VN": "ĐẾN VÌ BIA LẠNH, Ở LẠI VÌ THẤY THÂN QUEN",
         "EN": "COME FOR THE ICE BEER, STAY FOR THE FAMILIAR WARMTH",
-        "CN": "因冰啤而来，因家的温情而流连"
+        "KR": "因冰啤而来，因家的温情而流连"
       },
       "excerpts": {
         "VN": "Tinh thần \"Bia Bà Ngoại\" – giản dị, hào phóng và luôn đầy ắp tiếng cười.",
         "EN": "The \"Grandma Beer\" ethos—honest plates, generous portions, and welcoming company.",
-        "CN": "“外婆啤酒”的初心——朴实、慷慨、永远充满欢声笑语的夜宵餐桌。"
+        "KR": "“外婆啤酒”的初心——朴实、慷慨、永远充满欢声笑语的夜宵餐桌。"
       },
       "bodies": {
         "VN": [
@@ -1597,7 +1692,7 @@
           "The name \"Halmaek\" (Grandma Beer) honors our 1982 roots and embodies a simple hospitality promise: bold comforting food, generous sharing portions, and welcoming prices.",
           "For over four decades—from Iksan to Seoul, Jakarta, and now Ho Chi Minh City—guests return not only for the -2°C beer, but for the unmistakable feeling of belonging."
         ],
-        "CN": [
+        "KR": [
           "“Halmaek”（外婆啤酒）不仅致敬 1982 年的创立初心，更代表着外婆般的热情好客：美味地道、分量十足、价格亲民，让人每周都想再来坐坐。",
           "四十余年来，从益山到首尔、雅加达再到胡志明市，食客们每次举杯，都能感受到如归家般的熟悉与温暖。"
         ]
@@ -1616,12 +1711,12 @@
       "title": {
         "VN": "Thương hiệu Nhượng quyền Xuất sắc 7 năm liên tiếp",
         "EN": "Korea Franchise Brand Award (7 Consecutive Years)",
-        "CN": "韩国特许经营大奖（连续 7 年）"
+        "KR": "韩国特许经营大奖（连续 7 年）"
       },
       "caption": {
         "VN": "Chứng nhận Thương hiệu Nhượng quyền tiêu biểu tại Hàn Quốc 7 năm liền (2020–2026).",
         "EN": "Awarded Korea Franchise Brand of Excellence for 7 consecutive years from 2020 to 2026.",
-        "CN": "连续七年（2020–2026）荣获大韩民国特许经营品牌大奖。"
+        "KR": "连续七年（2020–2026）荣获大韩民国特许经营品牌大奖。"
       }
     },
     {
@@ -1634,12 +1729,12 @@
       "title": {
         "VN": "Thương hiệu Xuất sắc của Năm 2020",
         "EN": "Korea Best Brand Award 2020",
-        "CN": "2020 韩国优秀品牌大奖"
+        "KR": "2020 韩国优秀品牌大奖"
       },
       "caption": {
         "VN": "Vinh danh Thương hiệu Xuất sắc hàng đầu ngành ẩm thực & đồ uống Hàn Quốc.",
         "EN": "Recognized among Korea’s Best Brands in the food and beverage franchise sector.",
-        "CN": "获评韩国餐饮连锁行业年度优秀品牌大奖。"
+        "KR": "获评韩国餐饮连锁行业年度优秀品牌大奖。"
       }
     },
     {
@@ -1652,12 +1747,12 @@
       "title": {
         "VN": "Thương hiệu Khách hàng Hài lòng Số 1",
         "EN": "No.1 Customer Satisfaction Brand 2020",
-        "CN": "2020 韩国消费者满意度第一品牌"
+        "KR": "2020 韩国消费者满意度第一品牌"
       },
       "caption": {
         "VN": "Xếp hạng Số 1 về mức độ hài lòng của thực khách trong hệ thống quán bia Hàn Quốc.",
         "EN": "Ranked #1 in Korean Consumer Satisfaction across the casual beer-pub category.",
-        "CN": "在韩式休闲啤酒屋类别中荣获消费者满意度第一名。"
+        "KR": "在韩式休闲啤酒屋类别中荣获消费者满意度第一名。"
       }
     },
     {
@@ -1670,12 +1765,12 @@
       "title": {
         "VN": "Giải thưởng Phát triển Ngành Nhượng quyền",
         "EN": "Korea Franchise Industry Development Award",
-        "CN": "韩国特许经营产业发展贡献奖"
+        "KR": "韩国特许经营产业发展贡献奖"
       },
       "caption": {
         "VN": "Bằng khen đóng góp phát triển bền vững ngành nhượng quyền thương hiệu Hàn Quốc.",
         "EN": "Official commendation for advancing Korea’s domestic and global franchise industry.",
-        "CN": "表彰在推动韩国特许经营产业发展方面作出的杰出贡献。"
+        "KR": "表彰在推动韩国特许经营产业发展方面作出的杰出贡献。"
       }
     }
   ],
@@ -1686,17 +1781,17 @@
       "author": {
         "VN": "Thực khách tại Halmaek",
         "EN": "Guest at Halmaek",
-        "CN": "Halmaek 食客"
+        "KR": "Halmaek 食客"
       },
       "role": {
         "VN": "Khách hàng",
         "EN": "Customer",
-        "CN": "顾客评价"
+        "KR": "顾客评价"
       },
       "quote": {
         "VN": "\"Bia dừa tươi rất ngon, chapaguri cũng vậy. Quán sạch sẽ, lần sau mình sẽ quay lại.\"",
         "EN": "\"The fresh coconut beer is amazing, and the chapaguri hits the spot. Super clean venue—definitely coming back.\"",
-        "CN": "“鲜椰子冰啤非常惊艳，炸酱乌冬面也超级好吃。环境干净整洁，下次一定会再来。”"
+        "KR": "“鲜椰子冰啤非常惊艳，炸酱乌冬面也超级好吃。环境干净整洁，下次一定会再来。”"
       }
     },
     {
@@ -1705,17 +1800,17 @@
       "author": {
         "VN": "Thực khách tại Halmaek",
         "EN": "Guest at Halmaek",
-        "CN": "Halmaek 食客"
+        "KR": "Halmaek 食客"
       },
       "role": {
         "VN": "Khách hàng",
         "EN": "Customer",
-        "CN": "顾客评价"
+        "KR": "顾客评价"
       },
       "quote": {
         "VN": "\"Đồ ăn đậm vị, không khí vui và phục vụ thân thiện. Rất hợp để tụ tập cùng bạn bè.\"",
         "EN": "\"Bold flavors, lively atmosphere, and warm service. The ideal hangout spot with friends.\"",
-        "CN": "“菜品浓郁够味，现场气氛热闹，服务也非常热情，特别适合和朋友聚会。”"
+        "KR": "“菜品浓郁够味，现场气氛热闹，服务也非常热情，特别适合和朋友聚会。”"
       }
     }
   ],
@@ -1725,7 +1820,7 @@
     "caption": {
       "VN": "",
       "EN": "",
-      "CN": ""
+      "KR": ""
     }
   },
   "menuConfig": {
@@ -1764,7 +1859,7 @@
         "title": {
           "VN": "Bia tuyết",
           "EN": "Signature Ice Beer (-2°C)",
-          "CN": "招牌雪花冰啤 (-2°C)"
+          "KR": "招牌雪花冰啤 (-2°C)"
         },
         "dishId": "bia-tuyet"
       },
@@ -1775,7 +1870,7 @@
         "title": {
           "VN": "Bia dừa tươi",
           "EN": "Fresh Coconut Draft Beer",
-          "CN": "鲜椰子生啤"
+          "KR": "생코코넛 생맥주"
         },
         "dishId": "bia-dua-tuoi"
       },
@@ -1786,7 +1881,7 @@
         "title": {
           "VN": "Lẩu bò cay Shabu",
           "EN": "Spicy Beef Shabu Hotpot",
-          "CN": "香辣牛肉涮锅"
+          "KR": "香辣牛肉涮锅"
         },
         "dishId": "lau-bo-cay-shabu"
       },
@@ -1797,7 +1892,7 @@
         "title": {
           "VN": "Nhộng tai heo bao & gà chiên",
           "EN": "Crispy Pork Cartilage & Fried Chicken",
-          "CN": "脆骨猪耳配韩式炸鸡"
+          "KR": "脆骨猪耳配韩式炸鸡"
         },
         "dishId": "nhong-tai-heo-ga-chien"
       },
@@ -1808,7 +1903,7 @@
         "title": {
           "VN": "Gà nguyên con sốt phô mai tỏi",
           "EN": "Whole Fried Chicken with Garlic Cheese",
-          "CN": "蒜香芝士整只炸鸡"
+          "KR": "蒜香芝士整只炸鸡"
         },
         "dishId": "ga-nguyen-con-sot-pho-mai-toi"
       },
@@ -1819,7 +1914,7 @@
         "title": {
           "VN": "Sườn cay phủ phô mai",
           "EN": "Spicy Cheese Pork Ribs",
-          "CN": "芝士辣炖猪排"
+          "KR": "芝士辣炖猪排"
         },
         "dishId": "suon-cay-phu-pho-mai"
       },
@@ -1830,7 +1925,7 @@
         "title": {
           "VN": "Lẩu tương Hàn sườn bò",
           "EN": "Korean Doenjang Beef Rib Stew",
-          "CN": "韩式大酱牛排火锅"
+          "KR": "韩式大酱牛排火锅"
         },
         "dishId": "lau-tuong-han-suon-bo"
       },
@@ -1841,7 +1936,7 @@
         "title": {
           "VN": "Thịt luộc khay lớn",
           "EN": "Grandma Bossam Pork Platter",
-          "CN": "外婆大份白切五花肉拼盘"
+          "KR": "外婆大份白切五花肉拼盘"
         },
         "dishId": "thit-luoc-khay-lon"
       },
@@ -1852,7 +1947,7 @@
         "title": {
           "VN": "Thịt heo luộc & cải nướng",
           "EN": "Boiled Pork Belly & Charred Napa Cabbage",
-          "CN": "白切五花肉配炭烤白菜"
+          "KR": "白切五花肉配炭烤白菜"
         },
         "dishId": "thit-heo-luoc-cai-nuong"
       },
@@ -1863,7 +1958,7 @@
         "title": {
           "VN": "Tokbokki mực sốt tương đen (Chapaguri)",
           "EN": "Whole Squid Chapaguri Tteokbokki",
-          "CN": "整只鱿鱼炸酱乌冬炒年糕"
+          "KR": "整只鱿鱼炸酱乌冬炒年糕"
         },
         "dishId": "tokbokki-muc-chapaguri"
       },
@@ -1874,7 +1969,7 @@
         "title": {
           "VN": "Mì trộn lạnh thịt rán",
           "EN": "Cold Spicy Bibim Noodles & Crispy Pork",
-          "CN": "韩式辣拌冷面配脆炸肉"
+          "KR": "韩式辣拌冷面配脆炸肉"
         },
         "dishId": "mi-tron-lanh-thit-ran"
       }
@@ -1889,7 +1984,7 @@
         "title": {
           "VN": "Ủ LẠNH -2°C TRONG 48 GIỜ",
           "EN": "-2°C 48H SUB-ZERO AGING",
-          "CN": "-2°C 48小时低温熟成"
+          "KR": "-2°C 48小时低温熟成"
         },
         "image": "/src/assets/images/signature_ice_beer_mugs_1796719674329.jpg"
       },
@@ -1900,7 +1995,7 @@
         "title": {
           "VN": "LY THỦY TINH CẤP ĐÔNG SÂU",
           "EN": "DEEP-FROSTED CRYSTAL MUG",
-          "CN": "急冻厚壁玻璃酒杯"
+          "KR": "急冻厚壁玻璃酒杯"
         },
         "image": "/src/assets/images/hero_clinking_beer_1796719669750.jpg"
       },
@@ -1911,7 +2006,7 @@
         "title": {
           "VN": "TINH THỂ BỌT TUYẾT ĐỘC QUYỀN",
           "EN": "MICRO-CRYSTAL SNOW FOAM",
-          "CN": "专利微晶雪花泡沫"
+          "KR": "专利微晶雪花泡沫"
         },
         "image": "/src/assets/images/dish_spicy_noodles_beer_1796719671447.jpg"
       },
@@ -1922,7 +2017,7 @@
         "title": {
           "VN": "60% MÓN HÀN · 40% MÓN VIỆT",
           "EN": "60% KR · 40% VN ANJU PAIRING",
-          "CN": "60% 韩式 · 40% 越式绝配"
+          "KR": "60% 韩式 · 40% 越式绝配"
         },
         "image": "/src/assets/images/dish_crispy_chicken_cheese_1796719672531.jpg"
       }
@@ -1963,7 +2058,7 @@
         "brandDesc": "From a small kitchen outside Iksan Station to over 1,000 Korean beer pubs worldwide.",
         "ogImage": "/src/assets/images/hero_clinking_beer_1796719669750.jpg"
       },
-      "CN": {
+      "KR": {
         "homeTitle": "Halmaek 外婆的冰啤酒 – 韩国啤酒酒馆",
         "homeDesc": "源自 1982 年韩国益山的 Yeokjeon Halmaek，匠心呈献 -2°C 雪花冰啤与地道韩式下酒菜。",
         "menuTitle": "Halmaek 精选菜单 – 韩式下酒菜与 -2°C 雪花冰啤",
@@ -1993,7 +2088,7 @@
         "label": {
           "VN": "Tầng 1",
           "EN": "1st floor",
-          "CN": "一楼"
+          "KR": "1층"
         },
         "image": "/assets/floorplans/floor1.png",
         "aspectRatio": "1984 / 1252",
@@ -2236,7 +2331,7 @@
         "label": {
           "VN": "Tầng 2",
           "EN": "2nd floor",
-          "CN": "二楼"
+          "KR": "2층"
         },
         "image": "/assets/floorplans/floor2.png",
         "aspectRatio": "2300 / 1408",
@@ -2583,12 +2678,12 @@
     "successMessage": {
       "VN": "Halmaek đã gửi email xác nhận và sẽ gọi lại trước giờ đến 3 tiếng để setup bàn chu đáo.",
       "EN": "Halmaek has sent a confirmation email and will call 3 hours before arrival to prepare your table.",
-      "CN": "Halmaek 已发送订座确认邮件，并将在到店前 3 小时联系您确认并布置餐桌。"
+      "KR": "Halmaek 已发送订座确认邮件，并将在到店前 3 小时联系您确认并布置餐桌。"
     },
     "disabledMessage": {
       "VN": "Vui lòng gọi hotline 0985 898 965 / 0969 559 951 để được giữ bàn trực tiếp.",
       "EN": "Please call hotline 0985 898 965 / 0969 559 951 to reserve a table.",
-      "CN": "请致电热线 0985 898 965 / 0969 559 951 联系门店订座。"
+      "KR": "请致电热线 0985 898 965 / 0969 559 951 联系门店订座。"
     },
     "emailTemplates": {
       "VN": {
@@ -2603,7 +2698,7 @@
         "cancelNote": "Free change or cancellation at least 3 hours before arrival via hotline 0985 898 965 / 0969 559 951 or email admin@yeokjeonvn.com.",
         "footerNote": "Your table is held for 15 minutes after the booked time. See you soon for -2°C Ice Beer!"
       },
-      "CN": {
+      "KR": {
         "greeting": "您好 {name}，感谢预订 Yeokjeon Halmaek 外婆的冰啤酒！",
         "intro": "系统已记录您的订座信息。到店时请向工作人员出示以下订座码。",
         "cancelNote": "到店前至少 3 小时可免费取消或更改，请致电 0985 898 965 / 0969 559 951 或发送邮件至 admin@yeokjeonvn.com。",
