@@ -87,7 +87,7 @@ export function isValidEmailClient(raw: string): boolean {
 export function formatMinNoticeError(
   templateError: string,
   minNoticeMinutes: number,
-  lang: 'VN' | 'EN' | 'CN',
+  lang: 'VN' | 'EN' | 'KR',
   hotline: string
 ): string {
   if (minNoticeMinutes === 180 || minNoticeMinutes <= 0) {
@@ -101,9 +101,9 @@ export function formatMinNoticeError(
       : `${minNoticeMinutes} minutes`;
     return `Please book at least ${span} in advance. For urgent requests, call hotline ${hotline}.`;
   }
-  if (lang === 'CN') {
-    const span = isWholeHours ? `${hrs} 小时` : `${minNoticeMinutes} 分钟`;
-    return `请至少提前 ${span} 预订。如有紧急需要，请致电热线 ${hotline}。`;
+  if (lang === 'KR') {
+    const span = isWholeHours ? `${hrs}시간` : `${minNoticeMinutes}분`;
+    return `최소 ${span} 전에 예약해 주세요. 급한 경우 핫라인 ${hotline} 로 전화해 주세요.`;
   }
   const span = isWholeHours ? `${hrs} tiếng` : `${minNoticeMinutes} phút`;
   return `Vui lòng đặt trước ít nhất ${span}. Cần gấp, hãy gọi hotline ${hotline}.`;

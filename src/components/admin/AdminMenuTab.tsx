@@ -75,12 +75,12 @@ export const AdminMenuTab: React.FC<AdminMenuTabProps> = ({
       names: {
         VN: 'Món mới Halmaek',
         EN: 'New Halmaek Dish',
-        CN: 'Halmaek 新品美食',
+        KR: 'Halmaek 신메뉴',
       },
       descriptions: {
         VN: 'Mô tả món ăn mới tại Halmaek Bia Bà Ngoại.',
         EN: 'Description for the new dish at Halmaek.',
-        CN: 'Halmaek 新菜品介绍。',
+        KR: 'Halmaek 신메뉴 소개입니다.',
       },
     };
     updateDraft((prev) => ({ ...prev, dishes: [newDish, ...prev.dishes] }));
@@ -95,7 +95,7 @@ export const AdminMenuTab: React.FC<AdminMenuTabProps> = ({
       names: {
         VN: `${dish.names.VN} (Bản sao)`,
         EN: `${dish.names.EN} (Copy)`,
-        CN: `${dish.names.CN} (副本)`,
+        KR: `${dish.names.KR} (복사본)`,
       },
     };
     updateDraft((prev) => ({ ...prev, dishes: [copy, ...prev.dishes] }));
@@ -274,7 +274,7 @@ export const AdminMenuTab: React.FC<AdminMenuTabProps> = ({
                         title: {
                           VN: 'Món đặc sắc mới',
                           EN: 'New Best Dish',
-                          CN: '人气新菜品',
+                          KR: '인기 신메뉴',
                         },
                       },
                     ],
@@ -314,7 +314,7 @@ export const AdminMenuTab: React.FC<AdminMenuTabProps> = ({
           values={{
             VN: draft.i18n.VN.menuPage.pairingTitle1,
             EN: draft.i18n.EN.menuPage.pairingTitle1,
-            CN: draft.i18n.CN.menuPage.pairingTitle1,
+            KR: draft.i18n.KR.menuPage.pairingTitle1,
           }}
           onChange={(l, v) =>
             updateDraft((prev) => ({
@@ -334,7 +334,7 @@ export const AdminMenuTab: React.FC<AdminMenuTabProps> = ({
           values={{
             VN: draft.i18n.VN.menuPage.pairingTitle2,
             EN: draft.i18n.EN.menuPage.pairingTitle2,
-            CN: draft.i18n.CN.menuPage.pairingTitle2,
+            KR: draft.i18n.KR.menuPage.pairingTitle2,
           }}
           onChange={(l, v) =>
             updateDraft((prev) => ({
@@ -355,7 +355,7 @@ export const AdminMenuTab: React.FC<AdminMenuTabProps> = ({
           values={{
             VN: draft.i18n.VN.menuPage.pairingDesc,
             EN: draft.i18n.EN.menuPage.pairingDesc,
-            CN: draft.i18n.CN.menuPage.pairingDesc,
+            KR: draft.i18n.KR.menuPage.pairingDesc,
           }}
           onChange={(l, v) =>
             updateDraft((prev) => ({

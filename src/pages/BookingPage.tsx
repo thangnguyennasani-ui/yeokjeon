@@ -346,8 +346,8 @@ export const BookingPage: React.FC<BookingPageProps> = ({
           general:
             language === 'EN'
               ? 'Too many booking requests from this browser. Please call our hotline directly.'
-              : language === 'CN'
-              ? '提交过于频繁，请稍后再试或直接致电门店热线。'
+              : language === 'KR'
+              ? '요청이 너무 잦습니다. 잠시 후 다시 시도하시거나 매장 핫라인으로 직접 전화해 주세요.'
               : 'Bạn đã gửi quá nhiều yêu cầu đặt bàn trong giờ qua. Vui lòng gọi hotline để được hỗ trợ ngay.',
         });
         setShakeKey((k) => k + 1);
@@ -425,8 +425,8 @@ export const BookingPage: React.FC<BookingPageProps> = ({
         general:
           language === 'EN'
             ? 'Network error. Please call our hotline directly.'
-            : language === 'CN'
-            ? '网络异常，请直接致电门店热线。'
+            : language === 'KR'
+            ? '네트워크 오류입니다. 매장 핫라인으로 직접 전화해 주세요.'
             : 'Lỗi kết nối máy chủ. Vui lòng thử lại hoặc gọi hotline.',
       });
       setShakeKey((k) => k + 1);

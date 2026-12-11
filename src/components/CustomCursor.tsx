@@ -109,9 +109,9 @@ export const CustomCursor: React.FC = () => {
 
   if (!enabled || !visible) return null;
 
-  const viewLabel = language === 'VN' ? 'XEM' : language === 'CN' ? '查看' : 'VIEW';
-  const dragLabel = language === 'VN' ? 'KÉO' : language === 'CN' ? '拖动' : 'DRAG';
-  const selectLabel = language === 'VN' ? 'CHỌN' : language === 'CN' ? '选择' : 'SELECT';
+  const viewLabel = language === 'VN' ? 'XEM' : language === 'KR' ? '보기' : 'VIEW';
+  const dragLabel = language === 'VN' ? 'KÉO' : language === 'KR' ? '드래그' : 'DRAG';
+  const selectLabel = language === 'VN' ? 'CHỌN' : language === 'KR' ? '선택' : 'SELECT';
   const playLabel = 'PLAY';
   const pauseLabel = 'PAUSE';
   const badgeActive =

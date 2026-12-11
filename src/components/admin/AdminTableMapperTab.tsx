@@ -934,13 +934,13 @@ export const AdminTableMapperTab: React.FC<AdminTableMapperTabProps> = ({
                     </div>
                   </div>
 
-                  {/* Zone VN / EN / CN */}
+                  {/* Zone VN / EN / KR */}
                   <div className="space-y-1.5">
                     <label className="block text-[10px] text-[#9A9A9A]">
-                      Khu vực (VN / EN / CN)
+                      Khu vực (VN / EN / KR)
                     </label>
                     <div className="grid grid-cols-3 gap-1.5">
-                      {(['VN', 'EN', 'CN'] as const).map((lang) => (
+                      {(['VN', 'EN', 'KR'] as const).map((lang) => (
                         <input
                           key={lang}
                           type="text"
@@ -956,7 +956,7 @@ export const AdminTableMapperTab: React.FC<AdminTableMapperTabProps> = ({
                               zoneLabel: {
                                 VN: singleSelected.zoneLabel?.VN ?? singleSelected.zone ?? '',
                                 EN: singleSelected.zoneLabel?.EN ?? '',
-                                CN: singleSelected.zoneLabel?.CN ?? '',
+                                KR: singleSelected.zoneLabel?.KR ?? '',
                                 [lang]: val,
                               },
                             });

@@ -622,7 +622,7 @@ export function createApiApp(): Express {
     const fullContent = await loadLatestContent(isAdmin);
     const responseContent = isAdmin ? fullContent : redactPublicContent(fullContent);
     const jsonStr = JSON.stringify(responseContent);
-    const etag = `W/"lv4-${crypto.createHash('sha1').update(jsonStr).digest('hex')}"`;
+    const etag = `W/"lv5-${crypto.createHash('sha1').update(jsonStr).digest('hex')}"`;
 
     res.setHeader('Vary', 'Cookie');
     res.setHeader('ETag', etag);
@@ -1278,7 +1278,7 @@ export function createApiApp(): Express {
       typeof body.preference === 'string' ? body.preference.trim().slice(0, 120) : '';
     const note = typeof body.note === 'string' ? body.note.trim().slice(0, 300) : '';
     const langRaw = typeof body.language === 'string' ? body.language : 'VN';
-    const language: Language = langRaw === 'EN' || langRaw === 'CN' ? langRaw : 'VN';
+    const language: Language = langRaw === 'EN' || langRaw === 'KR' ? langRaw : 'VN';
 
     const existingCodes = new Set(existingBookings.map((b) => b.code));
     let code = generateBookingCode(date);

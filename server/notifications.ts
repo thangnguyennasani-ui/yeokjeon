@@ -142,29 +142,29 @@ function getLocaleStrings(lang: Language, code: string): EmailLocaleStrings {
       mapBtnLabel: 'OPEN GOOGLE MAPS DIRECTIONS',
     };
   }
-  if (lang === 'CN') {
+  if (lang === 'KR') {
     return {
-      subject: `Halmaek – 订座确认 #${code}`,
-      headerTag: '预订确认函',
-      codeLabel: '预订编号',
-      customerLabel: '姓名',
-      phoneLabel: '联系电话',
-      emailLabel: '电子邮箱',
-      timeLabel: '到店时间',
-      guestsLabel: '人数',
-      guestsUnit: '位',
-      floorLabel: '楼层 / 桌号',
-      floorPrefix: '第',
-      tablesLabel: '桌号',
-      tablesPrefix: '桌号',
-      tablesUnassigned: '到店由工作人员安排',
-      preferenceLabel: '座位偏好',
-      noteLabel: '备注',
-      processHeading: '预订流程 4 步骤',
-      cancelHeading: '改期 / 取消说明',
-      hotlineLabel: '咨询热线',
-      addressLabel: '门店地址',
-      mapBtnLabel: '在 GOOGLE 地图中查看路线',
+      subject: `Halmaek – 예약 확인 #${code}`,
+      headerTag: '예약 확인서',
+      codeLabel: '예약 번호',
+      customerLabel: '성함',
+      phoneLabel: '연락처',
+      emailLabel: '이메일',
+      timeLabel: '도착 시간',
+      guestsLabel: '인원',
+      guestsUnit: '명',
+      floorLabel: '층 / 테이블 번호',
+      floorPrefix: '제',
+      tablesLabel: '테이블 번호',
+      tablesPrefix: '테이블 번호',
+      tablesUnassigned: '방문 시 직원이 배정해 드립니다',
+      preferenceLabel: '좌석 선호',
+      noteLabel: '메모',
+      processHeading: '예약 절차 4단계',
+      cancelHeading: '변경 / 취소 안내',
+      hotlineLabel: '문의 핫라인',
+      addressLabel: '매장 주소',
+      mapBtnLabel: 'GOOGLE 지도에서 길찾기',
     };
   }
   return {
@@ -198,11 +198,11 @@ function buildCustomerConfirmationHtml(
   content?: SiteContent,
   baseUrl?: string
 ): string {
-  const lang: Language = booking.language === 'EN' || booking.language === 'CN' ? booking.language : 'VN';
+  const lang: Language = booking.language === 'EN' || booking.language === 'KR' ? booking.language : 'VN';
   const loc = getLocaleStrings(lang, booking.code);
   const i18nBook = content?.i18n?.[lang]?.bookingPage || TRANSLATIONS[lang].bookingPage;
   const tpl = bookingConfig.emailTemplates?.[lang] || {
-    greeting: lang === 'EN' ? 'Hello' : lang === 'CN' ? '您好' : 'Xin chào',
+    greeting: lang === 'EN' ? 'Hello' : lang === 'KR' ? '안녕하세요' : 'Xin chào',
     intro: '',
     cancelNote: '',
     footerNote: 'Yeokjeon Halmaek Vietnam',
@@ -217,7 +217,7 @@ function buildCustomerConfirmationHtml(
     content?.i18n?.[lang]?.footer?.addressValue || DEFAULT_ADDRESS;
 
   const floorText =
-    lang === 'CN' ? `${booking.floor}楼` : `${loc.floorPrefix} ${booking.floor}`;
+    lang === 'KR' ? `${booking.floor}층` : `${loc.floorPrefix} ${booking.floor}`;
   const tablesText =
     booking.tableNumbers.length > 0
       ? `${loc.tablesPrefix} ${booking.tableNumbers.join(', ')}`
@@ -250,7 +250,7 @@ function buildCustomerConfirmationHtml(
     .join('');
 
   return `<!doctype html>
-<html lang="${lang.toLowerCase()}">
+<html lang="${lang === 'KR' ? 'ko' : lang.toLowerCase()}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1.0" />
@@ -414,7 +414,7 @@ export function dispatchBookingNotifications(
       tasks.push(
         (async () => {
           const lang: Language =
-            booking.language === 'EN' || booking.language === 'CN' ? booking.language : 'VN';
+            booking.language === 'EN' || booking.language === 'KR' ? booking.language : 'VN';
           const loc = getLocaleStrings(lang, booking.code);
           const html = buildCustomerConfirmationHtml(
             booking,
@@ -602,24 +602,24 @@ export function dispatchCancellationNotifications(
       [content?.settings?.hotline1, content?.settings?.hotline2].filter(Boolean).join(' / ') ||
       DEFAULT_HOTLINE;
     const lang: Language =
-      booking.language === 'EN' || booking.language === 'CN' ? booking.language : 'VN';
+      booking.language === 'EN' || booking.language === 'KR' ? booking.language : 'VN';
 
     const subjectByLang: Record<Language, string> = {
       VN: `Halmaek – Xác nhận hủy đặt bàn #${booking.code}`,
       EN: `Halmaek – Table booking cancelled #${booking.code}`,
-      CN: `Halmaek – 订座取消确认 #${booking.code}`,
+      KR: `Halmaek – 예약 취소 확인 #${booking.code}`,
     };
 
     const headingByLang: Record<Language, string> = {
       VN: 'ĐẶT BÀN ĐÃ ĐƯỢC HỦY',
       EN: 'RESERVATION CANCELLED',
-      CN: '预订已取消',
+      KR: '예약이 취소되었습니다',
     };
 
     const descByLang: Record<Language, string> = {
       VN: `Đơn đặt bàn #${booking.code} (Tầng ${booking.floor}, lúc ${booking.time} ngày ${booking.date}) của quý khách đã được hủy thành công. Rất mong được đón tiếp quý khách vào dịp khác!`,
       EN: `Your reservation #${booking.code} (Floor ${booking.floor}, at ${booking.time} on ${booking.date}) has been cancelled. We look forward to welcoming you soon!`,
-      CN: `您的预订 #${booking.code}（${booking.floor}楼，${booking.date} ${booking.time}）已成功取消。期待下次光临！`,
+      KR: `예약 #${booking.code}(${booking.floor}층, ${booking.date} ${booking.time})이(가) 정상적으로 취소되었습니다. 다음에 또 뵙겠습니다!`,
     };
 
     // 1. Customer email on cancellation

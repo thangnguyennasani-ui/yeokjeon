@@ -78,8 +78,8 @@ export const BookingProcessSection: React.FC<BookingProcessSectionProps> = ({
   const emailSubject =
     language === 'EN'
       ? 'Halmaek - Request to change / cancel booking'
-      : language === 'CN'
-      ? 'Halmaek - 更改 / 取消预订申请'
+      : language === 'KR'
+      ? 'Halmaek - 예약 변경 / 취소 요청'
       : 'Halmaek - Yêu cầu đổi / hủy đặt bàn';
   const mailtoHref = `mailto:${cancelEmail}?subject=${encodeURIComponent(emailSubject)}`;
 
@@ -169,13 +169,13 @@ export const BookingProcessSection: React.FC<BookingProcessSectionProps> = ({
   };
 
   const getStatusLabel = (status: BookingStatus): string => {
-    const map: Record<BookingStatus, Record<'VN' | 'EN' | 'CN', string>> = {
-      new: { VN: 'Chờ xác nhận', EN: 'Pending', CN: '待确认' },
-      confirmed: { VN: 'Đã xác nhận', EN: 'Confirmed', CN: '已确认' },
-      arrived: { VN: 'Đã đến', EN: 'Arrived', CN: '已到店' },
-      seated: { VN: 'Đang phục vụ', EN: 'Seated', CN: '已入座' },
-      done: { VN: 'Hoàn thành', EN: 'Completed', CN: '已完成' },
-      cancelled: { VN: modalCopy.cancelledBadge, EN: modalCopy.cancelledBadge, CN: modalCopy.cancelledBadge },
+    const map: Record<BookingStatus, Record<'VN' | 'EN' | 'KR', string>> = {
+      new: { VN: 'Chờ xác nhận', EN: 'Pending', KR: '확인 대기' },
+      confirmed: { VN: 'Đã xác nhận', EN: 'Confirmed', KR: '확정됨' },
+      arrived: { VN: 'Đã đến', EN: 'Arrived', KR: '방문 완료' },
+      seated: { VN: 'Đang phục vụ', EN: 'Seated', KR: '착석 완료' },
+      done: { VN: 'Hoàn thành', EN: 'Completed', KR: '이용 완료' },
+      cancelled: { VN: modalCopy.cancelledBadge, EN: modalCopy.cancelledBadge, KR: modalCopy.cancelledBadge },
     };
     return map[status]?.[language] || status;
   };

@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Snowflake } from 'lucide-react';
+import { Award, Beer, ChevronDown, Snowflake, Thermometer, User } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
+import { ExperienceVideoPlayer } from '../components/ExperienceVideoPlayer';
 import { useLanguage } from '../context/LanguageContext';
 import { useContent } from '../context/ContentContext';
 import { MEDIA_ASSETS } from '../data/brandData';
 import { ResilientImage } from '../components/ResilientImage';
-import { CtaBanner } from '../components/CtaBanner';
 import { NewsletterBar } from '../components/NewsletterBar';
 import { Footer } from '../components/Footer';
 import { MotionTitle } from '../components/MotionTitle';
@@ -41,6 +42,13 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
   const { content } = useContent();
   const rootRef = useRef<HTMLDivElement>(null);
   const [svgDrawn, setSvgDrawn] = useState(false);
+  const [iceActive, setIceActive] = useState(1);
+  const [faqOpen, setFaqOpen] = useState<number | null>(0);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setIceActive((p) => (p + 1) % 3), 2800);
+    return () => window.clearInterval(id);
+  }, []);
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -246,6 +254,7 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
             <div
               className="count-up-num font-display font-black text-[clamp(2.2rem,4vw,3.4rem)] text-[#E60012] tabular-nums"
               data-target="1982"
+              data-nocomma="true"
             >
               {t.aboutPage.stats.foundedYear}
             </div>
@@ -256,6 +265,7 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
             <div
               className="count-up-num font-display font-black text-[clamp(2.2rem,4vw,3.4rem)] text-white tabular-nums"
               data-target="40"
+              data-nocomma="true"
               data-suffix="+"
             >
               {t.aboutPage.stats.historyYears}
@@ -267,6 +277,7 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
             <div
               className="count-up-num font-display font-black text-[clamp(2.2rem,4vw,3.4rem)] text-[#E60012] tabular-nums"
               data-target="1000"
+              data-nocomma="true"
               data-suffix="+"
             >
               {t.aboutPage.stats.storesCount}
@@ -278,6 +289,7 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
             <div
               className="count-up-num font-display font-black text-[clamp(2.2rem,4vw,3.4rem)] text-white tabular-nums"
               data-target="-2"
+              data-nocomma="true"
               data-suffix="°C"
             >
               {t.aboutPage.stats.beerTemp}
@@ -334,11 +346,11 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
 
       {/* Scroll-Linked Timeline Layout */}
       <section className="py-16 md:py-24 px-4 bg-noise-black border-t border-white/10">
-        <div className="max-w-[900px] mx-auto">
+        <div className="max-w-[760px] mx-auto">
           <MotionTitle
             as="h2"
             className="text-center font-black text-[clamp(1.7rem,3.2vw,2.5rem)] uppercase tracking-tight text-white mb-14"
-            lines={[{ segments: [{ text: t.aboutPage.timelineTitle }] }]}
+            lines={t.aboutPage.timelineTitle.split('\n').map((ln) => ({ segments: [{ text: ln }] }))}
           />
 
           <div className="timeline-container relative pl-8 sm:pl-12 space-y-12">
@@ -358,9 +370,7 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
                 <div
                   key={`${item.year}-${idx}`}
                   className={`timeline-milestone-item relative rounded-[10px] shadow-lg ${
-                    isFinalMilestone
-                      ? 'bg-gradient-to-br from-[#1C0A0D] to-[#141414] border border-[#E60012]/65 p-7 shadow-[0_18px_46px_rgba(230,0,18,0.18)]'
-                      : 'bg-[#151515] border border-white/10 p-6'
+                    'bg-[#151515] border border-white/10 p-6'
                   }`}
                 >
                   {isFinalMilestone ? (
@@ -378,29 +388,17 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
                     />
                   )}
 
-                  {isFinalMilestone ? (
-                    <div className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#E60012] text-white font-display font-black text-xl sm:text-2xl tabular-nums shadow-[0_6px_18px_rgba(230,0,18,0.45)]">
+                                      <div className="font-display font-black text-2xl text-[#E60012] tabular-nums">
                       {item.year}
                     </div>
-                  ) : (
-                    <div className="font-display font-black text-2xl text-[#E60012] tabular-nums">
-                      {item.year}
-                    </div>
-                  )}
 
                   <h3
-                    className={`font-display font-bold text-white ${
-                      isFinalMilestone ? 'text-xl sm:text-[22px] mt-2.5' : 'text-lg mt-1'
-                    }`}
+                    className="font-display font-bold text-white text-lg mt-1"
                   >
                     {item.title}
                   </h3>
                   <p
-                    className={`leading-relaxed mt-2 ${
-                      isFinalMilestone
-                        ? 'text-[14.5px] sm:text-[15.5px] text-white/90'
-                        : 'text-[13.5px] text-[#B8B8B8]'
-                    }`}
+                    className="leading-relaxed mt-2 text-[13.5px] text-[#B8B8B8]"
                   >
                     {renderMilestoneDesc(item.desc, isFinalMilestone)}
                   </p>
@@ -411,47 +409,67 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
         </div>
       </section>
 
-      {/* BIA TUYẾT – KHÁC BIỆT TỪ TỪNG GIỌT (Moved from MenuPage per C3) */}
-      <section className="py-16 md:py-24 bg-[#0A0A0A] border-t border-white/10 overflow-hidden">
-        <div className="max-w-[1200px] mx-auto px-4">
-          <div className="text-center mb-10">
-            <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#E60012] inline-flex items-center gap-1.5">
-              <Snowflake className="w-3.5 h-3.5" />
-              <span>{t.aboutPage.patentEyebrow}</span>
-            </p>
-            <MotionTitle
-              as="h2"
-              className="mt-2 font-black text-[clamp(1.75rem,3.4vw,2.75rem)] uppercase tracking-tight text-white"
-              lines={[{ segments: [{ text: t.aboutPage.patentHeading }] }]}
-            />
-            <p className="mt-1 text-[13px] font-bold uppercase tracking-wider text-[#E60012]">
-              {t.aboutPage.patentSub}
-            </p>
-            <p className="mt-3 text-[13px] sm:text-[14px] text-[#B8B8B8] max-w-[620px] mx-auto leading-relaxed">
-              <RichText text={t.aboutPage.patentDesc} />
-            </p>
+      {/* BIA TUYẾT -2°C, BÙNG NỔ CẢM XÚC (red feature section, as in the design) */}
+      <section className="relative overflow-hidden bg-[#D90012] border-t border-white/10">
+        <span
+          aria-hidden="true"
+          className="ice-watermark pointer-events-none select-none absolute inset-x-0 bottom-[2%] text-center font-display font-black leading-[0.85] whitespace-nowrap text-white/[0.13] text-[clamp(5rem,23vw,21rem)] tracking-tight"
+        >
+          HALMAEK
+        </span>
+
+        <div className="relative z-10 max-w-[1200px] mx-auto px-4 grid grid-cols-1 md:grid-cols-12 items-center gap-8 py-14 md:py-0 md:min-h-[560px]">
+          <div className="md:col-span-4 order-2 md:order-1">
+            <h2 className="font-display font-black uppercase text-white text-[15px] sm:text-[17px] leading-snug max-w-[280px]">
+              {t.aboutPage.patentHeading} {t.aboutPage.patentSub}
+            </h2>
+            <div className="mt-9 relative w-[220px] h-[170px] md:h-[190px]">
+              {[
+                { Icon: Beer, pos: 'left-[62px] top-0' },
+                { Icon: Thermometer, pos: 'left-0 top-[92px]' },
+                { Icon: Snowflake, pos: 'left-[104px] top-[92px]' },
+              ].map(({ Icon, pos }, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onMouseEnter={() => setIceActive(i)}
+                  onFocus={() => setIceActive(i)}
+                  onClick={() => setIceActive(i)}
+                  aria-label={`${i + 1}`}
+                  className={`absolute ${pos} w-[78px] h-[78px] rounded-full border flex items-center justify-center transition-all duration-500 cursor-pointer ${
+                    iceActive === i
+                      ? 'bg-[#141414] border-[#141414] text-white scale-110 shadow-[0_14px_30px_rgba(0,0,0,0.35)]'
+                      : 'bg-white/10 border-white/35 text-white hover:bg-white/20'
+                  }`}
+                >
+                  <Icon className="w-8 h-8" strokeWidth={1.6} />
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="patent-cards-row flex md:grid md:grid-cols-4 gap-4 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-2">
-            {patentFeatures.map((card) => (
-              <div
-                key={card.id}
-                className="patent-reveal-card snap-center shrink-0 w-[260px] md:w-auto relative h-[220px] rounded-[10px] overflow-hidden border border-white/10 bg-[#141414]"
-              >
-                <ResilientImage
-                  src={card.image}
-                  fallbackSrc={MEDIA_ASSETS.signatureMugs}
-                  alt={card.title[language]}
-                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4">
-                  <span className="text-[10px] font-bold text-[#E60012] tracking-widest">
-                    {card.code}. {card.kr}
-                  </span>
-                  <p className="font-display font-black text-[13px] text-white uppercase mt-0.5">
-                    {card.title[language]}
-                  </p>
+          <div className="md:col-span-4 order-1 md:order-2 flex justify-center">
+            <ResilientImage
+              src={content.media.brandIceMug || MEDIA_ASSETS.brandIceMug}
+              fallbackSrc={MEDIA_ASSETS.brandIceMug}
+              alt={content.mediaAlts.brandIceMug || 'Bia Tuyết Halmaek -2°C'}
+              loading="eager"
+              className="animate-float-idle w-auto h-[340px] sm:h-[420px] md:h-[500px] max-w-full object-contain drop-shadow-[0_28px_28px_rgba(0,0,0,0.35)]"
+            />
+          </div>
+
+          <div className="md:col-span-4 order-3 space-y-8 md:pl-6">
+            {[
+              { Icon: ShieldCheck, title: t.aboutPage.iceFeature1Title, desc: t.aboutPage.iceFeature1Desc },
+              { Icon: Award, title: t.aboutPage.iceFeature2Title, desc: t.aboutPage.iceFeature2Desc },
+            ].map(({ Icon, title, desc }, i) => (
+              <div key={i} className="flex items-start gap-4">
+                <span className="shrink-0 w-11 h-11 rounded-full border border-white/45 flex items-center justify-center text-white">
+                  <Icon className="w-5 h-5" strokeWidth={1.6} />
+                </span>
+                <div>
+                  <h3 className="font-display font-black text-[17px] leading-tight text-white whitespace-pre-line">{title}</h3>
+                  <p className="mt-1.5 text-[13px] text-white/90 leading-relaxed max-w-[250px]">{desc}</p>
                 </div>
               </div>
             ))}
@@ -459,7 +477,139 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
         </div>
       </section>
 
-      <CtaBanner onNavigate={onNavigate} onOpenBooking={() => onOpenBooking()} />
+      {/* TRẢI NGHIỆM HALMAEK (video) */}
+      <section className="bg-noise-black py-16 md:py-24 px-4">
+        <div className="max-w-[1000px] mx-auto">
+          <div className="text-center">
+            <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#E60012]">
+              {t.experience.eyebrow}
+            </p>
+            <MotionTitle
+              as="h2"
+              className="mt-2 font-black text-[clamp(2rem,4vw,3.15rem)] uppercase leading-[0.98] tracking-tight"
+              lines={[
+                { segments: [{ text: t.experience.headingDark, className: 'text-white' }] },
+                { segments: [{ text: t.experience.headingWhite, emphasis: true }] },
+              ]}
+            />
+          </div>
+          <ExperienceVideoPlayer
+            video={content.experienceVideo}
+            placeholderLabel={t.experience.videoPlaceholder}
+            language={language}
+          />
+        </div>
+      </section>
+
+      {/* CÂU HỎI THƯỜNG GẶP (chat-style accordion) */}
+      <section className="bg-[#D90012] py-16 md:py-24 px-4">
+        <div className="max-w-[1000px] mx-auto">
+          <MotionTitle
+            as="h2"
+            className="text-center font-black text-[clamp(2rem,4vw,3.2rem)] uppercase leading-[1.02] tracking-tight text-white mb-10"
+            lines={[
+              { segments: [{ text: t.aboutPage.faq.title1 }] },
+              { segments: [{ text: t.aboutPage.faq.title2 }] },
+            ]}
+          />
+          <div className="border-t border-black/25">
+            {t.aboutPage.faq.items.map((item, idx) => {
+              const open = faqOpen === idx;
+              return (
+                <div key={idx} className="border-b border-black/25 py-4">
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => setFaqOpen(open ? null : idx)}
+                    className="w-full flex items-center gap-3 text-left cursor-pointer"
+                  >
+                    <span className="shrink-0 w-10 h-10 rounded-full bg-[#141414] text-white flex items-center justify-center">
+                      <User className="w-5 h-5" />
+                    </span>
+                    <span className="min-w-0 rounded-full bg-[#FFF3E6] text-[#141414] px-5 py-2.5 font-display font-bold text-[14px] sm:text-[15px] leading-snug">
+                      {item.q}
+                    </span>
+                    <span className="ml-auto shrink-0 w-8 h-8 rounded-full bg-[#141414] text-white flex items-center justify-center">
+                      <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
+                    </span>
+                  </button>
+
+                  <div
+                    className={`grid transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      open ? 'grid-rows-[1fr] opacity-100 mt-4' : 'grid-rows-[0fr] opacity-0'
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="flex items-end justify-end gap-3">
+                        <div className="max-w-[640px] rounded-[18px] bg-[#141414] text-white px-5 py-3.5">
+                          <p className="text-[10.5px] font-bold tracking-[0.06em] uppercase text-white/85">
+                            {t.aboutPage.faq.answerLabel}
+                          </p>
+                          <p className="mt-1 text-[14.5px] leading-relaxed">{item.a}</p>
+                        </div>
+                        <ResilientImage
+                          src={content.media.logoFooter || MEDIA_ASSETS.logoFooter}
+                          alt=""
+                          className="hidden sm:block w-[64px] h-[64px] shrink-0 object-cover object-left rounded-full bg-[#FFF3E6]"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* THÀNH TỰU THƯƠNG HIỆU (certificates) */}
+      <section className="bg-[#0A0A0A] py-16 md:py-22 px-4">
+        <div className="max-w-[1000px] mx-auto text-center">
+          <MotionTitle
+            as="h2"
+            className="font-black text-[clamp(1.65rem,3vw,2.4rem)] uppercase tracking-tight"
+            lines={[
+              {
+                segments: [
+                  { text: `${t.achievements.headingWhite} ` },
+                  { text: t.achievements.headingRed, emphasis: true },
+                ],
+              },
+            ]}
+          />
+          <p className="mt-2.5 text-[12.5px] sm:text-[13px] text-[#B8B8B8] max-w-[520px] mx-auto leading-relaxed">
+            {t.achievements.description}
+          </p>
+          <div className="mt-10 flex md:grid md:grid-cols-4 gap-5 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-3 md:pb-0">
+            {content.awards.map((award) => {
+              const titleText = award.title?.[language] || award.label;
+              return (
+                <a
+                  key={award.id}
+                  href={award.image || undefined}
+                  target="_blank"
+                  rel="noreferrer"
+                  data-cursor="view"
+                  className="group snap-center shrink-0 w-[220px] md:w-auto aspect-[3/4] rounded-[8px] overflow-hidden bg-white shadow-[0_14px_34px_rgba(0,0,0,0.45)] hover:-translate-y-1.5 transition-transform duration-300"
+                >
+                  {award.image ? (
+                    <ResilientImage
+                      src={award.image}
+                      alt={titleText}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-[#1B1B1B] text-white font-display font-black text-xl">
+                      {award.year}
+                    </div>
+                  )}
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       <NewsletterBar />
       <Footer onNavigate={onNavigate} onOpenBooking={() => onOpenBooking()} />
     </div>

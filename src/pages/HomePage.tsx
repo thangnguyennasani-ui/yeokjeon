@@ -625,12 +625,12 @@ export const HomePage: React.FC<HomePageProps> = ({
 
           <div className="story-cards-grid mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Card 1: Solid Red MENU HALMAEK card */}
-            <div className="story-card-item bg-[#D90012] rounded-[10px] p-6 flex flex-col justify-between min-h-[340px] lg:h-[370px] shadow-[0_14px_34px_rgba(230,0,18,0.22)]">
+            <div className="story-card-item bg-[#D90012] rounded-[10px] p-6 flex flex-col justify-between min-h-[400px] lg:h-[430px] shadow-[0_14px_34px_rgba(230,0,18,0.22)]">
               <div>
                 <p className="text-[10px] font-bold tracking-[0.18em] uppercase text-white/85">
                   {t.story.menuCardEyebrow}
                 </p>
-                <h3 className="mt-2 font-display font-black text-[28px] xl:text-[31px] leading-[1.04] uppercase text-white whitespace-pre-line">
+                <h3 className="mt-3 font-display font-black text-[clamp(2.6rem,4.4vw,3.55rem)] leading-[0.98] tracking-tight uppercase text-white whitespace-pre-line">
                   <RichText text={t.story.menuCardTitle} emClassName="not-italic text-black" />
                 </h3>
               </div>
@@ -673,7 +673,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 key={i}
                 data-cursor="view"
                 onClick={() => onNavigate('/menu')}
-                className="story-card-item group relative rounded-[10px] overflow-hidden min-h-[340px] lg:h-[370px] bg-[#141414] cursor-pointer"
+                className="story-card-item group relative rounded-[10px] overflow-hidden min-h-[400px] lg:h-[430px] bg-[#141414] cursor-pointer"
               >
                 <ResilientImage
                   src={card.img}
@@ -763,7 +763,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               </div>
             </div>
 
-            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center">
+            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-stretch">
               {/* Left Column */}
               <div className="lg:col-span-5 p-7 sm:p-10 md:p-12">
                 <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-white/85">
@@ -799,30 +799,18 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </div>
               </div>
 
-              {/* Right Column: Live 20°C -> -2°C counter + 3D tilt Frosted Mugs */}
-              <div className="lg:col-span-7 relative px-6 pb-8 pt-2 lg:py-8 lg:pr-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div className="text-center sm:text-left z-10 shrink-0">
-                  <div className="font-display font-black italic text-[clamp(2.4rem,4.4vw,3.6rem)] leading-[0.95] text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.35)]">
-                    <span className="block">
-                      {t.signature.badgeTitle.replace('-2°C', '').trim()}
-                    </span>
-                    <span className="block tabular-nums">{tempDisplay}</span>
-                  </div>
-                  <p className="mt-2 text-[10px] font-bold tracking-[0.14em] uppercase text-white/95 bg-black/25 inline-block px-2.5 py-1 rounded-[3px]">
-                    {t.signature.badgeSub}
-                  </p>
-                </div>
-
-                {/* 3D Tilt Mugs with glare highlight & bubbles */}
+              {/* Right Column: full-bleed media (image / GIF) + live 20°C -> -2°C counter overlay */}
+              <div className="lg:col-span-7 relative self-stretch min-h-[330px] sm:min-h-[380px] lg:min-h-[420px]">
+                {/* Media fills the whole column edge-to-edge (no inner frame). Upload a .gif in /admin for an animated version. */}
                 <div
                   onMouseMove={handleMugMouseMove}
                   onMouseEnter={handleMugMouseEnter}
                   onMouseLeave={handleMugMouseLeave}
-                  className="signature-mugs-parallax relative w-full max-w-[340px] sm:max-w-[360px]"
+                  className="signature-mugs-parallax absolute inset-0 overflow-hidden"
                 >
                   <div
                     ref={mugTiltRef}
-                    className="animate-float-idle relative rounded-[12px] overflow-hidden shadow-[0_18px_40px_rgba(0,0,0,0.45)] border border-[#CDE8FF]/30 transition-transform duration-200 ease-out"
+                    className="animate-float-idle absolute inset-[-3%] transition-transform duration-200 ease-out"
                   >
                     <ResilientImage
                       src={content.media.signatureMugs || MEDIA_ASSETS.signatureMugs}
@@ -831,13 +819,28 @@ export const HomePage: React.FC<HomePageProps> = ({
                         content.mediaAlts.signatureMugs ||
                         'Hai ly Bia Tuyết -2°C Halmaek với bọt đá mịn'
                       }
-                      className="w-full aspect-[4/3] object-cover"
+                      loading="eager"
+                      className="w-full h-full object-cover object-[70%_center]"
                     />
                     <div
                       ref={mugGlareRef}
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200"
                     />
+                  </div>
+                </div>
+
+                <div className="relative z-10 h-full flex items-end sm:items-center p-6 pb-7 lg:pl-8">
+                  <div className="text-left shrink-0">
+                    <div className="font-display font-black italic text-[clamp(2.4rem,4.4vw,3.6rem)] leading-[0.95] text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.35)]">
+                      <span className="block">
+                        {t.signature.badgeTitle.replace('-2°C', '').trim()}
+                      </span>
+                      <span className="block tabular-nums">{tempDisplay}</span>
+                    </div>
+                    <p className="mt-2 text-[10px] font-bold tracking-[0.14em] uppercase text-white/95 bg-black/25 inline-block px-2.5 py-1 rounded-[3px]">
+                      {t.signature.badgeSub}
+                    </p>
                   </div>
                 </div>
               </div>

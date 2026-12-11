@@ -52,7 +52,7 @@ export const TriLangField: React.FC<{
   const langs: { code: Language; name: string }[] = [
     { code: 'VN', name: 'Tiếng Việt (VN)' },
     { code: 'EN', name: 'English (EN)' },
-    { code: 'CN', name: '简体中文 (CN)' },
+    { code: 'KR', name: '한국어 (KR)' },
   ];
 
   return (

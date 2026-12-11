@@ -67,7 +67,7 @@ export const Header: React.FC<HeaderProps> = ({ onNavigate, onOpenBooking, curre
   const languages: { code: Language; label: string }[] = [
     { code: 'VN', label: 'VN · Tiếng Việt' },
     { code: 'EN', label: 'EN · English' },
-    { code: 'CN', label: 'CN · 简体中文' },
+    { code: 'KR', label: 'KR · 한국어' },
   ];
 
   const navItems = [

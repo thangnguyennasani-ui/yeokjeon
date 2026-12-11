@@ -1,4 +1,5 @@
 import { Language, TRANSLATIONS, TranslationSchema } from '../i18n/translations.js';
+import { CN_TO_KR } from './cnToKr.js';
 import {
   BRAND_AWARDS,
   DishItem,
@@ -169,6 +170,7 @@ export interface SiteContent {
     popupImage: string;
     brandHeroImage: string;
     brandPhilosophyImage: string;
+    brandIceMug: string;
   };
   mediaAlts: Record<string, string>;
   i18n: Record<Language, TranslationSchema>;
@@ -277,14 +279,14 @@ export function createDefaultBookingConfig(): BookingConfig {
     floors: [
       {
         id: 1,
-        label: { VN: 'Tầng 1', EN: '1st floor', CN: '一楼' },
+        label: { VN: 'Tầng 1', EN: '1st floor', KR: '1층' },
         image: '/assets/floorplans/floor1.png',
         aspectRatio: '1984 / 1252',
         tables: floor1Tables,
       },
       {
         id: 2,
-        label: { VN: 'Tầng 2', EN: '2nd floor', CN: '二楼' },
+        label: { VN: 'Tầng 2', EN: '2nd floor', KR: '2층' },
         image: '/assets/floorplans/floor2.png',
         aspectRatio: '2300 / 1408',
         tables: floor2Tables,
@@ -293,12 +295,12 @@ export function createDefaultBookingConfig(): BookingConfig {
     successMessage: {
       VN: 'Halmaek đã gửi email xác nhận và sẽ gọi lại trước giờ đến 3 tiếng để setup bàn chu đáo.',
       EN: 'Halmaek has sent a confirmation email and will call 3 hours before arrival to prepare your table.',
-      CN: 'Halmaek 已发送订座确认邮件，并将在到店前 3 小时联系您确认并布置餐桌。',
+      KR: 'Halmaek에서 예약 확인 이메일을 발송했으며, 방문 3시간 전에 연락드려 좌석 세팅을 확인해 드립니다.',
     },
     disabledMessage: {
       VN: 'Vui lòng gọi hotline 0985 898 965 / 0969 559 951 để được giữ bàn trực tiếp.',
       EN: 'Please call hotline 0985 898 965 / 0969 559 951 to reserve a table.',
-      CN: '请致电热线 0985 898 965 / 0969 559 951 联系门店订座。',
+      KR: '예약은 핫라인 0985 898 965 / 0969 559 951 로 전화해 주세요.',
     },
     emailTemplates: {
       VN: {
@@ -313,11 +315,11 @@ export function createDefaultBookingConfig(): BookingConfig {
         cancelNote: 'Free change or cancellation at least 3 hours before arrival via hotline 0985 898 965 / 0969 559 951 or email admin@yeokjeonvn.com.',
         footerNote: 'Your table is held for 15 minutes after the booked time. See you soon for -2°C Ice Beer!',
       },
-      CN: {
-        greeting: '您好 {name}，感谢预订 Yeokjeon Halmaek 外婆的冰啤酒！',
-        intro: '系统已记录您的订座信息。到店时请向工作人员出示以下订座码。',
-        cancelNote: '到店前至少 3 小时可免费取消或更改，请致电 0985 898 965 / 0969 559 951 或发送邮件至 admin@yeokjeonvn.com。',
-        footerNote: '桌位自预订时间起保留 15 分钟。期待与您共饮 -2°C 雪花冰啤！',
+      KR: {
+        greeting: '{name} 님, 역전할머니맥주(Yeokjeon Halmaek)를 예약해 주셔서 감사합니다!',
+        intro: '예약 정보가 접수되었습니다. 방문 시 아래 예약 코드를 직원에게 보여 주세요.',
+        cancelNote: '방문 3시간 전까지는 무료로 취소·변경할 수 있습니다. 0985 898 965 / 0969 559 951 로 전화하시거나 admin@yeokjeonvn.com 으로 메일을 보내 주세요.',
+        footerNote: '좌석은 예약 시간부터 15분간 유지됩니다. -2°C 눈꽃 맥주와 함께 즐거운 시간 보내세요!',
       },
     },
     notifications: {
@@ -397,7 +399,7 @@ export function createDefaultContent(): SiteContent {
       title: {
         VN: 'Ủ LẠNH -2°C TRONG 48 GIỜ',
         EN: '-2°C 48H SUB-ZERO AGING',
-        CN: '-2°C 48小时低温熟成',
+        KR: '-2°C 48시간 저온 숙성',
       },
       image: MEDIA_ASSETS.signatureMugs,
     },
@@ -408,7 +410,7 @@ export function createDefaultContent(): SiteContent {
       title: {
         VN: 'LY THỦY TINH CẤP ĐÔNG SÂU',
         EN: 'DEEP-FROSTED CRYSTAL MUG',
-        CN: '急冻厚壁玻璃酒杯',
+        KR: '급속 냉동 두툼한 유리잔',
       },
       image: MEDIA_ASSETS.heroBg,
     },
@@ -419,7 +421,7 @@ export function createDefaultContent(): SiteContent {
       title: {
         VN: 'TINH THỂ BỌT TUYẾT ĐỘC QUYỀN',
         EN: 'MICRO-CRYSTAL SNOW FOAM',
-        CN: '专利微晶雪花泡沫',
+        KR: '특허 미세 결정 눈꽃 거품',
       },
       image: MEDIA_ASSETS.spicyNoodles,
     },
@@ -430,14 +432,14 @@ export function createDefaultContent(): SiteContent {
       title: {
         VN: '60% MÓN HÀN · 40% MÓN VIỆT',
         EN: '60% KR · 40% VN ANJU PAIRING',
-        CN: '60% 韩式 · 40% 越式绝配',
+        KR: '한식 60% · 베트남식 40%의 완벽한 조화',
       },
       image: MEDIA_ASSETS.crispyChicken,
     },
   ];
 
   return {
-    layoutVersion: 4,
+    layoutVersion: 5,
     media: {
       logo: MEDIA_ASSETS.logo,
       logoFooter: MEDIA_ASSETS.logoFooter,
@@ -451,6 +453,7 @@ export function createDefaultContent(): SiteContent {
       popupImage: MEDIA_ASSETS.signatureMugs,
       brandHeroImage: MEDIA_ASSETS.heroBg,
       brandPhilosophyImage: MEDIA_ASSETS.pubInterior,
+      brandIceMug: MEDIA_ASSETS.brandIceMug,
     },
     mediaAlts: {
       logo: 'Yeokjeon Halmaek Bia Bà Ngoại Logo',
@@ -464,6 +467,7 @@ export function createDefaultContent(): SiteContent {
       popupImage: 'Bia Tuyết Halmaek -2°C',
       brandHeroImage: 'Yeokjeon Halmaek 1982 Heritage',
       brandPhilosophyImage: 'Không gian ấm cúng Halmaek',
+      brandIceMug: 'Ly Bia Tuyết Halmaek -2°C',
     },
     i18n: structuredClone(TRANSLATIONS),
     dishes: MENU_DISHES.map((d) => ({ ...structuredClone(d), hidden: false })),
@@ -485,17 +489,17 @@ export function createDefaultContent(): SiteContent {
         author: {
           VN: TRANSLATIONS.VN.testimonials.authorName,
           EN: TRANSLATIONS.EN.testimonials.authorName,
-          CN: TRANSLATIONS.CN.testimonials.authorName,
+          KR: TRANSLATIONS.KR.testimonials.authorName,
         },
         role: {
           VN: TRANSLATIONS.VN.testimonials.authorRole,
           EN: TRANSLATIONS.EN.testimonials.authorRole,
-          CN: TRANSLATIONS.CN.testimonials.authorRole,
+          KR: TRANSLATIONS.KR.testimonials.authorRole,
         },
         quote: {
           VN: TRANSLATIONS.VN.testimonials.quotes[0],
           EN: TRANSLATIONS.EN.testimonials.quotes[0],
-          CN: TRANSLATIONS.CN.testimonials.quotes[0],
+          KR: TRANSLATIONS.KR.testimonials.quotes[0],
         },
       },
       {
@@ -504,17 +508,17 @@ export function createDefaultContent(): SiteContent {
         author: {
           VN: TRANSLATIONS.VN.testimonials.authorName,
           EN: TRANSLATIONS.EN.testimonials.authorName,
-          CN: TRANSLATIONS.CN.testimonials.authorName,
+          KR: TRANSLATIONS.KR.testimonials.authorName,
         },
         role: {
           VN: TRANSLATIONS.VN.testimonials.authorRole,
           EN: TRANSLATIONS.EN.testimonials.authorRole,
-          CN: TRANSLATIONS.CN.testimonials.authorRole,
+          KR: TRANSLATIONS.KR.testimonials.authorRole,
         },
         quote: {
           VN: TRANSLATIONS.VN.testimonials.quotes[1],
           EN: TRANSLATIONS.EN.testimonials.quotes[1],
-          CN: TRANSLATIONS.CN.testimonials.quotes[1],
+          KR: TRANSLATIONS.KR.testimonials.quotes[1],
         },
       },
     ],
@@ -524,7 +528,7 @@ export function createDefaultContent(): SiteContent {
       caption: {
         VN: '',
         EN: '',
-        CN: '',
+        KR: '',
       },
     },
     menuConfig: {
@@ -588,14 +592,14 @@ export function createDefaultContent(): SiteContent {
             'From a small kitchen outside Iksan Station to over 1,000 Korean beer pubs worldwide.',
           ogImage: MEDIA_ASSETS.heroBg,
         },
-        CN: {
-          homeTitle: 'Halmaek 外婆的冰啤酒 – 韩国啤酒酒馆',
+        KR: {
+          homeTitle: 'Halmaek 할머니 맥주 – 한국 맥주 주점',
           homeDesc:
-            '源自 1982 年韩国益山的 Yeokjeon Halmaek，匠心呈献 -2°C 雪花冰啤与地道韩式下酒菜。',
-          menuTitle: 'Halmaek 精选菜单 – 啤酒聚会佳肴与 -2°C 雪花冰啤',
-          menuDesc: '探索 60% 韩式与 40% 越式人气美味，搭配招牌 -2°C 雪花冰啤。',
-          brandTitle: 'Halmaek 品牌故事 – 1982 年传承至今',
-          brandDesc: '从益山火车站前小厨到全球千余家门店的四十年韩式欢聚传奇。',
+            '1982년 한국 익산에서 시작된 역전할머니맥주(Yeokjeon Halmaek)가 -2°C 눈꽃 맥주와 정통 한식 안주를 정성껏 선보입니다.',
+          menuTitle: 'Halmaek 추천 메뉴 – 맥주 파티 안주와 -2°C 눈꽃 맥주',
+          menuDesc: '한식 60%, 베트남식 40%의 인기 메뉴를 시그니처 -2°C 눈꽃 맥주와 함께 즐겨 보세요.',
+          brandTitle: 'Halmaek 브랜드 스토리 – 1982년부터 이어온 이야기',
+          brandDesc: '익산역 앞 작은 주방에서 전 세계 1,000여 개 매장으로, 40년간 이어진 한국식 모임 문화의 이야기입니다.',
           ogImage: MEDIA_ASSETS.heroBg,
         },
       },
@@ -759,6 +763,11 @@ function mergeLangWithMigration(
       rawAboutPage?.patentHeading || rawMenuPage?.patentHeading || defLang.aboutPage.patentHeading,
     patentSub: rawAboutPage?.patentSub || rawMenuPage?.patentSub || defLang.aboutPage.patentSub,
     patentDesc: rawAboutPage?.patentDesc || rawMenuPage?.patentDesc || defLang.aboutPage.patentDesc,
+    iceFeature1Title: rawAboutPage?.iceFeature1Title ?? defLang.aboutPage.iceFeature1Title,
+    iceFeature1Desc: rawAboutPage?.iceFeature1Desc ?? defLang.aboutPage.iceFeature1Desc,
+    iceFeature2Title: rawAboutPage?.iceFeature2Title ?? defLang.aboutPage.iceFeature2Title,
+    iceFeature2Desc: rawAboutPage?.iceFeature2Desc ?? defLang.aboutPage.iceFeature2Desc,
+    faq: rawAboutPage?.faq?.items?.length ? rawAboutPage.faq : defLang.aboutPage.faq,
   };
 
   const merged: TranslationSchema = {
@@ -796,6 +805,55 @@ function mergeLangWithMigration(
   return merged;
 }
 
+const HAN_RE = /[\u4e00-\u9fff]/;
+
+function translateLegacyDeep(node: unknown): unknown {
+  if (typeof node === 'string') return CN_TO_KR[node] ?? node;
+  if (Array.isArray(node)) return node.map(translateLegacyDeep);
+  if (node && typeof node === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(node as Record<string, unknown>)) out[k] = translateLegacyDeep(v);
+    return out;
+  }
+  return node;
+}
+
+/** Rename every legacy "CN" language key to "KR" (translating known Chinese defaults to Korean). */
+function migrateLegacyChinese(node: unknown): unknown {
+  if (Array.isArray(node)) return node.map(migrateLegacyChinese);
+  if (node && typeof node === 'object') {
+    const src = node as Record<string, unknown>;
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(src)) {
+      if (k === 'CN') {
+        if (!('KR' in src)) out.KR = translateLegacyDeep(migrateLegacyChinese(v));
+      } else {
+        out[k] = migrateLegacyChinese(v);
+      }
+    }
+    return out;
+  }
+  return node;
+}
+
+/** Any Korean slot that still holds Chinese text falls back to the Korean default at the same path. */
+function replaceHanWithDefaults(value: unknown, def: unknown): unknown {
+  if (typeof value === 'string') {
+    return HAN_RE.test(value) && typeof def === 'string' && !HAN_RE.test(def) ? def : value;
+  }
+  if (Array.isArray(value)) {
+    return value.map((v, i) => replaceHanWithDefaults(v, Array.isArray(def) ? def[i] : undefined));
+  }
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      out[k] = replaceHanWithDefaults(v, def && typeof def === 'object' ? (def as Record<string, unknown>)[k] : undefined);
+    }
+    return out;
+  }
+  return value;
+}
+
 export function mergeAndMigrateSiteContent(
   partial: Partial<SiteContent> | null | undefined
 ): { content: SiteContent; migrated: boolean } {
@@ -804,12 +862,13 @@ export function mergeAndMigrateSiteContent(
     return { content: defaults, migrated: false };
   }
 
-  const clean = structuredClone(partial) as Partial<SiteContent> & { _sync?: unknown };
+  const clean = migrateLegacyChinese(structuredClone(partial)) as Partial<SiteContent> & { _sync?: unknown };
   delete clean._sync;
 
   const currentLayoutVer = clean.layoutVersion ?? 2;
   const needsV3Migration = currentLayoutVer < 3;
   const needsV4Migration = currentLayoutVer < 4;
+  const needsV5Migration = currentLayoutVer < 5;
 
   const bookingMigration = migrateBookingLayout(
     {
@@ -843,9 +902,9 @@ export function mergeAndMigrateSiteContent(
           ...defaults.booking.emailTemplates.EN,
           ...(clean.booking?.emailTemplates?.EN || {}),
         },
-        CN: {
-          ...defaults.booking.emailTemplates.CN,
-          ...(clean.booking?.emailTemplates?.CN || {}),
+        KR: {
+          ...defaults.booking.emailTemplates.KR,
+          ...(clean.booking?.emailTemplates?.KR || {}),
         },
       },
       notifications: {
@@ -864,8 +923,8 @@ export function mergeAndMigrateSiteContent(
           return {
             ...award,
             image: hasImage ? award.image : defAward?.image || `/assets/certificates/cert-${(idx % 4) + 1}.jpg`,
-            title: award.title || defAward?.title || { VN: award.label, EN: award.label, CN: award.label },
-            caption: award.caption || defAward?.caption || { VN: award.sub, EN: award.sub, CN: award.sub },
+            title: award.title || defAward?.title || { VN: award.label, EN: award.label, KR: award.label },
+            caption: award.caption || defAward?.caption || { VN: award.sub, EN: award.sub, KR: award.sub },
           };
         })
       : defaults.awards;
@@ -887,12 +946,12 @@ export function mergeAndMigrateSiteContent(
   const nextSeo = {
     VN: { ...defaults.settings.seo.VN, ...(clean.settings?.seo?.VN || {}) },
     EN: { ...defaults.settings.seo.EN, ...(clean.settings?.seo?.EN || {}) },
-    CN: { ...defaults.settings.seo.CN, ...(clean.settings?.seo?.CN || {}) },
+    KR: { ...defaults.settings.seo.KR, ...(clean.settings?.seo?.KR || {}) },
   };
   if (needsV3Migration) {
     if (/Yeokjeon Halmaek/i.test(nextSeo.VN.brandTitle)) nextSeo.VN.brandTitle = defaults.settings.seo.VN.brandTitle;
     if (/Yeokjeon Halmaek/i.test(nextSeo.EN.brandTitle)) nextSeo.EN.brandTitle = defaults.settings.seo.EN.brandTitle;
-    if (/Yeokjeon Halmaek/i.test(nextSeo.CN.brandTitle)) nextSeo.CN.brandTitle = defaults.settings.seo.CN.brandTitle;
+    if (/Yeokjeon Halmaek/i.test(nextSeo.KR.brandTitle)) nextSeo.KR.brandTitle = defaults.settings.seo.KR.brandTitle;
     if (/bữa bia/i.test(nextSeo.VN.menuTitle)) nextSeo.VN.menuTitle = defaults.settings.seo.VN.menuTitle;
   }
 
@@ -906,20 +965,20 @@ export function mergeAndMigrateSiteContent(
     caption: {
       VN: clean.experienceVideo?.caption?.VN ?? defaults.experienceVideo.caption.VN,
       EN: clean.experienceVideo?.caption?.EN ?? defaults.experienceVideo.caption.EN,
-      CN: clean.experienceVideo?.caption?.CN ?? defaults.experienceVideo.caption.CN,
+      KR: clean.experienceVideo?.caption?.KR ?? defaults.experienceVideo.caption.KR,
     },
   };
 
   const merged: SiteContent = {
     ...defaults,
     ...clean,
-    layoutVersion: 4,
+    layoutVersion: 5,
     media: nextMedia,
     mediaAlts: { ...defaults.mediaAlts, ...(clean.mediaAlts || {}) },
     i18n: {
       VN: mergeLangWithMigration('VN', defaults.i18n.VN, clean.i18n?.VN, needsV3Migration),
       EN: mergeLangWithMigration('EN', defaults.i18n.EN, clean.i18n?.EN, needsV3Migration),
-      CN: mergeLangWithMigration('CN', defaults.i18n.CN, clean.i18n?.CN, needsV3Migration),
+      KR: mergeLangWithMigration('KR', defaults.i18n.KR, clean.i18n?.KR, needsV3Migration),
     },
     awards: migratedAwards,
     experienceVideo: nextExperienceVideo,
@@ -939,9 +998,11 @@ export function mergeAndMigrateSiteContent(
     },
   };
 
+  merged.i18n.KR = replaceHanWithDefaults(merged.i18n.KR, defaults.i18n.KR) as TranslationSchema;
+
   // ---- v4 migration (Dec 2026 revision): refresh texts/logos changed by the client, once ----
   if (needsV4Migration) {
-    (['VN', 'EN', 'CN'] as Language[]).forEach((lg) => {
+    (['VN', 'EN', 'KR'] as Language[]).forEach((lg) => {
       const d = defaults.i18n[lg];
       const m = merged.i18n[lg];
       m.nav.media = d.nav.media;
@@ -963,9 +1024,32 @@ export function mergeAndMigrateSiteContent(
     merged.mediaAlts.logoFooter = defaults.mediaAlts.logoFooter;
   }
 
+  // ---- v5 migration: KR language, title line breaks, full-bleed signature image, brand page redesign ----
+  if (needsV5Migration) {
+    (['VN', 'EN', 'KR'] as Language[]).forEach((lg) => {
+      const d = defaults.i18n[lg];
+      const m = merged.i18n[lg];
+      m.aboutPage.timelineTitle = d.aboutPage.timelineTitle;
+      m.signature.headingTop = d.signature.headingTop;
+      m.story.menuCardTitle = d.story.menuCardTitle;
+      m.aboutPage.iceFeature1Title = d.aboutPage.iceFeature1Title;
+      m.aboutPage.iceFeature1Desc = d.aboutPage.iceFeature1Desc;
+      m.aboutPage.iceFeature2Title = d.aboutPage.iceFeature2Title;
+      m.aboutPage.iceFeature2Desc = d.aboutPage.iceFeature2Desc;
+    });
+    // the old default (transparent cut-out inside a framed box) -> new full-bleed banner image
+    if (
+      !merged.media.signatureMugs ||
+      merged.media.signatureMugs.includes('signature_ice_beer_mugs_1796719674329')
+    ) {
+      merged.media.signatureMugs = defaults.media.signatureMugs;
+    }
+  }
+
   return {
     content: merged,
-    migrated: needsV3Migration || needsV4Migration || bookingMigration.migrated,
+    migrated:
+      needsV3Migration || needsV4Migration || needsV5Migration || bookingMigration.migrated,
   };
 }
 

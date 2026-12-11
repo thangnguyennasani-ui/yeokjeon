@@ -556,7 +556,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({
                 onClick={() => setVisibleLimit((prev) => prev + 12)}
                 className="border border-white/25 hover:border-[#E60012] hover:bg-[#E60012] text-white font-display font-bold text-xs uppercase px-7 py-3 rounded-[5px] transition-colors cursor-pointer"
               >
-                {language === 'VN' ? 'Xem thêm món' : language === 'CN' ? '查看更多菜品' : 'Load more dishes'}
+                {language === 'VN' ? 'Xem thêm món' : language === 'KR' ? '더 많은 메뉴 보기' : 'Load more dishes'}
               </button>
             </div>
           )}

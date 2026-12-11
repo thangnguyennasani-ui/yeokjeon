@@ -98,17 +98,29 @@ export const MotionTitle: React.FC<MotionTitleProps> = ({
           className={`motion-title-line block overflow-hidden ${line.className || ''}`}
         >
           {line.segments.map((seg, sIdx) => {
-            const chars = Array.from(seg.text);
-            const content = chars.map((ch, cIdx) => {
-              const idx = charCounter++;
-              const delay = Math.min(idx * stepMs, 1000);
+            // Split into words + whitespace: each word is an unbreakable inline-block (so a word is never
+            // cut in the middle on small screens) while the spaces between words remain real, wrappable spaces.
+            const tokens = seg.text.split(/(\s+)/).filter((tk) => tk !== '');
+            const content = tokens.map((tk, tIdx) => {
+              if (/^\s+$/.test(tk)) {
+                charCounter += Array.from(tk).length;
+                return ' ';
+              }
               return (
-                <span
-                  key={cIdx}
-                  className="motion-title-char"
-                  style={{ transitionDelay: `${delay}ms` }}
-                >
-                  {ch === ' ' ? '\u00A0' : ch}
+                <span key={tIdx} className="motion-title-word">
+                  {Array.from(tk).map((ch, cIdx) => {
+                    const idx = charCounter++;
+                    const delay = Math.min(idx * stepMs, 1000);
+                    return (
+                      <span
+                        key={cIdx}
+                        className="motion-title-char"
+                        style={{ transitionDelay: `${delay}ms` }}
+                      >
+                        {ch}
+                      </span>
+                    );
+                  })}
                 </span>
               );
             });
@@ -117,7 +129,7 @@ export const MotionTitle: React.FC<MotionTitleProps> = ({
               return (
                 <em
                   key={sIdx}
-                  className={`relative inline-block ${emClassName} ${seg.className || ''}`}
+                  className={`relative ${emClassName} ${seg.className || ''}`}
                 >
                   {content}
                 </em>

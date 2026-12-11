@@ -46,7 +46,7 @@ export const AdminBrandTab: React.FC<TabProps> = ({
   const getAboutTri = (field: AboutTextField): Record<Language, string> => ({
     VN: draft.i18n.VN.aboutPage[field],
     EN: draft.i18n.EN.aboutPage[field],
-    CN: draft.i18n.CN.aboutPage[field],
+    KR: draft.i18n.KR.aboutPage[field],
   });
 
   const patentFeatures =
@@ -62,7 +62,7 @@ export const AdminBrandTab: React.FC<TabProps> = ({
   ) => {
     updateDraft((prev) => {
       const nextI18n = { ...prev.i18n };
-      const langs: Language[] = lang === 'ALL' ? ['VN', 'EN', 'CN'] : [lang];
+      const langs: Language[] = lang === 'ALL' ? ['VN', 'EN', 'KR'] : [lang];
       for (const l of langs) {
         const list = [...nextI18n[l].aboutPage.milestones];
         list[idx] = { ...list[idx], [field]: val };
@@ -95,9 +95,9 @@ export const AdminBrandTab: React.FC<TabProps> = ({
             ...prev.i18n.EN,
             aboutPage: { ...prev.i18n.EN.aboutPage, milestones: swap(prev.i18n.EN.aboutPage.milestones) },
           },
-          CN: {
-            ...prev.i18n.CN,
-            aboutPage: { ...prev.i18n.CN.aboutPage, milestones: swap(prev.i18n.CN.aboutPage.milestones) },
+          KR: {
+            ...prev.i18n.KR,
+            aboutPage: { ...prev.i18n.KR.aboutPage, milestones: swap(prev.i18n.KR.aboutPage.milestones) },
           },
         },
       };
@@ -157,6 +157,20 @@ export const AdminBrandTab: React.FC<TabProps> = ({
               ...prev,
               mediaAlts: { ...prev.mediaAlts, brandPhilosophyImage: a },
             }))
+          }
+          onNotify={onNotify}
+          serverStorageWritable={serverStorageWritable}
+        />
+        <ImageSlot
+          label="Ảnh ly bia ở giữa mục Bia Tuyết (PNG nền trong suốt, nên dùng ảnh 1 ly đang rót)"
+          url={draft.media.brandIceMug}
+          alt={draft.mediaAlts.brandIceMug}
+          defaultUrl={MEDIA_ASSETS.brandIceMug}
+          onChangeUrl={(u) =>
+            updateDraft((prev) => ({ ...prev, media: { ...prev.media, brandIceMug: u } }))
+          }
+          onChangeAlt={(a) =>
+            updateDraft((prev) => ({ ...prev, mediaAlts: { ...prev.mediaAlts, brandIceMug: a } }))
           }
           onNotify={onNotify}
           serverStorageWritable={serverStorageWritable}
@@ -224,11 +238,11 @@ export const AdminBrandTab: React.FC<TabProps> = ({
                                 ),
                               },
                             },
-                            CN: {
-                              ...prev.i18n.CN,
+                            KR: {
+                              ...prev.i18n.KR,
                               aboutPage: {
-                                ...prev.i18n.CN.aboutPage,
-                                milestones: prev.i18n.CN.aboutPage.milestones.filter(
+                                ...prev.i18n.KR.aboutPage,
+                                milestones: prev.i18n.KR.aboutPage.milestones.filter(
                                   (_, i) => i !== idx
                                 ),
                               },
@@ -259,7 +273,7 @@ export const AdminBrandTab: React.FC<TabProps> = ({
                 values={{
                   VN: draft.i18n.VN.aboutPage.milestones[idx]?.title || '',
                   EN: draft.i18n.EN.aboutPage.milestones[idx]?.title || '',
-                  CN: draft.i18n.CN.aboutPage.milestones[idx]?.title || '',
+                  KR: draft.i18n.KR.aboutPage.milestones[idx]?.title || '',
                 }}
                 onChange={(l, v) => updateMilestone(idx, 'title', l, v)}
               />
@@ -269,7 +283,7 @@ export const AdminBrandTab: React.FC<TabProps> = ({
                 values={{
                   VN: draft.i18n.VN.aboutPage.milestones[idx]?.desc || '',
                   EN: draft.i18n.EN.aboutPage.milestones[idx]?.desc || '',
-                  CN: draft.i18n.CN.aboutPage.milestones[idx]?.desc || '',
+                  KR: draft.i18n.KR.aboutPage.milestones[idx]?.desc || '',
                 }}
                 onChange={(l, v) => updateMilestone(idx, 'desc', l, v)}
               />
@@ -301,13 +315,13 @@ export const AdminBrandTab: React.FC<TabProps> = ({
                       ],
                     },
                   },
-                  CN: {
-                    ...prev.i18n.CN,
+                  KR: {
+                    ...prev.i18n.KR,
                     aboutPage: {
-                      ...prev.i18n.CN.aboutPage,
+                      ...prev.i18n.KR.aboutPage,
                       milestones: [
-                        ...prev.i18n.CN.aboutPage.milestones,
-                        { year: '2026', title: '新里程碑', desc: '里程碑介绍。' },
+                        ...prev.i18n.KR.aboutPage.milestones,
+                        { year: '2026', title: '새 이정표', desc: '이정표 설명입니다.' },
                       ],
                     },
                   },
@@ -496,7 +510,7 @@ export const AdminSettingsTab: React.FC<TabProps> = ({
           values={{
             VN: draft.i18n.VN.footer.addressValue,
             EN: draft.i18n.EN.footer.addressValue,
-            CN: draft.i18n.CN.footer.addressValue,
+            KR: draft.i18n.KR.footer.addressValue,
           }}
           onChange={(l, v) =>
             updateDraft((prev) => ({
@@ -574,7 +588,7 @@ export const AdminSettingsTab: React.FC<TabProps> = ({
           values={{
             VN: draft.i18n.VN.footer.copyright,
             EN: draft.i18n.EN.footer.copyright,
-            CN: draft.i18n.CN.footer.copyright,
+            KR: draft.i18n.KR.footer.copyright,
           }}
           onChange={(l, v) =>
             updateDraft((prev) => ({
@@ -595,7 +609,7 @@ export const AdminSettingsTab: React.FC<TabProps> = ({
           values={{
             VN: draft.i18n.VN.footer.watermark || 'SINCE 1982',
             EN: draft.i18n.EN.footer.watermark || 'SINCE 1982',
-            CN: draft.i18n.CN.footer.watermark || 'SINCE 1982',
+            KR: draft.i18n.KR.footer.watermark || 'SINCE 1982',
           }}
           onChange={(l, v) =>
             updateDraft((prev) => ({
@@ -670,7 +684,7 @@ export const AdminSettingsTab: React.FC<TabProps> = ({
           values={{
             VN: draft.i18n.VN.popup.title,
             EN: draft.i18n.EN.popup.title,
-            CN: draft.i18n.CN.popup.title,
+            KR: draft.i18n.KR.popup.title,
           }}
           onChange={(l, v) =>
             updateDraft((prev) => ({
@@ -685,7 +699,7 @@ export const AdminSettingsTab: React.FC<TabProps> = ({
       </CollapsibleCard>
 
       <CollapsibleCard title="4. Cài đặt SEO & Thẻ OpenGraph theo trang / ngôn ngữ">
-        {(['VN', 'EN', 'CN'] as Language[]).map((lang) => (
+        {(['VN', 'EN', 'KR'] as Language[]).map((lang) => (
           <div
             key={lang}
             className="bg-[#1A1A1A] border border-white/10 rounded-[8px] p-3.5 space-y-2.5"
@@ -1029,14 +1043,14 @@ export const AdminSettingsTab: React.FC<TabProps> = ({
         {/* Email Confirmation Templates */}
         <div className="pt-3 border-t border-white/10 space-y-3">
           <p className="text-xs font-bold text-white">
-            Mẫu Email xác nhận gửi cho khách (VN / EN / CN)
+            Mẫu Email xác nhận gửi cho khách (VN / EN / KR)
           </p>
           <TriLangField
             label="Lời chào đầu email"
             values={{
               VN: draft.booking.emailTemplates?.VN?.greeting || '',
               EN: draft.booking.emailTemplates?.EN?.greeting || '',
-              CN: draft.booking.emailTemplates?.CN?.greeting || '',
+              KR: draft.booking.emailTemplates?.KR?.greeting || '',
             }}
             onChange={(l, v) =>
               updateDraft((prev) => ({
@@ -1057,7 +1071,7 @@ export const AdminSettingsTab: React.FC<TabProps> = ({
             values={{
               VN: draft.booking.emailTemplates?.VN?.intro || '',
               EN: draft.booking.emailTemplates?.EN?.intro || '',
-              CN: draft.booking.emailTemplates?.CN?.intro || '',
+              KR: draft.booking.emailTemplates?.KR?.intro || '',
             }}
             onChange={(l, v) =>
               updateDraft((prev) => ({
@@ -1078,7 +1092,7 @@ export const AdminSettingsTab: React.FC<TabProps> = ({
             values={{
               VN: draft.booking.emailTemplates?.VN?.cancelNote || '',
               EN: draft.booking.emailTemplates?.EN?.cancelNote || '',
-              CN: draft.booking.emailTemplates?.CN?.cancelNote || '',
+              KR: draft.booking.emailTemplates?.KR?.cancelNote || '',
             }}
             onChange={(l, v) =>
               updateDraft((prev) => ({
@@ -1098,7 +1112,7 @@ export const AdminSettingsTab: React.FC<TabProps> = ({
             values={{
               VN: draft.booking.emailTemplates?.VN?.footerNote || '',
               EN: draft.booking.emailTemplates?.EN?.footerNote || '',
-              CN: draft.booking.emailTemplates?.CN?.footerNote || '',
+              KR: draft.booking.emailTemplates?.KR?.footerNote || '',
             }}
             onChange={(l, v) =>
               updateDraft((prev) => ({
@@ -1214,13 +1228,13 @@ export const AdminSettingsTab: React.FC<TabProps> = ({
         </div>
       </CollapsibleCard>
 
-      <CollapsibleCard title="6. Chữ hiển thị Trang Đặt bàn (/dat-ban) — VN / EN / CN">
+      <CollapsibleCard title="6. Chữ hiển thị Trang Đặt bàn (/dat-ban) — VN / EN / KR">
         <TriLangField
           label="Eyebrow phía trên tiêu đề"
           values={{
             VN: draft.i18n.VN.bookingPage.eyebrow,
             EN: draft.i18n.EN.bookingPage.eyebrow,
-            CN: draft.i18n.CN.bookingPage.eyebrow,
+            KR: draft.i18n.KR.bookingPage.eyebrow,
           }}
           onChange={(l, v) =>
             updateDraft((prev) => ({
@@ -1240,7 +1254,7 @@ export const AdminSettingsTab: React.FC<TabProps> = ({
           values={{
             VN: draft.i18n.VN.bookingPage.heroTitle,
             EN: draft.i18n.EN.bookingPage.heroTitle,
-            CN: draft.i18n.CN.bookingPage.heroTitle,
+            KR: draft.i18n.KR.bookingPage.heroTitle,
           }}
           onChange={(l, v) =>
             updateDraft((prev) => ({
@@ -1261,7 +1275,7 @@ export const AdminSettingsTab: React.FC<TabProps> = ({
           values={{
             VN: draft.i18n.VN.bookingPage.heroSubtitle,
             EN: draft.i18n.EN.bookingPage.heroSubtitle,
-            CN: draft.i18n.CN.bookingPage.heroSubtitle,
+            KR: draft.i18n.KR.bookingPage.heroSubtitle,
           }}
           onChange={(l, v) =>
             updateDraft((prev) => ({
@@ -1281,7 +1295,7 @@ export const AdminSettingsTab: React.FC<TabProps> = ({
           values={{
             VN: draft.i18n.VN.bookingPage.form.submitBtn,
             EN: draft.i18n.EN.bookingPage.form.submitBtn,
-            CN: draft.i18n.CN.bookingPage.form.submitBtn,
+            KR: draft.i18n.KR.bookingPage.form.submitBtn,
           }}
           onChange={(l, v) =>
             updateDraft((prev) => ({

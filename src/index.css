@@ -80,8 +80,8 @@
     --halmaek-red: #E60012;
     --halmaek-red-dark: #B3000F;
     --halmaek-muted: #B8B8B8;
-    --font-display: "Metropolis", "Be Vietnam Pro", "Montserrat", "Noto Sans SC", "Noto Sans KR", sans-serif;
-    --font-body: "Be Vietnam Pro", "Noto Sans SC", "Noto Sans KR", sans-serif;
+    --font-display: "Metropolis", "Be Vietnam Pro", "Montserrat", "Noto Sans KR", sans-serif;
+    --font-body: "Be Vietnam Pro", "Noto Sans KR", sans-serif;
   }
 
   html {
@@ -183,6 +183,23 @@
   margin-bottom: -0.3em;
   padding-left: 0.04em;
   padding-right: 0.04em;
+}
+
+.motion-title-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.motion-title {
+  text-wrap: balance;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: manual;
+}
+
+/* very small phones: keep every big title inside the screen without breaking words */
+@media (max-width: 380px) {
+  .motion-title { letter-spacing: -0.02em; }
 }
 
 .motion-title-char {

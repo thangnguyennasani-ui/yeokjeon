@@ -16,9 +16,13 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const { content } = useContent();
   const [language, setLanguageState] = useState<Language>(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY) as Language | null;
-      if (saved === 'VN' || saved === 'EN' || saved === 'CN') {
-        return saved;
+      const saved = localStorage.getItem(STORAGE_KEY) as string | null;
+      if (saved === 'CN') {
+        // legacy: Chinese was replaced by Korean
+        return 'KR';
+      }
+      if (saved === 'VN' || saved === 'EN' || saved === 'KR') {
+        return saved as Language;
       }
     } catch {
       // ignore storage errors
@@ -36,7 +40,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   useEffect(() => {
-    document.documentElement.lang = language === 'VN' ? 'vi' : language === 'CN' ? 'zh-CN' : 'en';
+    document.documentElement.lang = language === 'VN' ? 'vi' : language === 'KR' ? 'ko' : 'en';
   }, [language]);
 
   return (

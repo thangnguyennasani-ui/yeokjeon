@@ -110,13 +110,13 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
               },
             },
           },
-          CN: {
-            ...prev.i18n.CN,
+          KR: {
+            ...prev.i18n.KR,
             bookingPage: {
-              ...prev.i18n.CN.bookingPage,
+              ...prev.i18n.KR.bookingPage,
               process: {
-                ...prev.i18n.CN.bookingPage.process,
-                steps: swap(prev.i18n.CN.bookingPage.process.steps),
+                ...prev.i18n.KR.bookingPage.process,
+                steps: swap(prev.i18n.KR.bookingPage.process.steps),
               },
             },
           },
@@ -210,13 +210,13 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
               },
             },
           },
-          CN: {
-            ...prev.i18n.CN,
+          KR: {
+            ...prev.i18n.KR,
             bookingPage: {
-              ...prev.i18n.CN.bookingPage,
+              ...prev.i18n.KR.bookingPage,
               cancellation: {
-                ...prev.i18n.CN.bookingPage.cancellation,
-                items: swap(prev.i18n.CN.bookingPage.cancellation.items),
+                ...prev.i18n.KR.bookingPage.cancellation,
+                items: swap(prev.i18n.KR.bookingPage.cancellation.items),
               },
             },
           },
@@ -253,7 +253,7 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
           values={{
             VN: draft.i18n.VN.bookingPage.eyebrow,
             EN: draft.i18n.EN.bookingPage.eyebrow,
-            CN: draft.i18n.CN.bookingPage.eyebrow,
+            KR: draft.i18n.KR.bookingPage.eyebrow,
           }}
           onChange={(l, v) => setBookingRoot('eyebrow', l, v)}
         />
@@ -262,7 +262,7 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
           values={{
             VN: draft.i18n.VN.bookingPage.heroTitle,
             EN: draft.i18n.EN.bookingPage.heroTitle,
-            CN: draft.i18n.CN.bookingPage.heroTitle,
+            KR: draft.i18n.KR.bookingPage.heroTitle,
           }}
           onChange={(l, v) => setBookingRoot('heroTitle', l, v)}
         />
@@ -272,7 +272,7 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
           values={{
             VN: draft.i18n.VN.bookingPage.heroSubtitle,
             EN: draft.i18n.EN.bookingPage.heroSubtitle,
-            CN: draft.i18n.CN.bookingPage.heroSubtitle,
+            KR: draft.i18n.KR.bookingPage.heroSubtitle,
           }}
           onChange={(l, v) => setBookingRoot('heroSubtitle', l, v)}
         />
@@ -284,7 +284,7 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
           values={{
             VN: draft.i18n.VN.bookingPage.process.eyebrow,
             EN: draft.i18n.EN.bookingPage.process.eyebrow,
-            CN: draft.i18n.CN.bookingPage.process.eyebrow,
+            KR: draft.i18n.KR.bookingPage.process.eyebrow,
           }}
           onChange={(l, v) => setProcessField('eyebrow', l, v)}
         />
@@ -293,7 +293,7 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
           values={{
             VN: draft.i18n.VN.bookingPage.process.title,
             EN: draft.i18n.EN.bookingPage.process.title,
-            CN: draft.i18n.CN.bookingPage.process.title,
+            KR: draft.i18n.KR.bookingPage.process.title,
           }}
           onChange={(l, v) => setProcessField('title', l, v)}
         />
@@ -302,7 +302,7 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
           values={{
             VN: draft.i18n.VN.bookingPage.process.subtitle,
             EN: draft.i18n.EN.bookingPage.process.subtitle,
-            CN: draft.i18n.CN.bookingPage.process.subtitle,
+            KR: draft.i18n.KR.bookingPage.process.subtitle,
           }}
           onChange={(l, v) => setProcessField('subtitle', l, v)}
         />
@@ -366,13 +366,13 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
                                 },
                               },
                             },
-                            CN: {
-                              ...prev.i18n.CN,
+                            KR: {
+                              ...prev.i18n.KR,
                               bookingPage: {
-                                ...prev.i18n.CN.bookingPage,
+                                ...prev.i18n.KR.bookingPage,
                                 process: {
-                                  ...prev.i18n.CN.bookingPage.process,
-                                  steps: prev.i18n.CN.bookingPage.process.steps.filter(
+                                  ...prev.i18n.KR.bookingPage.process,
+                                  steps: prev.i18n.KR.bookingPage.process.steps.filter(
                                     (_, i) => i !== idx
                                   ),
                                 },
@@ -395,7 +395,7 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
                 values={{
                   VN: draft.i18n.VN.bookingPage.process.steps[idx]?.title || '',
                   EN: draft.i18n.EN.bookingPage.process.steps[idx]?.title || '',
-                  CN: draft.i18n.CN.bookingPage.process.steps[idx]?.title || '',
+                  KR: draft.i18n.KR.bookingPage.process.steps[idx]?.title || '',
                 }}
                 onChange={(l, v) => updateProcessStep(idx, 'title', l, v)}
               />
@@ -405,7 +405,7 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
                 values={{
                   VN: draft.i18n.VN.bookingPage.process.steps[idx]?.desc || '',
                   EN: draft.i18n.EN.bookingPage.process.steps[idx]?.desc || '',
-                  CN: draft.i18n.CN.bookingPage.process.steps[idx]?.desc || '',
+                  KR: draft.i18n.KR.bookingPage.process.steps[idx]?.desc || '',
                 }}
                 onChange={(l, v) => updateProcessStep(idx, 'desc', l, v)}
               />
@@ -444,15 +444,15 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
                       },
                     },
                   },
-                  CN: {
-                    ...prev.i18n.CN,
+                  KR: {
+                    ...prev.i18n.KR,
                     bookingPage: {
-                      ...prev.i18n.CN.bookingPage,
+                      ...prev.i18n.KR.bookingPage,
                       process: {
-                        ...prev.i18n.CN.bookingPage.process,
+                        ...prev.i18n.KR.bookingPage.process,
                         steps: [
-                          ...prev.i18n.CN.bookingPage.process.steps,
-                          { title: '新步骤', desc: '步骤说明。' },
+                          ...prev.i18n.KR.bookingPage.process.steps,
+                          { title: '새 단계', desc: '단계 설명입니다.' },
                         ],
                       },
                     },
@@ -473,7 +473,7 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
           values={{
             VN: draft.i18n.VN.bookingPage.process.note,
             EN: draft.i18n.EN.bookingPage.process.note,
-            CN: draft.i18n.CN.bookingPage.process.note,
+            KR: draft.i18n.KR.bookingPage.process.note,
           }}
           onChange={(l, v) => setProcessField('note', l, v)}
         />
@@ -485,7 +485,7 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
           values={{
             VN: draft.i18n.VN.bookingPage.cancellation.eyebrow,
             EN: draft.i18n.EN.bookingPage.cancellation.eyebrow,
-            CN: draft.i18n.CN.bookingPage.cancellation.eyebrow,
+            KR: draft.i18n.KR.bookingPage.cancellation.eyebrow,
           }}
           onChange={(l, v) => setCancellationField('eyebrow', l, v)}
         />
@@ -494,7 +494,7 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
           values={{
             VN: draft.i18n.VN.bookingPage.cancellation.title,
             EN: draft.i18n.EN.bookingPage.cancellation.title,
-            CN: draft.i18n.CN.bookingPage.cancellation.title,
+            KR: draft.i18n.KR.bookingPage.cancellation.title,
           }}
           onChange={(l, v) => setCancellationField('title', l, v)}
         />
@@ -503,7 +503,7 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
           values={{
             VN: draft.i18n.VN.bookingPage.cancellation.subtitle,
             EN: draft.i18n.EN.bookingPage.cancellation.subtitle,
-            CN: draft.i18n.CN.bookingPage.cancellation.subtitle,
+            KR: draft.i18n.KR.bookingPage.cancellation.subtitle,
           }}
           onChange={(l, v) => setCancellationField('subtitle', l, v)}
         />
@@ -565,13 +565,13 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
                                 },
                               },
                             },
-                            CN: {
-                              ...prev.i18n.CN,
+                            KR: {
+                              ...prev.i18n.KR,
                               bookingPage: {
-                                ...prev.i18n.CN.bookingPage,
+                                ...prev.i18n.KR.bookingPage,
                                 cancellation: {
-                                  ...prev.i18n.CN.bookingPage.cancellation,
-                                  items: prev.i18n.CN.bookingPage.cancellation.items.filter(
+                                  ...prev.i18n.KR.bookingPage.cancellation,
+                                  items: prev.i18n.KR.bookingPage.cancellation.items.filter(
                                     (_, i) => i !== idx
                                   ),
                                 },
@@ -594,7 +594,7 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
                 values={{
                   VN: draft.i18n.VN.bookingPage.cancellation.items[idx]?.title || '',
                   EN: draft.i18n.EN.bookingPage.cancellation.items[idx]?.title || '',
-                  CN: draft.i18n.CN.bookingPage.cancellation.items[idx]?.title || '',
+                  KR: draft.i18n.KR.bookingPage.cancellation.items[idx]?.title || '',
                 }}
                 onChange={(l, v) => updateCancelItem(idx, 'title', l, v)}
               />
@@ -604,7 +604,7 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
                 values={{
                   VN: draft.i18n.VN.bookingPage.cancellation.items[idx]?.desc || '',
                   EN: draft.i18n.EN.bookingPage.cancellation.items[idx]?.desc || '',
-                  CN: draft.i18n.CN.bookingPage.cancellation.items[idx]?.desc || '',
+                  KR: draft.i18n.KR.bookingPage.cancellation.items[idx]?.desc || '',
                 }}
                 onChange={(l, v) => updateCancelItem(idx, 'desc', l, v)}
               />
@@ -643,15 +643,15 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
                       },
                     },
                   },
-                  CN: {
-                    ...prev.i18n.CN,
+                  KR: {
+                    ...prev.i18n.KR,
                     bookingPage: {
-                      ...prev.i18n.CN.bookingPage,
+                      ...prev.i18n.KR.bookingPage,
                       cancellation: {
-                        ...prev.i18n.CN.bookingPage.cancellation,
+                        ...prev.i18n.KR.bookingPage.cancellation,
                         items: [
-                          ...prev.i18n.CN.bookingPage.cancellation.items,
-                          { title: '新条款', desc: '条款内容。' },
+                          ...prev.i18n.KR.bookingPage.cancellation.items,
+                          { title: '새 항목', desc: '항목 내용입니다.' },
                         ],
                       },
                     },
@@ -673,7 +673,7 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
             values={{
               VN: draft.i18n.VN.bookingPage.cancellation.contactTitle,
               EN: draft.i18n.EN.bookingPage.cancellation.contactTitle,
-              CN: draft.i18n.CN.bookingPage.cancellation.contactTitle,
+              KR: draft.i18n.KR.bookingPage.cancellation.contactTitle,
             }}
             onChange={(l, v) => setCancellationField('contactTitle', l, v)}
           />
@@ -683,7 +683,7 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
             values={{
               VN: draft.i18n.VN.bookingPage.cancellation.contactDesc,
               EN: draft.i18n.EN.bookingPage.cancellation.contactDesc,
-              CN: draft.i18n.CN.bookingPage.cancellation.contactDesc,
+              KR: draft.i18n.KR.bookingPage.cancellation.contactDesc,
             }}
             onChange={(l, v) => setCancellationField('contactDesc', l, v)}
           />
@@ -692,7 +692,7 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
             values={{
               VN: draft.i18n.VN.bookingPage.cancellation.callHotlineBtn,
               EN: draft.i18n.EN.bookingPage.cancellation.callHotlineBtn,
-              CN: draft.i18n.CN.bookingPage.cancellation.callHotlineBtn,
+              KR: draft.i18n.KR.bookingPage.cancellation.callHotlineBtn,
             }}
             onChange={(l, v) => setCancellationField('callHotlineBtn', l, v)}
           />
@@ -701,7 +701,7 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
             values={{
               VN: draft.i18n.VN.bookingPage.cancellation.emailCancelBtn,
               EN: draft.i18n.EN.bookingPage.cancellation.emailCancelBtn,
-              CN: draft.i18n.CN.bookingPage.cancellation.emailCancelBtn,
+              KR: draft.i18n.KR.bookingPage.cancellation.emailCancelBtn,
             }}
             onChange={(l, v) => setCancellationField('emailCancelBtn', l, v)}
           />
@@ -710,7 +710,7 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
             values={{
               VN: draft.i18n.VN.bookingPage.cancellation.lookupLink,
               EN: draft.i18n.EN.bookingPage.cancellation.lookupLink,
-              CN: draft.i18n.CN.bookingPage.cancellation.lookupLink,
+              KR: draft.i18n.KR.bookingPage.cancellation.lookupLink,
             }}
             onChange={(l, v) => setCancellationField('lookupLink', l, v)}
           />
@@ -723,7 +723,7 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
           values={{
             VN: draft.i18n.VN.bookingPage.lookupModal.title,
             EN: draft.i18n.EN.bookingPage.lookupModal.title,
-            CN: draft.i18n.CN.bookingPage.lookupModal.title,
+            KR: draft.i18n.KR.bookingPage.lookupModal.title,
           }}
           onChange={(l, v) => setLookupField('title', l, v)}
         />
@@ -732,7 +732,7 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
           values={{
             VN: draft.i18n.VN.bookingPage.lookupModal.subtitle,
             EN: draft.i18n.EN.bookingPage.lookupModal.subtitle,
-            CN: draft.i18n.CN.bookingPage.lookupModal.subtitle,
+            KR: draft.i18n.KR.bookingPage.lookupModal.subtitle,
           }}
           onChange={(l, v) => setLookupField('subtitle', l, v)}
         />
@@ -742,7 +742,7 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
           values={{
             VN: draft.i18n.VN.bookingPage.lookupModal.tooLateMsg,
             EN: draft.i18n.EN.bookingPage.lookupModal.tooLateMsg,
-            CN: draft.i18n.CN.bookingPage.lookupModal.tooLateMsg,
+            KR: draft.i18n.KR.bookingPage.lookupModal.tooLateMsg,
           }}
           onChange={(l, v) => setLookupField('tooLateMsg', l, v)}
         />
@@ -752,7 +752,7 @@ export const AdminBookingPageTab: React.FC<AdminBookingPageTabProps> = ({
           values={{
             VN: draft.i18n.VN.bookingPage.lookupModal.cancelSuccessMsg,
             EN: draft.i18n.EN.bookingPage.lookupModal.cancelSuccessMsg,
-            CN: draft.i18n.CN.bookingPage.lookupModal.cancelSuccessMsg,
+            KR: draft.i18n.KR.bookingPage.lookupModal.cancelSuccessMsg,
           }}
           onChange={(l, v) => setLookupField('cancelSuccessMsg', l, v)}
         />

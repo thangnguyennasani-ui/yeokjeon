@@ -45,7 +45,7 @@ export const AdminHomeTab: React.FC<AdminHomeTabProps> = ({
   ): Record<Language, string> => ({
     VN: String(draft.i18n.VN[section][field] ?? ''),
     EN: String(draft.i18n.EN[section][field] ?? ''),
-    CN: String(draft.i18n.CN[section][field] ?? ''),
+    KR: String(draft.i18n.KR[section][field] ?? ''),
   });
 
   const setMedia = (key: keyof SiteContent['media'], url: string) => {
@@ -60,7 +60,7 @@ export const AdminHomeTab: React.FC<AdminHomeTabProps> = ({
   const marqueeCount = Math.max(
     draft.i18n.VN.marquee.length,
     draft.i18n.EN.marquee.length,
-    draft.i18n.CN.marquee.length
+    draft.i18n.KR.marquee.length
   );
 
   const updateMarqueeItem = (idx: number, lang: Language, val: string) => {
@@ -83,7 +83,7 @@ export const AdminHomeTab: React.FC<AdminHomeTabProps> = ({
       i18n: {
         VN: { ...prev.i18n.VN, marquee: [...prev.i18n.VN.marquee, 'CÂU CHỮ MỚI'] },
         EN: { ...prev.i18n.EN, marquee: [...prev.i18n.EN.marquee, 'NEW MARQUEE ITEM'] },
-        CN: { ...prev.i18n.CN, marquee: [...prev.i18n.CN.marquee, '新滚动标语'] },
+        KR: { ...prev.i18n.KR, marquee: [...prev.i18n.KR.marquee, '새 롤링 문구'] },
       },
     }));
   };
@@ -95,7 +95,7 @@ export const AdminHomeTab: React.FC<AdminHomeTabProps> = ({
       i18n: {
         VN: { ...prev.i18n.VN, marquee: prev.i18n.VN.marquee.filter((_, i) => i !== idx) },
         EN: { ...prev.i18n.EN, marquee: prev.i18n.EN.marquee.filter((_, i) => i !== idx) },
-        CN: { ...prev.i18n.CN, marquee: prev.i18n.CN.marquee.filter((_, i) => i !== idx) },
+        KR: { ...prev.i18n.KR, marquee: prev.i18n.KR.marquee.filter((_, i) => i !== idx) },
       },
     }));
   };
@@ -114,7 +114,7 @@ export const AdminHomeTab: React.FC<AdminHomeTabProps> = ({
         i18n: {
           VN: { ...prev.i18n.VN, marquee: swap(prev.i18n.VN.marquee) },
           EN: { ...prev.i18n.EN, marquee: swap(prev.i18n.EN.marquee) },
-          CN: { ...prev.i18n.CN, marquee: swap(prev.i18n.CN.marquee) },
+          KR: { ...prev.i18n.KR, marquee: swap(prev.i18n.KR.marquee) },
         },
       };
     });
@@ -207,7 +207,7 @@ export const AdminHomeTab: React.FC<AdminHomeTabProps> = ({
                 values={{
                   VN: draft.i18n.VN.marquee[idx] || '',
                   EN: draft.i18n.EN.marquee[idx] || '',
-                  CN: draft.i18n.CN.marquee[idx] || '',
+                  KR: draft.i18n.KR.marquee[idx] || '',
                 }}
                 onChange={(l, v) => updateMarqueeItem(idx, l, v)}
               />
@@ -374,7 +374,7 @@ export const AdminHomeTab: React.FC<AdminHomeTabProps> = ({
                 ...(prev.experienceVideo || {
                   videoUrl: '',
                   posterUrl: MEDIA_ASSETS.pubInterior,
-                  caption: { VN: '', EN: '', CN: '' },
+                  caption: { VN: '', EN: '', KR: '' },
                 }),
                 videoUrl: u,
               },
@@ -395,7 +395,7 @@ export const AdminHomeTab: React.FC<AdminHomeTabProps> = ({
                 ...(prev.experienceVideo || {
                   videoUrl: '',
                   posterUrl: MEDIA_ASSETS.pubInterior,
-                  caption: { VN: '', EN: '', CN: '' },
+                  caption: { VN: '', EN: '', KR: '' },
                 }),
                 posterUrl: u,
               },
@@ -408,7 +408,7 @@ export const AdminHomeTab: React.FC<AdminHomeTabProps> = ({
         <TriLangField
           label="Chú thích dưới video (tùy chọn)"
           values={
-            draft.experienceVideo?.caption || { VN: '', EN: '', CN: '' }
+            draft.experienceVideo?.caption || { VN: '', EN: '', KR: '' }
           }
           onChange={(l, v) =>
             updateDraft((prev) => ({
@@ -417,10 +417,10 @@ export const AdminHomeTab: React.FC<AdminHomeTabProps> = ({
                 ...(prev.experienceVideo || {
                   videoUrl: '',
                   posterUrl: MEDIA_ASSETS.pubInterior,
-                  caption: { VN: '', EN: '', CN: '' },
+                  caption: { VN: '', EN: '', KR: '' },
                 }),
                 caption: {
-                  ...(prev.experienceVideo?.caption || { VN: '', EN: '', CN: '' }),
+                  ...(prev.experienceVideo?.caption || { VN: '', EN: '', KR: '' }),
                   [l]: v,
                 },
               },
@@ -525,12 +525,12 @@ export const AdminHomeTab: React.FC<AdminHomeTabProps> = ({
                   {
                     id: `test-${Date.now()}`,
                     avatar: MEDIA_ASSETS.heroBg,
-                    author: { VN: 'Khách hàng mới', EN: 'Guest at Halmaek', CN: 'Halmaek 食客' },
-                    role: { VN: 'Khách hàng', EN: 'Customer', CN: '顾客评价' },
+                    author: { VN: 'Khách hàng mới', EN: 'Guest at Halmaek', KR: 'Halmaek 손님' },
+                    role: { VN: 'Khách hàng', EN: 'Customer', KR: '고객 후기' },
                     quote: {
                       VN: '"Bia tuyết rất ngon và mát lạnh!"',
                       EN: '"The ice beer is crisp and refreshing!"',
-                      CN: '“雪花冰啤非常爽口！”',
+                      KR: '“생맥주가 정말 시원했어요!”',
                     },
                   },
                 ],
@@ -632,7 +632,7 @@ export const AdminHomeTab: React.FC<AdminHomeTabProps> = ({
                 values={{
                   VN: story.bodies.VN.join('\n\n'),
                   EN: story.bodies.EN.join('\n\n'),
-                  CN: story.bodies.CN.join('\n\n'),
+                  KR: story.bodies.KR.join('\n\n'),
                 }}
                 onChange={(l, v) =>
                   updateDraft((prev) => ({
@@ -681,17 +681,17 @@ export const AdminHomeTab: React.FC<AdminHomeTabProps> = ({
                     titles: {
                       VN: 'CÂU CHUYỆN MỚI TẠI HALMAEK',
                       EN: 'NEW STORY AT HALMAEK',
-                      CN: 'HALMAEK 最新故事',
+                      KR: 'HALMAEK 최신 스토리',
                     },
                     excerpts: {
                       VN: 'Mô tả ngắn về bài viết mới.',
                       EN: 'Short story excerpt.',
-                      CN: '文章简介。',
+                      KR: '기사 요약입니다.',
                     },
                     bodies: {
                       VN: ['Nội dung chi tiết bài viết.'],
                       EN: ['Full story details.'],
-                      CN: ['文章详细内容。'],
+                      KR: ['기사 상세 내용입니다.'],
                     },
                     link: '',
                   },
@@ -856,12 +856,12 @@ export const AdminHomeTab: React.FC<AdminHomeTabProps> = ({
                 </div>
               </div>
               <TriLangField
-                label="Tiêu đề chứng nhận (VN / EN / CN)"
+                label="Tiêu đề chứng nhận (VN / EN / KR)"
                 values={
                   award.title || {
                     VN: award.label,
                     EN: award.label,
-                    CN: award.label,
+                    KR: award.label,
                   }
                 }
                 onChange={(l, v) =>
@@ -872,7 +872,7 @@ export const AdminHomeTab: React.FC<AdminHomeTabProps> = ({
                         ? {
                             ...a,
                             title: {
-                              ...(a.title || { VN: a.label, EN: a.label, CN: a.label }),
+                              ...(a.title || { VN: a.label, EN: a.label, KR: a.label }),
                               [l]: v,
                             },
                           }
@@ -882,12 +882,12 @@ export const AdminHomeTab: React.FC<AdminHomeTabProps> = ({
                 }
               />
               <TriLangField
-                label="Chú thích tổ chức trao giải (VN / EN / CN)"
+                label="Chú thích tổ chức trao giải (VN / EN / KR)"
                 values={
                   award.caption || {
                     VN: award.sub,
                     EN: award.sub,
-                    CN: award.sub,
+                    KR: award.sub,
                   }
                 }
                 onChange={(l, v) =>
@@ -898,7 +898,7 @@ export const AdminHomeTab: React.FC<AdminHomeTabProps> = ({
                         ? {
                             ...a,
                             caption: {
-                              ...(a.caption || { VN: a.sub, EN: a.sub, CN: a.sub }),
+                              ...(a.caption || { VN: a.sub, EN: a.sub, KR: a.sub }),
                               [l]: v,
                             },
                           }
@@ -939,12 +939,12 @@ export const AdminHomeTab: React.FC<AdminHomeTabProps> = ({
                     title: {
                       VN: 'Giải thưởng Thương hiệu',
                       EN: 'Brand Achievement Award',
-                      CN: '品牌荣誉奖项',
+                      KR: '브랜드 수상 내역',
                     },
                     caption: {
                       VN: 'Chứng nhận danh giá của Yeokjeon Halmaek 1982',
                       EN: 'Official recognition of Yeokjeon Halmaek 1982',
-                      CN: '驿前奶奶啤酒 1982 官方认证',
+                      KR: '역전할머니맥주 1982 공식 인증',
                     },
                     tone: 'crimson',
                     image: '/assets/certificates/cert-1.jpg',
