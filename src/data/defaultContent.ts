@@ -171,6 +171,7 @@ export interface SiteContent {
     brandHeroImage: string;
     brandPhilosophyImage: string;
     brandIceMug: string;
+    brandPatentImage?: string;
   };
   mediaAlts: Record<string, string>;
   i18n: Record<Language, TranslationSchema>;
@@ -439,7 +440,7 @@ export function createDefaultContent(): SiteContent {
   ];
 
   return {
-    layoutVersion: 5,
+    layoutVersion: 6,
     media: {
       logo: MEDIA_ASSETS.logo,
       logoFooter: MEDIA_ASSETS.logoFooter,
@@ -454,6 +455,7 @@ export function createDefaultContent(): SiteContent {
       brandHeroImage: MEDIA_ASSETS.heroBg,
       brandPhilosophyImage: MEDIA_ASSETS.pubInterior,
       brandIceMug: MEDIA_ASSETS.brandIceMug,
+      brandPatentImage: MEDIA_ASSETS.brandPatentImage,
     },
     mediaAlts: {
       logo: 'Yeokjeon Halmaek Bia Bà Ngoại Logo',
@@ -468,6 +470,7 @@ export function createDefaultContent(): SiteContent {
       brandHeroImage: 'Yeokjeon Halmaek 1982 Heritage',
       brandPhilosophyImage: 'Không gian ấm cúng Halmaek',
       brandIceMug: 'Ly Bia Tuyết Halmaek -2°C',
+      brandPatentImage: 'Bằng sáng chế công nghệ ủ lạnh bia -2°C tại Hàn Quốc',
     },
     i18n: structuredClone(TRANSLATIONS),
     dishes: MENU_DISHES.map((d) => ({ ...structuredClone(d), hidden: false })),
@@ -767,6 +770,9 @@ function mergeLangWithMigration(
     iceFeature1Desc: rawAboutPage?.iceFeature1Desc ?? defLang.aboutPage.iceFeature1Desc,
     iceFeature2Title: rawAboutPage?.iceFeature2Title ?? defLang.aboutPage.iceFeature2Title,
     iceFeature2Desc: rawAboutPage?.iceFeature2Desc ?? defLang.aboutPage.iceFeature2Desc,
+    iceLeftTitle: rawAboutPage?.iceLeftTitle ?? defLang.aboutPage.iceLeftTitle,
+    iceCaption: rawAboutPage?.iceCaption ?? defLang.aboutPage.iceCaption,
+    icePatentTitle: rawAboutPage?.icePatentTitle ?? defLang.aboutPage.icePatentTitle,
     faq: rawAboutPage?.faq?.items?.length ? rawAboutPage.faq : defLang.aboutPage.faq,
   };
 
@@ -869,6 +875,7 @@ export function mergeAndMigrateSiteContent(
   const needsV3Migration = currentLayoutVer < 3;
   const needsV4Migration = currentLayoutVer < 4;
   const needsV5Migration = currentLayoutVer < 5;
+  const needsV6Migration = currentLayoutVer < 6;
 
   const bookingMigration = migrateBookingLayout(
     {
@@ -972,7 +979,7 @@ export function mergeAndMigrateSiteContent(
   const merged: SiteContent = {
     ...defaults,
     ...clean,
-    layoutVersion: 5,
+    layoutVersion: 6,
     media: nextMedia,
     mediaAlts: { ...defaults.mediaAlts, ...(clean.mediaAlts || {}) },
     i18n: {
@@ -1046,10 +1053,31 @@ export function mergeAndMigrateSiteContent(
     }
   }
 
+  // ---- v6 migration: brand page 2026 card highlight, title block, red 3-column patent section ----
+  if (needsV6Migration) {
+    (['VN', 'EN', 'KR'] as Language[]).forEach((lg) => {
+      const d = defaults.i18n[lg].aboutPage;
+      const m = merged.i18n[lg].aboutPage;
+      m.iceLeftTitle = d.iceLeftTitle;
+      m.iceCaption = d.iceCaption;
+      m.icePatentTitle = d.icePatentTitle;
+    });
+    if (!merged.media.brandPatentImage) {
+      merged.media.brandPatentImage = defaults.media.brandPatentImage;
+    }
+    if (!merged.mediaAlts.brandPatentImage && defaults.mediaAlts.brandPatentImage) {
+      merged.mediaAlts.brandPatentImage = defaults.mediaAlts.brandPatentImage;
+    }
+  }
+
   return {
     content: merged,
     migrated:
-      needsV3Migration || needsV4Migration || needsV5Migration || bookingMigration.migrated,
+      needsV3Migration ||
+      needsV4Migration ||
+      needsV5Migration ||
+      needsV6Migration ||
+      bookingMigration.migrated,
   };
 }
 

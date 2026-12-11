@@ -622,7 +622,7 @@ export function createApiApp(): Express {
     const fullContent = await loadLatestContent(isAdmin);
     const responseContent = isAdmin ? fullContent : redactPublicContent(fullContent);
     const jsonStr = JSON.stringify(responseContent);
-    const etag = `W/"lv5-${crypto.createHash('sha1').update(jsonStr).digest('hex')}"`;
+    const etag = `W/"lv6-${crypto.createHash('sha1').update(jsonStr).digest('hex')}"`;
 
     res.setHeader('Vary', 'Cookie');
     res.setHeader('ETag', etag);

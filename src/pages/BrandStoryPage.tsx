@@ -1,9 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Award, Beer, ChevronDown, Snowflake, Thermometer, User } from 'lucide-react';
-import { ShieldCheck } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Beer, ChevronDown, Snowflake, Thermometer, User, X } from 'lucide-react';
 import { ExperienceVideoPlayer } from '../components/ExperienceVideoPlayer';
+import { IceCrystalsCanvas } from '../components/IceCrystalsCanvas';
 import { useLanguage } from '../context/LanguageContext';
 import { useContent } from '../context/ContentContext';
 import { MEDIA_ASSETS } from '../data/brandData';
@@ -41,14 +42,61 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
   const { language, t } = useLanguage();
   const { content } = useContent();
   const rootRef = useRef<HTMLDivElement>(null);
+  const timelineContainerRef = useRef<HTMLDivElement>(null);
+  const firstDotRef = useRef<HTMLSpanElement>(null);
+  const lastDotRef = useRef<HTMLSpanElement>(null);
+
   const [svgDrawn, setSvgDrawn] = useState(false);
   const [iceActive, setIceActive] = useState(1);
   const [faqOpen, setFaqOpen] = useState<number | null>(0);
+  const [patentLightboxOpen, setPatentLightboxOpen] = useState(false);
+  const [pourShimmerPlayed, setPourShimmerPlayed] = useState(false);
+  const [spineBounds, setSpineBounds] = useState<{ top: number; height: number } | null>(null);
 
   useEffect(() => {
     const id = window.setInterval(() => setIceActive((p) => (p + 1) % 3), 2800);
     return () => window.clearInterval(id);
   }, []);
+
+  useEffect(() => {
+    if (!patentLightboxOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPatentLightboxOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [patentLightboxOpen]);
+
+  // Measure timeline spine so it starts at the first dot center and ends cleanly at the 2026 dot center
+  useLayoutEffect(() => {
+    const updateSpine = () => {
+      const container = timelineContainerRef.current;
+      const firstDot = firstDotRef.current;
+      const lastDot = lastDotRef.current;
+      if (!container || !firstDot || !lastDot) return;
+      const cRect = container.getBoundingClientRect();
+      const fRect = firstDot.getBoundingClientRect();
+      const lRect = lastDot.getBoundingClientRect();
+      const top = fRect.top - cRect.top + fRect.height / 2;
+      const bottom = lRect.top - cRect.top + lRect.height / 2;
+      const height = Math.max(0, bottom - top);
+      setSpineBounds((prev) =>
+        prev && Math.abs(prev.top - top) < 0.5 && Math.abs(prev.height - height) < 0.5
+          ? prev
+          : { top, height }
+      );
+    };
+
+    updateSpine();
+    const container = timelineContainerRef.current;
+    const ro = typeof ResizeObserver !== 'undefined' && container ? new ResizeObserver(updateSpine) : null;
+    if (ro && container) ro.observe(container);
+    window.addEventListener('resize', updateSpine);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', updateSpine);
+    };
+  }, [t.aboutPage.milestones.length, language]);
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -77,20 +125,40 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
       );
 
       document.querySelectorAll<HTMLElement>('.timeline-milestone-item').forEach((card, idx) => {
+        const isHighlight = card.classList.contains('timeline-milestone-highlight');
         const rect = card.getBoundingClientRect();
         if (rect.top < window.innerHeight * 0.92) return;
-        gsap.from(card, {
-          y: 30,
-          opacity: 0,
-          duration: 0.65,
-          delay: Math.min(idx * 0.06, 0.24),
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: card,
-            start: 'top 92%',
-            once: true,
-          },
-        });
+        if (isHighlight) {
+          gsap.fromTo(
+            card,
+            { scale: 0.96, opacity: 0, y: 20 },
+            {
+              scale: 1,
+              opacity: 1,
+              y: 0,
+              duration: 0.72,
+              ease: 'power3.out',
+              scrollTrigger: {
+                trigger: card,
+                start: 'top 90%',
+                once: true,
+              },
+            }
+          );
+        } else {
+          gsap.from(card, {
+            y: 30,
+            opacity: 0,
+            duration: 0.65,
+            delay: Math.min(idx * 0.06, 0.24),
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 92%',
+              once: true,
+            },
+          });
+        }
       });
 
       document.querySelectorAll<HTMLElement>('.count-up-num').forEach((el) => {
@@ -117,16 +185,70 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
         });
       });
 
-      // Patent 4 cards staggered clip-path reveal (moved from MenuPage)
-      gsap.from('.patent-reveal-card', {
-        clipPath: 'inset(100% 0% 0% 0%)',
-        scale: 1.15,
-        duration: 0.9,
-        stagger: 0.12,
+      // Red two-mug section entrance animations
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 1024px)', () => {
+        gsap.from('.red-left-enter', {
+          x: -40,
+          opacity: 0,
+          duration: 0.8,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '.red-patent-section',
+            start: 'top 78%',
+            once: true,
+          },
+        });
+        gsap.from('.red-right-enter', {
+          x: 40,
+          opacity: 0,
+          duration: 0.8,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '.red-patent-section',
+            start: 'top 78%',
+            once: true,
+          },
+        });
+      });
+
+      mm.add('(max-width: 1023px)', () => {
+        gsap.from('.red-left-enter, .red-right-enter', {
+          y: 26,
+          opacity: 0,
+          duration: 0.7,
+          stagger: 0.08,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '.red-patent-section',
+            start: 'top 82%',
+            once: true,
+          },
+        });
+      });
+
+      gsap.from('.red-mug-enter', {
+        y: 60,
+        opacity: 0,
+        duration: 0.85,
         ease: 'power3.out',
         scrollTrigger: {
-          trigger: '.patent-cards-row',
-          start: 'top 82%',
+          trigger: '.red-patent-section',
+          start: 'top 78%',
+          once: true,
+          onEnter: () => setPourShimmerPlayed(true),
+        },
+      });
+
+      gsap.from('.red-icon-pop', {
+        scale: 0.6,
+        opacity: 0,
+        duration: 0.55,
+        stagger: 0.1,
+        ease: 'back.out(1.4)',
+        scrollTrigger: {
+          trigger: '.red-icons-triangle',
+          start: 'top 86%',
           once: true,
         },
       });
@@ -138,10 +260,7 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
     };
   }, [preloaderDone]);
 
-  const patentFeatures =
-    content.brandConfig?.patentFeatures || content.menuConfig?.patentFeatures || [];
-
-  const renderMilestoneDesc = (text: string, isFinal: boolean) => {
+  const renderMilestoneText = (text: string, isFinal: boolean) => {
     if (!isFinal) return <RichText text={text} />;
     const match = text.match(/(1[,.\s]?056)/);
     if (!match) return <RichText text={text} />;
@@ -162,9 +281,42 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
     );
   };
 
+
+  const patentCertSrc = content.media.brandPatentImage || MEDIA_ASSETS.brandPatentImage;
+  const patentCertAlt =
+    content.mediaAlts.brandPatentImage ||
+    t.aboutPage.icePatentTitle.replace(/\n/g, ' ');
+
+  const circleControls = [
+    { idx: 0, Icon: Beer },
+    { idx: 1, Icon: Thermometer },
+    { idx: 2, Icon: Snowflake },
+  ];
+
+  const renderCircleBtn = (idx: number, Icon: React.ComponentType<{ className?: string; strokeWidth?: number }>) => {
+    const active = iceActive === idx;
+    return (
+      <button
+        key={idx}
+        type="button"
+        onMouseEnter={() => setIceActive(idx)}
+        onFocus={() => setIceActive(idx)}
+        onClick={() => setIceActive(idx)}
+        aria-label={`${idx + 1}`}
+        className={`red-icon-pop w-[96px] h-[96px] lg:w-[130px] lg:h-[130px] rounded-full border-[1.5px] flex items-center justify-center transition-all duration-500 cursor-pointer ${
+          active
+            ? 'bg-[#141414] border-[#141414] text-white scale-[1.06] shadow-[0_16px_36px_rgba(0,0,0,0.4)]'
+            : 'bg-transparent border-white/60 text-white hover:bg-white/15'
+        }`}
+      >
+        <Icon className="w-9 h-9 lg:w-12 lg:h-12" strokeWidth={1.35} />
+      </button>
+    );
+  };
+
   return (
     <div ref={rootRef} className="bg-[#0A0A0A] text-white pt-24">
-      {/* Hero Banner with SVG Handwriting Mask Reveal */}
+      {/* 1. Hero Banner with SVG Handwriting Mask Reveal */}
       <section className="relative py-14 md:py-20 px-4 overflow-hidden">
         <div
           aria-hidden="true"
@@ -247,7 +399,7 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
         </div>
       </section>
 
-      {/* Count-Up Key Figures */}
+      {/* 2. Count-Up Key Figures */}
       <section className="py-12 border-y border-white/10 bg-[#111111]">
         <div className="max-w-[1200px] mx-auto px-4 grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
           <div>
@@ -299,7 +451,7 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
         </div>
       </section>
 
-      {/* Grandma's Warmth Philosophy Split */}
+      {/* 3. Grandma's Warmth Philosophy Split */}
       <section className="py-16 md:py-22 px-4 bg-[#0A0A0A]">
         <div className="max-w-[1200px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6">
@@ -344,7 +496,7 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
         </div>
       </section>
 
-      {/* Scroll-Linked Timeline Layout */}
+      {/* 4. Scroll-Linked Timeline Layout */}
       <section className="py-16 md:py-24 px-4 bg-noise-black border-t border-white/10">
         <div className="max-w-[760px] mx-auto">
           <MotionTitle
@@ -353,55 +505,96 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
             lines={t.aboutPage.timelineTitle.split('\n').map((ln) => ({ segments: [{ text: ln }] }))}
           />
 
-          <div className="timeline-container relative pl-8 sm:pl-12 space-y-12">
+          <div
+            ref={timelineContainerRef}
+            className="timeline-container relative pl-8 sm:pl-12 space-y-12"
+          >
+            {/* Track + Progress line anchored strictly from dot #1 center to dot #last (2026) center */}
             <div
               aria-hidden="true"
-              className="absolute left-3 sm:left-4 top-2 bottom-2 w-[2px] bg-white/15"
-            />
-            <div
-              aria-hidden="true"
-              className="timeline-progress-line origin-top absolute left-3 sm:left-4 top-2 bottom-2 w-[2px] bg-[#E60012]"
-            />
+              className="absolute left-[13px] sm:left-[17px] -translate-x-1/2 w-[2px] bg-white/15"
+              style={
+                spineBounds
+                  ? { top: `${spineBounds.top}px`, height: `${spineBounds.height}px` }
+                  : { top: '30px', bottom: '90px' }
+              }
+            >
+              <div
+                aria-hidden="true"
+                className="timeline-progress-line origin-top w-full h-full bg-[#E60012]"
+              />
+            </div>
 
             {t.aboutPage.milestones.map((item, idx) => {
+              const isFirst = idx === 0;
               const isFinalMilestone =
                 item.year === '2026' || idx === t.aboutPage.milestones.length - 1;
               return (
                 <div
                   key={`${item.year}-${idx}`}
-                  className={`timeline-milestone-item relative rounded-[10px] shadow-lg ${
-                    'bg-[#151515] border border-white/10 p-6'
+                  className={`timeline-milestone-item relative ${
+                    isFinalMilestone ? 'timeline-milestone-highlight' : ''
                   }`}
                 >
                   {isFinalMilestone ? (
                     <span
+                      ref={lastDotRef}
                       aria-hidden="true"
-                      className="absolute -left-[29px] sm:-left-[41px] top-7 w-5 h-5 flex items-center justify-center"
+                      className="absolute -left-[19px] sm:-left-[31px] -translate-x-1/2 top-6 w-[22px] h-[22px] flex items-center justify-center z-10"
                     >
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#E60012]/60 opacity-75" />
-                      <span className="relative inline-flex w-4 h-4 rounded-full bg-[#E60012] border-2 border-white shadow-[0_0_14px_rgba(230,0,18,0.85)]" />
+                      <span className="animate-ping absolute inline-flex h-[28px] w-[28px] rounded-full bg-[#FF2438]/65 opacity-80" />
+                      <span className="relative inline-flex w-[22px] h-[22px] rounded-full bg-white border-[3.5px] border-[#E60012] shadow-[0_0_18px_rgba(255,36,56,0.95)]" />
                     </span>
                   ) : (
                     <span
+                      ref={isFirst ? firstDotRef : undefined}
                       aria-hidden="true"
-                      className="absolute -left-[27px] sm:-left-[39px] top-6 w-4 h-4 rounded-full bg-[#E60012] border-4 border-[#0A0A0A]"
+                      className="absolute -left-[19px] sm:-left-[31px] -translate-x-1/2 top-6 w-4 h-4 rounded-full bg-[#E60012] border-4 border-[#0A0A0A] z-10"
                     />
                   )}
 
-                                      <div className="font-display font-black text-2xl text-[#E60012] tabular-nums">
-                      {item.year}
-                    </div>
+                  {isFinalMilestone ? (
+                    <div
+                      className="animate-timeline-breathe relative overflow-hidden rounded-[10px] p-6 border border-white/35"
+                      style={{
+                        background:
+                          'linear-gradient(135deg, #FF2438 0%, #E60012 55%, #C80010 100%)',
+                        boxShadow:
+                          '0 0 0 1px rgba(255,255,255,0.15), 0 18px 50px rgba(230,0,18,0.55), 0 0 60px rgba(255,36,56,0.35)',
+                      }}
+                    >
+                      {/* Animated diagonal shine sweep */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 overflow-hidden"
+                      >
+                        <div className="animate-timeline-shine absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+                      </div>
 
-                  <h3
-                    className="font-display font-bold text-white text-lg mt-1"
-                  >
-                    {item.title}
-                  </h3>
-                  <p
-                    className="leading-relaxed mt-2 text-[13.5px] text-[#B8B8B8]"
-                  >
-                    {renderMilestoneDesc(item.desc, isFinalMilestone)}
-                  </p>
+                      <div className="relative z-10 font-display font-black text-2xl text-white tabular-nums">
+                        {item.year}
+                      </div>
+
+                      <h3 className="relative z-10 font-display font-bold text-white text-lg mt-1">
+                        {renderMilestoneText(item.title, true)}
+                      </h3>
+                      <p className="relative z-10 leading-relaxed mt-2 text-[13.5px] text-white/95">
+                        {renderMilestoneText(item.desc, true)}
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="rounded-[10px] shadow-lg bg-[#151515] border border-white/10 p-6">
+                      <div className="font-display font-black text-2xl text-[#E60012] tabular-nums">
+                        {item.year}
+                      </div>
+                      <h3 className="font-display font-bold text-white text-lg mt-1">
+                        {item.title}
+                      </h3>
+                      <p className="leading-relaxed mt-2 text-[13.5px] text-[#B8B8B8]">
+                        {renderMilestoneText(item.desc, false)}
+                      </p>
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -409,75 +602,184 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
         </div>
       </section>
 
-      {/* BIA TUYẾT -2°C, BÙNG NỔ CẢM XÚC (red feature section, as in the design) */}
-      <section className="relative overflow-hidden bg-[#D90012] border-t border-white/10">
-        <span
-          aria-hidden="true"
-          className="ice-watermark pointer-events-none select-none absolute inset-x-0 bottom-[2%] text-center font-display font-black leading-[0.85] whitespace-nowrap text-white/[0.13] text-[clamp(5rem,23vw,21rem)] tracking-tight"
-        >
-          HALMAEK
-        </span>
+      {/* 5. NEW SECTION: "BIA TUYẾT -2°C, BÙNG NỔ CẢM XÚC" STANDALONE TITLE BLOCK */}
+      <section className="relative z-0 bg-[#0A0A0A] border-t border-white/10 pt-[56px] pb-[40px] md:pt-[80px] md:pb-[56px] px-4 overflow-hidden">
+        {/* Faint ice-crystal particles on desktop only */}
+        <div className="hidden md:block pointer-events-none opacity-35" aria-hidden="true">
+          <IceCrystalsCanvas />
+        </div>
 
-        <div className="relative z-10 max-w-[1200px] mx-auto px-4 grid grid-cols-1 md:grid-cols-12 items-center gap-8 py-14 md:py-0 md:min-h-[560px]">
-          <div className="md:col-span-4 order-2 md:order-1">
-            <h2 className="font-display font-black uppercase text-white text-[15px] sm:text-[17px] leading-snug max-w-[280px]">
-              {t.aboutPage.patentHeading} {t.aboutPage.patentSub}
-            </h2>
-            <div className="mt-9 relative w-[220px] h-[170px] md:h-[190px]">
-              {[
-                { Icon: Beer, pos: 'left-[62px] top-0' },
-                { Icon: Thermometer, pos: 'left-0 top-[92px]' },
-                { Icon: Snowflake, pos: 'left-[104px] top-[92px]' },
-              ].map(({ Icon, pos }, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  onMouseEnter={() => setIceActive(i)}
-                  onFocus={() => setIceActive(i)}
-                  onClick={() => setIceActive(i)}
-                  aria-label={`${i + 1}`}
-                  className={`absolute ${pos} w-[78px] h-[78px] rounded-full border flex items-center justify-center transition-all duration-500 cursor-pointer ${
-                    iceActive === i
-                      ? 'bg-[#141414] border-[#141414] text-white scale-110 shadow-[0_14px_30px_rgba(0,0,0,0.35)]'
-                      : 'bg-white/10 border-white/35 text-white hover:bg-white/20'
-                  }`}
+        <div className="relative z-10 max-w-[1240px] mx-auto text-center">
+          <motion.p
+            initial={{ opacity: 0, y: -14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="inline-flex items-center justify-center gap-2 text-[#E60012] font-bold uppercase tracking-[0.2em] text-[12px] sm:text-[13px]"
+          >
+            <Snowflake className="w-[14px] h-[14px] shrink-0 animate-spin-slow" aria-hidden="true" />
+            <span>{t.aboutPage.patentEyebrow}</span>
+          </motion.p>
+
+          <MotionTitle
+            as="h2"
+            className="mt-4 font-black text-[clamp(1.65rem,4.3vw,3.95rem)] lg:whitespace-nowrap uppercase leading-[1.06] tracking-[-0.02em] text-white"
+            lines={[{ segments: [{ text: t.aboutPage.patentHeading, className: 'text-white' }] }]}
+          />
+
+          <motion.p
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-3.5 text-[#E60012] font-display font-bold uppercase tracking-[0.04em] text-[15px] sm:text-[20px] leading-snug"
+          >
+            {t.aboutPage.patentSub}
+          </motion.p>
+
+          <motion.p
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.65, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-4 text-[#B8B8B8] text-[15.5px] sm:text-[17px] lg:text-[18px] leading-[1.7] max-w-[980px] mx-auto text-balance"
+          >
+            <RichText text={t.aboutPage.patentDesc} />
+          </motion.p>
+        </div>
+      </section>
+
+      {/* 6. RED TWO-MUG & PATENT SECTION (New 3-column layout, same red look & HALMAEK watermark) */}
+      <section className="red-patent-section relative z-10 bg-[#D90012] border-t border-white/10 overflow-x-clip">
+        {/* Giant faint HALMAEK watermark contained inside its own overflow-hidden wrapper */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-0 overflow-hidden"
+        >
+          <span className="ice-watermark block absolute inset-x-0 bottom-[2%] text-center font-display font-black leading-[0.85] whitespace-nowrap text-white/[0.13] text-[clamp(5rem,23vw,21rem)] tracking-tight">
+            HALMAEK
+          </span>
+        </div>
+
+        <div className="relative z-10 max-w-[1200px] mx-auto px-6 lg:px-4 py-12 lg:py-8 lg:min-h-[600px] flex flex-col items-center gap-7 lg:grid lg:grid-cols-[30%_40%_30%] lg:gap-4 lg:items-center">
+          {/* LEFT COLUMN (desktop 30%): Heading + 3 icons triangle + Caption */}
+          <div className="contents lg:flex lg:flex-col lg:items-center lg:justify-between lg:h-full lg:py-8">
+            <h3 className="red-left-enter order-1 lg:order-none text-center text-white font-display font-extrabold text-[23px] sm:text-[26px] lg:text-[28px] leading-[1.22] whitespace-pre-line">
+              {t.aboutPage.iceLeftTitle}
+            </h3>
+
+            {/* 3 circle icons triangle: 1 top-center, 2 bottom side-by-side */}
+            <div className="red-icons-triangle red-left-enter order-3 lg:order-none lg:my-6 flex flex-col items-center gap-2.5 lg:gap-3">
+              <div className="flex justify-center">
+                {renderCircleBtn(circleControls[0].idx, circleControls[0].Icon)}
+              </div>
+              <div className="flex justify-center gap-3 lg:gap-3.5">
+                {renderCircleBtn(circleControls[1].idx, circleControls[1].Icon)}
+                {renderCircleBtn(circleControls[2].idx, circleControls[2].Icon)}
+              </div>
+            </div>
+
+            <p className="red-left-enter order-4 lg:order-none text-center lg:text-left lg:self-start text-white text-[14px] leading-relaxed max-w-[290px]">
+              {t.aboutPage.iceCaption}
+            </p>
+          </div>
+
+          {/* CENTER COLUMN (desktop 40%): Big floating mug image (~120% height of section, unbroken) */}
+          <div className="red-mug-enter order-2 lg:order-none relative flex items-center justify-center w-full">
+            <div className="relative inline-flex items-center justify-center">
+              <ResilientImage
+                src={content.media.brandIceMug || MEDIA_ASSETS.brandIceMug}
+                fallbackSrc={MEDIA_ASSETS.brandIceMug}
+                alt={content.mediaAlts.brandIceMug || 'Bia Tuyết Halmaek -2°C'}
+                loading="eager"
+                className="animate-float-idle w-auto h-[380px] sm:h-[440px] lg:h-[700px] xl:h-[740px] lg:-mt-20 lg:-mb-10 max-w-full object-contain drop-shadow-[0_28px_32px_rgba(0,0,0,0.42)]"
+              />
+              {pourShimmerPlayed && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 overflow-hidden"
                 >
-                  <Icon className="w-8 h-8" strokeWidth={1.6} />
-                </button>
-              ))}
+                  <div className="animate-pour-shimmer mx-auto w-24 h-44 bg-gradient-to-b from-white/0 via-white/45 to-white/0 blur-md" />
+                </div>
+              )}
             </div>
           </div>
 
-          <div className="md:col-span-4 order-1 md:order-2 flex justify-center">
-            <ResilientImage
-              src={content.media.brandIceMug || MEDIA_ASSETS.brandIceMug}
-              fallbackSrc={MEDIA_ASSETS.brandIceMug}
-              alt={content.mediaAlts.brandIceMug || 'Bia Tuyết Halmaek -2°C'}
-              loading="eager"
-              className="animate-float-idle w-auto h-[340px] sm:h-[420px] md:h-[500px] max-w-full object-contain drop-shadow-[0_28px_28px_rgba(0,0,0,0.35)]"
-            />
-          </div>
+          {/* RIGHT COLUMN (desktop 30%): Patent heading + Tilted Certificate with peeking back sheet */}
+          <div className="contents lg:flex lg:flex-col lg:items-center lg:justify-center lg:gap-7">
+            <h3 className="red-right-enter order-5 lg:order-none text-center text-white font-display font-extrabold text-[22px] sm:text-[26px] lg:text-[28px] leading-[1.22] whitespace-pre-line">
+              {t.aboutPage.icePatentTitle}
+            </h3>
 
-          <div className="md:col-span-4 order-3 space-y-8 md:pl-6">
-            {[
-              { Icon: ShieldCheck, title: t.aboutPage.iceFeature1Title, desc: t.aboutPage.iceFeature1Desc },
-              { Icon: Award, title: t.aboutPage.iceFeature2Title, desc: t.aboutPage.iceFeature2Desc },
-            ].map(({ Icon, title, desc }, i) => (
-              <div key={i} className="flex items-start gap-4">
-                <span className="shrink-0 w-11 h-11 rounded-full border border-white/45 flex items-center justify-center text-white">
-                  <Icon className="w-5 h-5" strokeWidth={1.6} />
-                </span>
-                <div>
-                  <h3 className="font-display font-black text-[17px] leading-tight text-white whitespace-pre-line">{title}</h3>
-                  <p className="mt-1.5 text-[13px] text-white/90 leading-relaxed max-w-[250px]">{desc}</p>
-                </div>
-              </div>
-            ))}
+            <button
+              type="button"
+              data-cursor="view"
+              onClick={() => setPatentLightboxOpen(true)}
+              aria-label={patentCertAlt}
+              className="red-right-enter order-6 lg:order-none group relative block w-full max-w-[240px] lg:max-w-[320px] mx-auto pt-1 pb-2 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-[4px]"
+            >
+              {/* Second grey sheet peeking out behind the patent certificate */}
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 translate-x-2 translate-y-1.5 rotate-[3deg] bg-[#D4D6DB] rounded-[2px] shadow-[0_12px_28px_rgba(0,0,0,0.28)] transition-transform duration-300 ease-out group-hover:rotate-[1deg] group-hover:translate-x-1"
+              />
+              {/* Main patent certificate sheet */}
+              <span className="relative block bg-white p-1.5 sm:p-2 rounded-[2px] shadow-[0_22px_45px_rgba(0,0,0,0.42)] -rotate-4 transition-transform duration-300 ease-out group-hover:rotate-0 group-hover:scale-[1.04]">
+                <ResilientImage
+                  src={patentCertSrc}
+                  fallbackSrc={MEDIA_ASSETS.brandPatentImage}
+                  alt={patentCertAlt}
+                  loading="eager"
+                  className="w-full h-auto aspect-[3/4] object-cover block"
+                />
+              </span>
+            </button>
           </div>
         </div>
       </section>
 
-      {/* TRẢI NGHIỆM HALMAEK (video) */}
+      {/* Lightbox modal for full-size patent certificate */}
+      <AnimatePresence>
+        {patentLightboxOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            onClick={() => setPatentLightboxOpen(false)}
+            className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+            role="dialog"
+            aria-modal="true"
+            aria-label={patentCertAlt}
+          >
+            <motion.div
+              initial={{ scale: 0.94, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.94, opacity: 0 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-w-[560px] w-full bg-white p-2 sm:p-3 rounded-[6px] shadow-[0_30px_90px_rgba(0,0,0,0.75)]"
+            >
+              <button
+                type="button"
+                onClick={() => setPatentLightboxOpen(false)}
+                aria-label={t.menuPage.dishCloseBtn}
+                className="absolute -top-3.5 -right-3.5 w-9 h-9 rounded-full bg-[#E60012] hover:bg-[#B3000F] text-white flex items-center justify-center shadow-lg transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+              <ResilientImage
+                src={patentCertSrc}
+                fallbackSrc={MEDIA_ASSETS.brandPatentImage}
+                alt={patentCertAlt}
+                className="w-full max-h-[82vh] object-contain block"
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* 7. TRẢI NGHIỆM HALMAEK (video) */}
       <section className="bg-noise-black py-16 md:py-24 px-4">
         <div className="max-w-[1000px] mx-auto">
           <div className="text-center">
@@ -501,7 +803,7 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
         </div>
       </section>
 
-      {/* CÂU HỎI THƯỜNG GẶP (chat-style accordion) */}
+      {/* 8. CÂU HỎI THƯỜNG GẶP (chat-style accordion) */}
       <section className="bg-[#D90012] py-16 md:py-24 px-4">
         <div className="max-w-[1000px] mx-auto">
           <MotionTitle
@@ -530,7 +832,9 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
                       {item.q}
                     </span>
                     <span className="ml-auto shrink-0 w-8 h-8 rounded-full bg-[#141414] text-white flex items-center justify-center">
-                      <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
+                      <ChevronDown
+                        className={`w-4 h-4 transition-transform duration-300 ${open ? 'rotate-180' : ''}`}
+                      />
                     </span>
                   </button>
 
@@ -562,7 +866,7 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
         </div>
       </section>
 
-      {/* THÀNH TỰU THƯƠNG HIỆU (certificates) */}
+      {/* 9. THÀNH TỰU THƯƠNG HIỆU (certificates) */}
       <section className="bg-[#0A0A0A] py-16 md:py-22 px-4">
         <div className="max-w-[1000px] mx-auto text-center">
           <MotionTitle
@@ -610,6 +914,7 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
         </div>
       </section>
 
+      {/* 10 & 11. Newsletter + Footer */}
       <NewsletterBar />
       <Footer onNavigate={onNavigate} onOpenBooking={() => onOpenBooking()} />
     </div>

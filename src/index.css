@@ -380,6 +380,75 @@
   transform: perspective(900px) translateY(-8px) rotateX(2.5deg) rotateY(-2.5deg);
 }
 
+/* Brand 2026 milestone subtle breathing glow + diagonal shine sweep */
+@keyframes timeline-breathe {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.012);
+  }
+}
+
+.animate-timeline-breathe {
+  animation: timeline-breathe 3s ease-in-out infinite;
+}
+
+@keyframes timeline-shine-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.42;
+  }
+  42% {
+    transform: translateX(240%) skewX(-22deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(240%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.animate-timeline-shine {
+  animation: timeline-shine-sweep 4s ease-in-out infinite;
+}
+
+/* Slow 20s linear rotation for snowflake eyebrow icon */
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 20s linear infinite;
+}
+
+/* One-shot vertical beer pour shimmer on mug entrance */
+@keyframes pour-shimmer-down {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(120%);
+    opacity: 0;
+  }
+}
+
+.animate-pour-shimmer {
+  animation: pour-shimmer-down 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.15s 1 forwards;
+}
+
 /* Reduced motion compliance */
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,
@@ -389,6 +458,10 @@
   .animate-ice-drift,
   .animate-bubble-rise,
   .star-shine-bar,
+  .animate-timeline-breathe,
+  .animate-timeline-shine,
+  .animate-spin-slow,
+  .animate-pour-shimmer,
   .bg-noise-dark::before,
   .bg-noise-black::before {
     animation: none !important;

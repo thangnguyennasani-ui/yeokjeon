@@ -10,6 +10,7 @@ export const MEDIA_ASSETS = {
   signatureMugs: '/assets/brand/signature-mugs.jpg',
   /** transparent cut-out of the two mugs (used for dish cards) */
   brandIceMug: '/src/assets/images/signature_ice_beer_mugs_1796719674329.jpg',
+  brandPatentImage: '/assets/brand/patent-certificate.png',
   signatureMugsCutout: '/src/assets/images/signature_ice_beer_mugs_1796719674329.jpg',
   pubInterior: '/src/assets/images/pub_interior_halmaek_1796719672785.jpg',
 };

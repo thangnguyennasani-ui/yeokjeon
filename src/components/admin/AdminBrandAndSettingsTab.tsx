@@ -28,7 +28,10 @@ export const AdminBrandTab: React.FC<TabProps> = ({
     | 'patentEyebrow'
     | 'patentHeading'
     | 'patentSub'
-    | 'patentDesc';
+    | 'patentDesc'
+    | 'iceLeftTitle'
+    | 'iceCaption'
+    | 'icePatentTitle';
 
   const setAboutField = (field: AboutTextField, lang: Language, val: string) => {
     updateDraft((prev) => ({
@@ -174,6 +177,40 @@ export const AdminBrandTab: React.FC<TabProps> = ({
           }
           onNotify={onNotify}
           serverStorageWritable={serverStorageWritable}
+        />
+        <ImageSlot
+          label="Ảnh bằng sáng chế (PNG/JPG, tỉ lệ dọc)"
+          url={draft.media.brandPatentImage || MEDIA_ASSETS.brandPatentImage}
+          alt={draft.mediaAlts.brandPatentImage || ''}
+          defaultUrl={MEDIA_ASSETS.brandPatentImage}
+          onChangeUrl={(u) =>
+            updateDraft((prev) => ({ ...prev, media: { ...prev.media, brandPatentImage: u } }))
+          }
+          onChangeAlt={(a) =>
+            updateDraft((prev) => ({
+              ...prev,
+              mediaAlts: { ...prev.mediaAlts, brandPatentImage: a },
+            }))
+          }
+          onNotify={onNotify}
+          serverStorageWritable={serverStorageWritable}
+        />
+        <TriLangField
+          label="Tiêu đề cột trái mục Bia Tuyết"
+          multiline
+          values={getAboutTri('iceLeftTitle')}
+          onChange={(l, v) => setAboutField('iceLeftTitle', l, v)}
+        />
+        <TriLangField
+          label="Chú thích đáy cột trái mục Bia Tuyết"
+          values={getAboutTri('iceCaption')}
+          onChange={(l, v) => setAboutField('iceCaption', l, v)}
+        />
+        <TriLangField
+          label="Tiêu đề cột phải (Bằng sáng chế) mục Bia Tuyết"
+          multiline
+          values={getAboutTri('icePatentTitle')}
+          onChange={(l, v) => setAboutField('icePatentTitle', l, v)}
         />
         <TriLangField
           label="Tiêu đề Triết lý"

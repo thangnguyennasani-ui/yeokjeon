@@ -233,6 +233,9 @@ export interface TranslationSchema {
     iceFeature1Desc: string;
     iceFeature2Title: string;
     iceFeature2Desc: string;
+    iceLeftTitle: string;
+    iceCaption: string;
+    icePatentTitle: string;
     faq: {
       title1: string;
       title2: string;
@@ -620,6 +623,9 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       iceFeature1Desc: 'Chăm chút xuyên suốt từ bảo quản đến khi rót vào ly.',
       iceFeature2Title: 'Công nghệ\nđộc quyền.',
       iceFeature2Desc: 'Phương pháp bia lạnh có bằng sáng chế tại Hàn Quốc.',
+      iceLeftTitle: 'Nhiệt độ ngon nhất\nBia tươi ủ lạnh',
+      iceCaption: 'Bia tươi được ủ lạnh ở nhiệt độ dưới 0°C trong 48 giờ.',
+      icePatentTitle: 'Thương hiệu bia ủ lạnh\nduy nhất tại Hàn Quốc\nsở hữu bằng sáng chế',
       faq: {
         title1: 'CÂU HỎI',
         title2: 'THƯỜNG GẶP',
@@ -1043,6 +1049,9 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       iceFeature1Desc: 'Careful attention from storage all the way to the pour.',
       iceFeature2Title: 'Exclusive\ntechnology.',
       iceFeature2Desc: 'A patented cold-beer method developed in Korea.',
+      iceLeftTitle: 'The ideal temperature\nCold-aged draft beer',
+      iceCaption: 'Draft beer aged for 48 hours at sub-zero temperature.',
+      icePatentTitle: 'The only cold-aged beer brand\nin Korea holding a patent',
       faq: {
         title1: 'FREQUENTLY',
         title2: 'ASKED QUESTIONS',
@@ -1460,6 +1469,9 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       iceFeature1Desc: '보관부터 잔에 따르는 순간까지 세심하게 관리합니다.',
       iceFeature2Title: '독점\n기술.',
       iceFeature2Desc: '한국에서 특허를 받은 냉각 맥주 공법입니다.',
+      iceLeftTitle: '가장 맛있는 온도\n저온숙성 생맥주',
+      iceCaption: '생맥주를 영하의 저온으로 48시간 숙성합니다.',
+      icePatentTitle: '저온 숙성 맥주 브랜드 중\n국내 유일 특허권 소유',
       faq: {
         title1: '자주 묻는',
         title2: '질문',
