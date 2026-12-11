@@ -220,7 +220,7 @@
         "bestEyebrow": "TUYỂN CHỌN ĐẶC BIỆT",
         "bestTitle": "MUST TRY MUST HAVE",
         "bestDesc": "Những món được yêu thích nhất, được tuyển chọn từ thực đơn hàng tháng của Halmaek.",
-        "pairingTitle1": "BIA TUYẾT ĐỈNH CAO,",
+        "pairingTitle1": "BIA TUYẾT ĐỈNH CAO",
         "pairingTitle2": "MÓN NGON SIÊU CẤP",
         "pairingDesc": "Mang bản sắc nhậu chuẩn Hàn vào từng món ăn với hương vị đặc trưng riêng, dư vị khó cưỡng, không gian trải nghiệm đặc biệt kết nối mọi người gần nhau hơn.",
         "menuEyebrow": "THỰC ĐƠN ĐA DẠNG",
@@ -618,7 +618,7 @@
         "bestEyebrow": "CHEF’S SELECTION",
         "bestTitle": "MUST TRY MUST HAVE",
         "bestDesc": "Our highest-rated crowd favorites curated from Halmaek’s monthly pub menu.",
-        "pairingTitle1": "PREMIUM ICE BEER,",
+        "pairingTitle1": "PREMIUM ICE BEER",
         "pairingTitle2": "SUPER DELICIOUS DISHES",
         "pairingDesc": "Bringing authentic Korean drinking culture into every dish, with distinctive flavors, an irresistible aftertaste and a special space that brings people closer together.",
         "menuEyebrow": "FULL SELECTION",
@@ -1016,7 +1016,7 @@
         "bestEyebrow": "主厨推荐",
         "bestTitle": "MUST TRY MUST HAVE",
         "bestDesc": "精选 Halmaek 每月人气最高、最受食客喜爱的招牌美味。",
-        "pairingTitle1": "顶级雪花冰啤，",
+        "pairingTitle1": "顶级雪花冰啤",
         "pairingTitle2": "超赞美味佳肴",
         "pairingDesc": "将地道韩式酒馆文化融入每一道菜，独特风味、令人难忘的回味，以及拉近彼此距离的特别空间。",
         "menuEyebrow": "丰富选择",
@@ -2618,7 +2618,7 @@
     }
   },
   "meta": {
-    "lastSaved": "2026-12-10T13:42:21.219Z",
-    "version": 4
+    "lastSaved": "2026-12-11T02:38:52.084Z",
+    "version": 5
   }
 }
