@@ -1,5 +1,5 @@
 {
-  "layoutVersion": 5,
+  "layoutVersion": 6,
   "media": {
     "logo": "/assets/brand/logo-header.png",
     "logoFooter": "/assets/brand/logo-footer.png",
@@ -14,6 +14,7 @@
     "brandHeroImage": "/src/assets/images/hero_clinking_beer_1796719669750.jpg",
     "brandPhilosophyImage": "/src/assets/images/pub_interior_halmaek_1796719672785.jpg",
     "brandIceMug": "/src/assets/images/signature_ice_beer_mugs_1796719674329.jpg",
+    "brandPatentImage": "/assets/brand/patent-certificate.png",
     "expCard1": "/src/assets/images/hero_clinking_beer_1796719669750.jpg",
     "expCard2": "/src/assets/images/dish_spicy_noodles_beer_1796719671447.jpg",
     "expCard3": "/src/assets/images/dish_crispy_chicken_cheese_1796719672531.jpg",
@@ -32,6 +33,7 @@
     "brandHeroImage": "Yeokjeon Halmaek 1982 Heritage",
     "brandPhilosophyImage": "Không gian ấm cúng Halmaek",
     "brandIceMug": "Ly Bia Tuyết Halmaek -2°C",
+    "brandPatentImage": "Bằng sáng chế công nghệ ủ lạnh bia -2°C tại Hàn Quốc",
     "expCard1": "Thương hiệu Halmaek",
     "expCard2": "Menu Halmaek",
     "expCard3": "Nguyên liệu",
@@ -294,6 +296,9 @@
         "iceFeature1Desc": "Chăm chút xuyên suốt từ bảo quản đến khi rót vào ly.",
         "iceFeature2Title": "Công nghệ\nđộc quyền.",
         "iceFeature2Desc": "Phương pháp bia lạnh có bằng sáng chế tại Hàn Quốc.",
+        "iceLeftTitle": "Nhiệt độ ngon nhất\nBia tươi ủ lạnh",
+        "iceCaption": "Bia tươi được ủ lạnh ở nhiệt độ dưới 0°C trong 48 giờ.",
+        "icePatentTitle": "Thương hiệu bia ủ lạnh\nduy nhất tại Hàn Quốc\nsở hữu bằng sáng chế",
         "faq": {
           "title1": "CÂU HỎI",
           "title2": "THƯỜNG GẶP",
@@ -723,6 +728,9 @@
         "iceFeature1Desc": "Careful attention from storage all the way to the pour.",
         "iceFeature2Title": "Exclusive\ntechnology.",
         "iceFeature2Desc": "A patented cold-beer method developed in Korea.",
+        "iceLeftTitle": "The ideal temperature\nCold-aged draft beer",
+        "iceCaption": "Draft beer aged for 48 hours at sub-zero temperature.",
+        "icePatentTitle": "The only cold-aged beer brand\nin Korea holding a patent",
         "faq": {
           "title1": "FREQUENTLY",
           "title2": "ASKED QUESTIONS",
@@ -1152,6 +1160,9 @@
         "iceFeature1Desc": "보관부터 잔에 따르는 순간까지 세심하게 관리합니다.",
         "iceFeature2Title": "독점\n기술.",
         "iceFeature2Desc": "한국에서 특허를 받은 냉각 맥주 공법입니다.",
+        "iceLeftTitle": "가장 맛있는 온도\n저온숙성 생맥주",
+        "iceCaption": "생맥주를 영하의 저온으로 48시간 숙성합니다.",
+        "icePatentTitle": "저온 숙성 맥주 브랜드 중\n국내 유일 특허권 소유",
         "faq": {
           "title1": "자주 묻는",
           "title2": "질문",
