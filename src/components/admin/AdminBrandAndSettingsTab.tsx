@@ -1,6 +1,6 @@
 import React from 'react';
 import { Plus, Trash2, ArrowUp, ArrowDown } from 'lucide-react';
-import { Language } from '../../i18n/translations';
+import { Language, TRANSLATIONS } from '../../i18n/translations';
 import { MEDIA_ASSETS } from '../../data/brandData';
 import { SiteContent } from '../../data/defaultContent';
 import { CollapsibleCard, ImageSlot, TriLangField } from './AdminFields';
@@ -51,6 +51,36 @@ export const AdminBrandTab: React.FC<TabProps> = ({
     EN: draft.i18n.EN.aboutPage[field],
     KR: draft.i18n.KR.aboutPage[field],
   });
+
+  const getIceIconTri = (idx: number, field: 'label' | 'value' | 'sub'): Record<Language, string> => ({
+    VN: draft.i18n.VN.aboutPage.iceIcons?.[idx]?.[field] ?? TRANSLATIONS.VN.aboutPage.iceIcons[idx][field],
+    EN: draft.i18n.EN.aboutPage.iceIcons?.[idx]?.[field] ?? TRANSLATIONS.EN.aboutPage.iceIcons[idx][field],
+    KR: draft.i18n.KR.aboutPage.iceIcons?.[idx]?.[field] ?? TRANSLATIONS.KR.aboutPage.iceIcons[idx][field],
+  });
+
+  const setIceIconField = (
+    idx: number,
+    field: 'label' | 'value' | 'sub',
+    lang: Language,
+    val: string
+  ) => {
+    updateDraft((prev) => {
+      const currentList = prev.i18n[lang].aboutPage.iceIcons || [];
+      const fallbackList = TRANSLATIONS[lang].aboutPage.iceIcons;
+      const nextList = [0, 1, 2].map((i) => ({ ...(currentList[i] || fallbackList[i]) }));
+      nextList[idx] = { ...nextList[idx], [field]: val };
+      return {
+        ...prev,
+        i18n: {
+          ...prev.i18n,
+          [lang]: {
+            ...prev.i18n[lang],
+            aboutPage: { ...prev.i18n[lang].aboutPage, iceIcons: nextList },
+          },
+        },
+      };
+    });
+  };
 
   const patentFeatures =
     draft.brandConfig?.patentFeatures || draft.menuConfig.patentFeatures || [];
@@ -224,6 +254,36 @@ export const AdminBrandTab: React.FC<TabProps> = ({
           values={getAboutTri('philosophyDesc')}
           onChange={(l, v) => setAboutField('philosophyDesc', l, v)}
         />
+      </CollapsibleCard>
+
+      <CollapsibleCard title="3 icon Bia Tuyết">
+        {[
+          { idx: 0, title: 'Icon 1 — Nhiệt độ (Nhiệt kế + Bông tuyết)' },
+          { idx: 1, title: 'Icon 2 — Thời gian (Đồng hồ)' },
+          { idx: 2, title: 'Icon 3 — Ly thủy tinh (Ly bia phủ tuyết)' },
+        ].map((item) => (
+          <div
+            key={item.idx}
+            className="bg-[#1A1A1A] border border-white/10 rounded-[8px] p-4 space-y-3"
+          >
+            <p className="text-xs font-bold text-[#E60012]">{item.title}</p>
+            <TriLangField
+              label="Giá trị nổi bật (VD: -2°C, 48H, Cấp đông)"
+              values={getIceIconTri(item.idx, 'value')}
+              onChange={(l, v) => setIceIconField(item.idx, 'value', l, v)}
+            />
+            <TriLangField
+              label="Nhãn (Label)"
+              values={getIceIconTri(item.idx, 'label')}
+              onChange={(l, v) => setIceIconField(item.idx, 'label', l, v)}
+            />
+            <TriLangField
+              label="Dòng mô tả phụ (Sub-line)"
+              values={getIceIconTri(item.idx, 'sub')}
+              onChange={(l, v) => setIceIconField(item.idx, 'sub', l, v)}
+            />
+          </div>
+        ))}
       </CollapsibleCard>
 
       <CollapsibleCard title="2. Các cột mốc Lịch sử (Timeline)">

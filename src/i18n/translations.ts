@@ -236,6 +236,11 @@ export interface TranslationSchema {
     iceLeftTitle: string;
     iceCaption: string;
     icePatentTitle: string;
+    iceIcons: {
+      label: string;
+      value: string;
+      sub: string;
+    }[];
     faq: {
       title1: string;
       title2: string;
@@ -626,6 +631,11 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       iceLeftTitle: 'Nhiệt độ ngon nhất\nBia tươi ủ lạnh',
       iceCaption: 'Bia tươi được ủ lạnh ở nhiệt độ dưới 0°C trong 48 giờ.',
       icePatentTitle: 'Thương hiệu bia ủ lạnh\nduy nhất tại Hàn Quốc\nsở hữu bằng sáng chế',
+      iceIcons: [
+        { label: 'Nhiệt độ', value: '-2°C', sub: 'Ủ lạnh' },
+        { label: 'Thời gian', value: '48H', sub: 'Ủ liên tục 48 giờ' },
+        { label: 'Ly thủy tinh', value: 'Cấp đông', sub: 'Ly lạnh buốt, giữ bọt tuyết' },
+      ],
       faq: {
         title1: 'CÂU HỎI',
         title2: 'THƯỜNG GẶP',
@@ -1052,6 +1062,11 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       iceLeftTitle: 'The ideal temperature\nCold-aged draft beer',
       iceCaption: 'Draft beer aged for 48 hours at sub-zero temperature.',
       icePatentTitle: 'The only cold-aged beer brand\nin Korea holding a patent',
+      iceIcons: [
+        { label: 'Temperature', value: '-2°C', sub: 'Cold-aged' },
+        { label: 'Time', value: '48H', sub: '48 hours of continuous aging' },
+        { label: 'Glass', value: 'Frozen', sub: 'Ice-cold glass keeps the snow foam' },
+      ],
       faq: {
         title1: 'FREQUENTLY',
         title2: 'ASKED QUESTIONS',
@@ -1472,6 +1487,11 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       iceLeftTitle: '가장 맛있는 온도\n저온숙성 생맥주',
       iceCaption: '생맥주를 영하의 저온으로 48시간 숙성합니다.',
       icePatentTitle: '저온 숙성 맥주 브랜드 중\n국내 유일 특허권 소유',
+      iceIcons: [
+        { label: '온도', value: '-2°C', sub: '저온 숙성' },
+        { label: '시간', value: '48시간', sub: '48시간 연속 숙성' },
+        { label: '잔', value: '급속 냉동', sub: '얼음처럼 차가운 유리잔' },
+      ],
       faq: {
         title1: '자주 묻는',
         title2: '질문',

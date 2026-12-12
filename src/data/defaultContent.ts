@@ -440,7 +440,7 @@ export function createDefaultContent(): SiteContent {
   ];
 
   return {
-    layoutVersion: 6,
+    layoutVersion: 7,
     media: {
       logo: MEDIA_ASSETS.logo,
       logoFooter: MEDIA_ASSETS.logoFooter,
@@ -773,6 +773,14 @@ function mergeLangWithMigration(
     iceLeftTitle: rawAboutPage?.iceLeftTitle ?? defLang.aboutPage.iceLeftTitle,
     iceCaption: rawAboutPage?.iceCaption ?? defLang.aboutPage.iceCaption,
     icePatentTitle: rawAboutPage?.icePatentTitle ?? defLang.aboutPage.icePatentTitle,
+    iceIcons:
+      Array.isArray(rawAboutPage?.iceIcons) && rawAboutPage.iceIcons.length >= 3
+        ? rawAboutPage.iceIcons.slice(0, 3).map((ic, idx) => ({
+            label: ic?.label ?? defLang.aboutPage.iceIcons[idx].label,
+            value: ic?.value ?? defLang.aboutPage.iceIcons[idx].value,
+            sub: ic?.sub ?? defLang.aboutPage.iceIcons[idx].sub,
+          }))
+        : defLang.aboutPage.iceIcons,
     faq: rawAboutPage?.faq?.items?.length ? rawAboutPage.faq : defLang.aboutPage.faq,
   };
 
@@ -876,6 +884,7 @@ export function mergeAndMigrateSiteContent(
   const needsV4Migration = currentLayoutVer < 4;
   const needsV5Migration = currentLayoutVer < 5;
   const needsV6Migration = currentLayoutVer < 6;
+  const needsV7Migration = currentLayoutVer < 7;
 
   const bookingMigration = migrateBookingLayout(
     {
@@ -979,7 +988,7 @@ export function mergeAndMigrateSiteContent(
   const merged: SiteContent = {
     ...defaults,
     ...clean,
-    layoutVersion: 6,
+    layoutVersion: 7,
     media: nextMedia,
     mediaAlts: { ...defaults.mediaAlts, ...(clean.mediaAlts || {}) },
     i18n: {
@@ -1070,6 +1079,17 @@ export function mergeAndMigrateSiteContent(
     }
   }
 
+  // ---- v7 migration: restore 3 ice-beer circle icons (Temperature / Time / Glass) ----
+  if (needsV7Migration) {
+    (['VN', 'EN', 'KR'] as Language[]).forEach((lg) => {
+      const defIcons = defaults.i18n[lg].aboutPage.iceIcons;
+      const cur = merged.i18n[lg].aboutPage.iceIcons;
+      if (!Array.isArray(cur) || cur.length < 3) {
+        merged.i18n[lg].aboutPage.iceIcons = defIcons.map((item) => ({ ...item }));
+      }
+    });
+  }
+
   return {
     content: merged,
     migrated:
@@ -1077,6 +1097,7 @@ export function mergeAndMigrateSiteContent(
       needsV4Migration ||
       needsV5Migration ||
       needsV6Migration ||
+      needsV7Migration ||
       bookingMigration.migrated,
   };
 }

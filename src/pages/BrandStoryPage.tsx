@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion, AnimatePresence } from 'motion/react';
-import { Beer, ChevronDown, Snowflake, Thermometer, User, X } from 'lucide-react';
+import { ChevronDown, Snowflake, Thermometer, User, X } from 'lucide-react';
 import { ExperienceVideoPlayer } from '../components/ExperienceVideoPlayer';
 import { IceCrystalsCanvas } from '../components/IceCrystalsCanvas';
 import { useLanguage } from '../context/LanguageContext';
@@ -47,16 +47,18 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
   const lastDotRef = useRef<HTMLSpanElement>(null);
 
   const [svgDrawn, setSvgDrawn] = useState(false);
-  const [iceActive, setIceActive] = useState(1);
+  const [iceActive, setIceActive] = useState(0);
+  const [icePaused, setIcePaused] = useState(false);
   const [faqOpen, setFaqOpen] = useState<number | null>(0);
   const [patentLightboxOpen, setPatentLightboxOpen] = useState(false);
   const [pourShimmerPlayed, setPourShimmerPlayed] = useState(false);
   const [spineBounds, setSpineBounds] = useState<{ top: number; height: number } | null>(null);
 
   useEffect(() => {
+    if (icePaused) return;
     const id = window.setInterval(() => setIceActive((p) => (p + 1) % 3), 2800);
     return () => window.clearInterval(id);
-  }, []);
+  }, [icePaused]);
 
   useEffect(() => {
     if (!patentLightboxOpen) return;
@@ -245,7 +247,21 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
         opacity: 0,
         duration: 0.55,
         stagger: 0.1,
-        ease: 'back.out(1.4)',
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: '.red-icons-triangle',
+          start: 'top 86%',
+          once: true,
+        },
+      });
+
+      gsap.from('.red-icon-label', {
+        y: 12,
+        opacity: 0,
+        duration: 0.5,
+        delay: 0.12,
+        stagger: 0.1,
+        ease: 'power3.out',
         scrollTrigger: {
           trigger: '.red-icons-triangle',
           start: 'top 86%',
@@ -287,30 +303,147 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
     content.mediaAlts.brandPatentImage ||
     t.aboutPage.icePatentTitle.replace(/\n/g, ' ');
 
-  const circleControls = [
-    { idx: 0, Icon: Beer },
-    { idx: 1, Icon: Thermometer },
-    { idx: 2, Icon: Snowflake },
-  ];
+  const iceIcons = t.aboutPage.iceIcons;
 
-  const renderCircleBtn = (idx: number, Icon: React.ComponentType<{ className?: string; strokeWidth?: number }>) => {
-    const active = iceActive === idx;
+  const renderIceIconGraphic = (idx: number, active: boolean) => {
+    if (idx === 0) {
+      // 1) TEMPERATURE: thermometer + tiny 14px snowflake beside it; shivers on activation
+      return (
+        <span
+          className={`inline-flex items-center justify-center relative ${
+            active ? 'animate-ice-shiver' : ''
+          }`}
+        >
+          <Thermometer className="w-[40px] h-[40px] lg:w-[48px] lg:h-[48px]" strokeWidth={1.6} />
+          <Snowflake
+            className="w-[14px] h-[14px] -ml-1.5 -mt-5 shrink-0"
+            strokeWidth={1.7}
+            aria-hidden="true"
+          />
+        </span>
+      );
+    }
+    if (idx === 1) {
+      // 2) TIME: thin-line clock whose minute hand rotates 1 full turn (1.2s) on activation
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="w-[40px] h-[40px] lg:w-[48px] lg:h-[48px]"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9.5" />
+          <line x1="12" y1="12" x2="15.5" y2="14" />
+          <line
+            x1="12"
+            y1="12"
+            x2="12"
+            y2="6.5"
+            className={active ? 'animate-clock-hand-spin' : ''}
+            style={{ transformOrigin: '12px 12px' }}
+          />
+        </svg>
+      );
+    }
+    // 3) GLASS: thin-line frosted beer mug with foam and twinkling ice/snow dots
     return (
-      <button
-        key={idx}
-        type="button"
-        onMouseEnter={() => setIceActive(idx)}
-        onFocus={() => setIceActive(idx)}
-        onClick={() => setIceActive(idx)}
-        aria-label={`${idx + 1}`}
-        className={`red-icon-pop w-[96px] h-[96px] lg:w-[130px] lg:h-[130px] rounded-full border-[1.5px] flex items-center justify-center transition-all duration-500 cursor-pointer ${
-          active
-            ? 'bg-[#141414] border-[#141414] text-white scale-[1.06] shadow-[0_16px_36px_rgba(0,0,0,0.4)]'
-            : 'bg-transparent border-white/60 text-white hover:bg-white/15'
-        }`}
+      <svg
+        viewBox="0 0 48 48"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="w-[40px] h-[40px] lg:w-[48px] lg:h-[48px]"
+        aria-hidden="true"
       >
-        <Icon className="w-9 h-9 lg:w-12 lg:h-12" strokeWidth={1.35} />
-      </button>
+        <path d="M12 17h20v20a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V17Z" />
+        <path d="M32 21h4.5a3.5 3.5 0 0 1 3.5 3.5v7a3.5 3.5 0 0 1-3.5 3.5H32" />
+        <path d="M11 17c-1.5-2.5 0-5.8 3-6.2 1.2-2.6 4.6-3.8 7.4-2.5 2-1.8 5.6-1.6 7.4.6 3.2.2 5.2 3.3 3.7 6.1" />
+        <line x1="18" y1="22" x2="18" y2="35" />
+        <line x1="25.5" y1="22" x2="25.5" y2="35" />
+        <circle
+          cx="15"
+          cy="27"
+          r="1.15"
+          fill="currentColor"
+          stroke="none"
+          className={active ? 'animate-frost-twinkle-1' : 'opacity-85'}
+        />
+        <circle
+          cx="29"
+          cy="24.5"
+          r="1.05"
+          fill="currentColor"
+          stroke="none"
+          className={active ? 'animate-frost-twinkle-2' : 'opacity-85'}
+        />
+        <circle
+          cx="22"
+          cy="30.5"
+          r="1.15"
+          fill="currentColor"
+          stroke="none"
+          className={active ? 'animate-frost-twinkle-3' : 'opacity-85'}
+        />
+      </svg>
+    );
+  };
+
+  const renderIceIconItem = (idx: number, layoutClass: string) => {
+    const active = iceActive === idx;
+    const item = iceIcons[idx] || { label: '', value: '', sub: '' };
+    return (
+      <div
+        key={idx}
+        className={`flex flex-col items-center text-center w-full max-w-[150px] ${layoutClass}`}
+      >
+        <div className="red-icon-pop">
+          <button
+            type="button"
+            onMouseEnter={() => setIceActive(idx)}
+            onFocus={() => setIceActive(idx)}
+            onClick={() => setIceActive(idx)}
+            aria-label={`${item.label}: ${item.value}`}
+            aria-pressed={active}
+            className={`relative w-[88px] h-[88px] min-[360px]:w-[92px] min-[360px]:h-[92px] md:w-[104px] md:h-[104px] lg:w-[130px] lg:h-[130px] rounded-full border-[1.5px] flex items-center justify-center transition-all duration-500 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+              active
+                ? 'bg-[#141414] border-[#141414] text-white scale-[1.06] shadow-[0_16px_36px_rgba(0,0,0,0.42)]'
+                : 'bg-white/[0.08] border-white/65 text-white hover:bg-white/15'
+            }`}
+          >
+            {active && (
+              <span
+                aria-hidden="true"
+                className="animate-ice-pulse-ring pointer-events-none absolute inset-0 rounded-full border border-white"
+              />
+            )}
+            {renderIceIconGraphic(idx, active)}
+          </button>
+        </div>
+
+        <div className="red-icon-label mt-3 flex flex-col items-center text-center w-full">
+          <span className="font-display font-extrabold text-[18px] min-[360px]:text-[20px] lg:text-[22px] leading-tight text-white">
+            {item.value}
+          </span>
+          <span
+            aria-hidden="true"
+            className={`mt-1.5 h-[2px] w-[36px] rounded-full bg-white transition-opacity duration-300 ${
+              active ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+          <span className="mt-1.5 font-display font-bold text-[11px] min-[360px]:text-[12px] lg:text-[13px] uppercase tracking-[0.08em] text-white/90 leading-snug">
+            {item.label}
+          </span>
+          <span className="mt-0.5 text-[11px] min-[360px]:text-[12px] text-white/85 leading-snug">
+            {item.sub}
+          </span>
+        </div>
+      </div>
     );
   };
 
@@ -668,15 +801,17 @@ export const BrandStoryPage: React.FC<BrandStoryPageProps> = ({
               {t.aboutPage.iceLeftTitle}
             </h3>
 
-            {/* 3 circle icons triangle: 1 top-center, 2 bottom side-by-side */}
-            <div className="red-icons-triangle red-left-enter order-3 lg:order-none lg:my-6 flex flex-col items-center gap-2.5 lg:gap-3">
-              <div className="flex justify-center">
-                {renderCircleBtn(circleControls[0].idx, circleControls[0].Icon)}
-              </div>
-              <div className="flex justify-center gap-3 lg:gap-3.5">
-                {renderCircleBtn(circleControls[1].idx, circleControls[1].Icon)}
-                {renderCircleBtn(circleControls[2].idx, circleControls[2].Icon)}
-              </div>
+            {/* 3 circle icons triangle: #3 (Glass) top-center, #1 (Temperature) bottom-left, #2 (Time) bottom-right; stacks 1-row on <360px */}
+            <div
+              onMouseEnter={() => setIcePaused(true)}
+              onMouseLeave={() => setIcePaused(false)}
+              onTouchStart={() => setIcePaused(true)}
+              onTouchEnd={() => setIcePaused(false)}
+              className="red-icons-triangle red-left-enter order-3 lg:order-none lg:my-4 w-full max-[359px]:-mx-2 grid grid-cols-3 gap-x-1.5 min-[360px]:grid-cols-2 min-[360px]:gap-x-3 lg:gap-x-4 min-[360px]:gap-y-5 lg:gap-y-6 min-[360px]:min-h-[380px] lg:min-h-[440px] items-start justify-items-center content-center"
+            >
+              {renderIceIconItem(2, 'order-3 min-[360px]:order-1 min-[360px]:col-span-2')}
+              {renderIceIconItem(0, 'order-1 min-[360px]:order-2')}
+              {renderIceIconItem(1, 'order-2 min-[360px]:order-3')}
             </div>
 
             <p className="red-left-enter order-4 lg:order-none text-center lg:text-left lg:self-start text-white text-[14px] leading-relaxed max-w-[290px]">
