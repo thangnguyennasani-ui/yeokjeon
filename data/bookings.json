@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "id": "bk-b7c18e37-81f4-4cbb-a745-21f126d56d0e",
+    "code": "HM-261212-QB6G",
+    "floor": 1,
+    "tableIds": [
+      "f1-07"
+    ],
+    "tableNumbers": [
+      7
+    ],
+    "name": "qfrqr",
+    "phone": "0909123456",
+    "email": "ten@gmail.com",
+    "guests": 4,
+    "date": "2026-12-12",
+    "time": "13:00",
+    "preference": "Không yêu cầu",
+    "note": "testx",
+    "internalNote": "",
+    "status": "new",
+    "language": "VN",
+    "createdAt": "2026-12-12T02:48:43.365Z",
+    "updatedAt": "2026-12-12T02:48:43.365Z"
+  }
+]
