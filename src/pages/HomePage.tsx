@@ -42,32 +42,6 @@ const FourPointStar: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-
   </svg>
 );
 
-function playClinkSound() {
-  try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const osc1 = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc1.type = 'sine';
-    osc2.type = 'triangle';
-    osc1.frequency.setValueAtTime(1920, ctx.currentTime);
-    osc2.frequency.setValueAtTime(2860, ctx.currentTime);
-    gain.gain.setValueAtTime(0.08, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
-    osc1.connect(gain);
-    osc2.connect(gain);
-    gain.connect(ctx.destination);
-    osc1.start();
-    osc2.start();
-    osc1.stop(ctx.currentTime + 0.34);
-    osc2.stop(ctx.currentTime + 0.34);
-  } catch {
-    // ignore audio block
-  }
-}
-
 export const HomePage: React.FC<HomePageProps> = ({
   onNavigate,
   onOpenBooking,
@@ -79,14 +53,11 @@ export const HomePage: React.FC<HomePageProps> = ({
   const heroBgRef = useRef<HTMLDivElement>(null);
   const marqueeTrackRef = useRef<HTMLDivElement>(null);
   const phoneRef = useRef<HTMLDivElement>(null);
-  const mugTiltRef = useRef<HTMLDivElement>(null);
-  const mugGlareRef = useRef<HTMLDivElement>(null);
 
   const [videoModalOpen, setVideoModalOpen] = useState(false);
   const [bestMenuOpen, setBestMenuOpen] = useState(false);
   const [activeStory, setActiveStory] = useState<AdminNewsStory | null>(null);
   const [activeAwardIdx, setActiveAwardIdx] = useState<number | null>(null);
-  const [soundEnabled, setSoundEnabled] = useState(false);
   const [tempDisplay, setTempDisplay] = useState('20°C');
   const [pourFilled, setPourFilled] = useState(false);
   const touchStartXRef = useRef<number | null>(null);
@@ -100,37 +71,6 @@ export const HomePage: React.FC<HomePageProps> = ({
     const xPct = (clientX / width - 0.5) * -22;
     const yPct = (clientY / height - 0.5) * -16;
     heroBgRef.current.style.transform = `translate3d(${xPct}px, ${yPct}px, 0) scale(1.06)`;
-  };
-
-  // Signature 3D tilt mug hover + glare
-  const handleMugMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!mugTiltRef.current) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
-    const rx = (0.5 - py) * 16;
-    const ry = (px - 0.5) * 18;
-    mugTiltRef.current.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.03)`;
-    if (mugGlareRef.current) {
-      mugGlareRef.current.style.opacity = '0.38';
-      mugGlareRef.current.style.background = `radial-gradient(circle at ${px * 100}% ${py * 100}%, rgba(255,255,255,0.65), transparent 55%)`;
-    }
-  };
-
-  const handleMugMouseEnter = () => {
-    if (soundEnabled) {
-      playClinkSound();
-    }
-  };
-
-  const handleMugMouseLeave = () => {
-    if (mugTiltRef.current) {
-      mugTiltRef.current.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) scale(1)';
-    }
-    if (mugGlareRef.current) {
-      mugGlareRef.current.style.opacity = '0';
-    }
   };
 
   // Phone mockup mouse parallax
@@ -199,20 +139,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         },
       });
 
-      // Signature beer mugs parallax & 20°C -> -2°C countdown + pour fill
-      gsap.to('.signature-mugs-parallax', {
-        y: -18,
-        rotation: -2,
-        scale: 1.03,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '#bia-tuyet',
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: true,
-        },
-      });
-
+      // Signature beer 20°C -> -2°C countdown + pour fill
       const tempObj = { val: 20 };
       ScrollTrigger.create({
         trigger: '#bia-tuyet',
@@ -276,18 +203,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         },
       });
 
-      // Hangul watermark drift in opposite directions
-      gsap.to('.hangul-drift-left', {
-        x: -70,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '.hangul-drift-left',
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: true,
-        },
-      });
-
+      // ICE BEER watermark subtle drift
       gsap.to('.hangul-drift-right', {
         x: 70,
         ease: 'none',
@@ -308,17 +224,6 @@ export const HomePage: React.FC<HomePageProps> = ({
           trigger: '#truyen-thong',
           start: 'top 75%',
           once: true,
-        },
-      });
-
-      gsap.to('.cta-bg-korean', {
-        x: -40,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '.cta-bg-korean',
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: true,
         },
       });
 
@@ -586,41 +491,41 @@ export const HomePage: React.FC<HomePageProps> = ({
             'radial-gradient(ellipse 80% 45% at 50% 0%, rgba(160, 0, 15, 0.34) 0%, #0A0A0A 72%)',
         }}
       >
-        {/* Subtle Hangul drifting outline */}
-        <div
-          aria-hidden="true"
-          className="hangul-drift-left pointer-events-none absolute top-10 left-0 right-0 flex justify-center select-none overflow-hidden"
-        >
-          <HangulWordmark
-            variant="outline"
-            strokeWidth={4}
-            className="w-[min(92vw,1080px)] h-auto text-white opacity-[0.22]"
-          />
-        </div>
-
         <div className="relative z-10 max-w-[1200px] mx-auto">
-          <div className="text-center max-w-[920px] mx-auto">
-            <p className="text-[11px] font-bold tracking-[0.22em] uppercase text-[#E60012]">
-              {t.story.eyebrow}
-            </p>
-            <MotionTitle
-              as="h2"
-              className="mt-2 font-black text-[clamp(1.65rem,3.2vw,2.6rem)] uppercase tracking-tight leading-[1.2] flex flex-col gap-1 sm:gap-1.5"
-              lines={[
-                {
-                  className: 'pt-1.5 pb-1',
-                  segments: [{ text: t.story.headingWhite }],
-                },
-                {
-                  className: 'pt-1 pb-1',
-                  segments: [{ text: t.story.headingRed, className: 'text-white' }],
-                },
-              ]}
-            />
-            <p className="mt-3 max-w-[680px] mx-auto text-[13px] sm:text-[14px] text-[#C8C8C8] leading-relaxed">
-              <RichText text={t.story.description} />
-            </p>
+          <div className="relative">
+            {/* Static centered Hangul watermark behind the title block */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 z-0 flex items-center justify-center pointer-events-none select-none overflow-hidden"
+            >
+              <HangulWordmark
+                variant="solid"
+                className="mx-auto w-[92vw] sm:w-[min(90vw,1000px)] h-auto text-white opacity-[0.05] md:opacity-[0.06]"
+              />
+            </div>
 
+            <div className="relative z-10 text-center max-w-[920px] mx-auto">
+              <p className="text-[11px] font-bold tracking-[0.22em] uppercase text-[#E60012]">
+                {t.story.eyebrow}
+              </p>
+              <MotionTitle
+                as="h2"
+                className="mt-2 font-black text-[clamp(1.65rem,3.2vw,2.6rem)] uppercase tracking-tight leading-[1.2] flex flex-col gap-1 sm:gap-1.5"
+                lines={[
+                  {
+                    className: 'pt-1.5 pb-1',
+                    segments: [{ text: t.story.headingWhite }],
+                  },
+                  {
+                    className: 'pt-1 pb-1',
+                    segments: [{ text: t.story.headingRed, className: 'text-white' }],
+                  },
+                ]}
+              />
+              <p className="mt-3 max-w-[680px] mx-auto text-[13px] sm:text-[14px] text-[#C8C8C8] leading-relaxed">
+                <RichText text={t.story.description} />
+              </p>
+            </div>
           </div>
 
           <div className="story-cards-grid mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -800,35 +705,17 @@ export const HomePage: React.FC<HomePageProps> = ({
               </div>
 
               {/* Right Column: full-bleed media (image / GIF) + live 20°C -> -2°C counter overlay */}
-              <div className="lg:col-span-7 relative self-stretch min-h-[330px] sm:min-h-[380px] lg:min-h-[420px]">
-                {/* Media fills the whole column edge-to-edge (no inner frame). Upload a .gif in /admin for an animated version. */}
-                <div
-                  onMouseMove={handleMugMouseMove}
-                  onMouseEnter={handleMugMouseEnter}
-                  onMouseLeave={handleMugMouseLeave}
-                  className="signature-mugs-parallax absolute inset-0 overflow-hidden"
-                >
-                  <div
-                    ref={mugTiltRef}
-                    className="animate-float-idle absolute inset-[-3%] transition-transform duration-200 ease-out"
-                  >
-                    <ResilientImage
-                      src={content.media.signatureMugs || MEDIA_ASSETS.signatureMugs}
-                      fallbackSrc={MEDIA_ASSETS.signatureMugs}
-                      alt={
-                        content.mediaAlts.signatureMugs ||
-                        'Hai ly Bia Tuyết -2°C Halmaek với bọt đá mịn'
-                      }
-                      loading="eager"
-                      className="w-full h-full object-cover object-[70%_center]"
-                    />
-                    <div
-                      ref={mugGlareRef}
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200"
-                    />
-                  </div>
-                </div>
+              <div className="lg:col-span-7 relative self-stretch min-h-[330px] sm:min-h-[380px] lg:min-h-[420px] overflow-hidden">
+                <ResilientImage
+                  src={content.media.signatureMugs || MEDIA_ASSETS.signatureMugs}
+                  fallbackSrc={MEDIA_ASSETS.signatureMugs}
+                  alt={
+                    content.mediaAlts.signatureMugs ||
+                    'Hai ly Bia Tuyết -2°C Halmaek với bọt đá mịn'
+                  }
+                  loading="eager"
+                  className="absolute inset-0 w-full h-full object-cover object-[70%_center]"
+                />
 
                 <div className="relative z-10 h-full flex items-end sm:items-center p-6 pb-7 lg:pl-8">
                   <div className="text-left shrink-0">
