@@ -142,7 +142,7 @@
         "stat1Label": "CƠ SỞ TRÊN TOÀN CẦU",
         "stat2Value": "1056",
         "stat2Label": "CƠ SỞ SỐ 1056",
-        "stat2Sub": "138 Lê Lai, Tp. HCM Vietnam"
+        "stat2Sub": "138 Lê Lai, TP. Hồ Chí Minh, Việt Nam"
       },
       "newsletter": {
         "headingWhite": "CHÚNG TÔI",
@@ -2724,7 +2724,7 @@
     }
   },
   "meta": {
-    "lastSaved": "2026-12-11T02:38:52.084Z",
-    "version": 5
+    "lastSaved": "2026-12-12T01:31:48.360Z",
+    "version": 6
   }
 }
