@@ -18,9 +18,10 @@
     "preference": "Không yêu cầu",
     "note": "testx",
     "internalNote": "",
-    "status": "new",
+    "status": "cancelled",
     "language": "VN",
     "createdAt": "2026-12-12T02:48:43.365Z",
-    "updatedAt": "2026-12-12T02:48:43.365Z"
+    "updatedAt": "2026-12-13T07:31:29.659Z",
+    "cancelReason": "no-show"
   }
 ]
